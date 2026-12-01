@@ -117,15 +117,15 @@ class StringTableHandler {
             const stringTableType = this._resolveOrSynthesize(tableData.tableName);
             const existing = this._container.getByName(stringTableType.name);
 
-            const table = existing !== null
-                ? this._codec.createTable(existing.id, stringTableType, existing.flags, existing.instructions)
-                : this._codec.createTable(this._container.size + created, stringTableType, tableData.tableFlags, null);
+            const tableId = existing !== null ? existing.id : this._container.size + created;
+            const flags = existing !== null ? existing.flags : tableData.tableFlags;
+            const instructions = existing !== null ? existing.instructions : null;
 
             if (existing === null) {
                 created += 1;
             }
 
-            const entries = this._codec.decodeItems(table, tableData.items);
+            const { table, entries } = this._codec.decodeDemoTable(tableData, tableId, stringTableType, flags, instructions);
 
             this._logger.debug(`Registering StringTable: [ ${table.id} ] [ ${table.type.name} ]`);
 
@@ -166,7 +166,7 @@ class StringTableHandler {
             events.push(new StringTableMutationEvent(
                 StringTableOperation.UPDATE,
                 existingTable,
-                this._codec.decodeItems(existingTable, tableData.items)
+                this._codec.decodeItems(tableData.items, existingTable)
             ));
         }
 
@@ -192,7 +192,7 @@ class StringTableHandler {
         return [ new StringTableMutationEvent(
             StringTableOperation.UPDATE,
             stringTable,
-            this._codec.decodeUpdate(stringTable, updateData)
+            this._codec.decodeUpdate(updateData, stringTable)
         ) ];
     }
 

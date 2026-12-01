@@ -12,8 +12,13 @@ import StringTableEntryExtractor from '../extractors/StringTableEntryExtractor.j
 import SchemaRegistry from './SchemaRegistry.js';
 
 /**
- * Translates Source 2 string table protobuf payloads into
- * {@link StringTable} and {@link StringTableEntry} instances.
+ * Encodes and decodes Source 2 string table payloads:
+ *
+ *  - `CSVCMsg_CreateStringTable`
+ *  - `CSVCMsg_UpdateStringTable`
+ *  - `CDemoStringTables'
+ *
+ * based on {@link SchemaRegistry}.
  */
 class StringTableCodec {
     /** @private @type {SchemaRegistry|null} */
@@ -31,14 +36,16 @@ class StringTableCodec {
     }
 
     /**
-     * Converts raw string tables into `CDemoStringTables` message fields.
+     * Encodes raw string tables into `CDemoStringTables` message fields.
      *
      * @public
      * @static
      * @param {Array<StringTable>} tables
      * @returns {{ tables: Array<{ tableName: string, tableFlags: number, items: Array<{ str: string, data?: Uint8Array }> }> }}
      */
-    static toDemoStringTables(tables) {
+    static encodeDemoTables(tables) {
+        Assert.isTrue(Array.isArray(tables), 'Invalid tables: expected an array');
+
         const result = new Array(tables.length);
 
         for (let i = 0; i < tables.length; i++) {
@@ -49,11 +56,11 @@ class StringTableCodec {
             for (let j = 0; j < entries.length; j++) {
                 const entry = entries[j];
 
-                Assert.isTrue(entry.id === j, `Unable to convert StringTable [ ${table.type.name} ]: entry [ ${j} ] is missing`);
+                Assert.isTrue(entry.id === j, `Unable to encode StringTable [ ${table.type.name} ]: entry [ ${j} ] is missing`);
 
                 const value = entry.value;
 
-                Assert.isTrue(value === null || value instanceof Uint8Array, `Unable to convert StringTable [ ${table.type.name} ]: entry [ ${j} ] is not raw bytes`);
+                Assert.isTrue(value === null || value instanceof Uint8Array, `Unable to encode StringTable [ ${table.type.name} ]: entry [ ${j} ] is not raw bytes`);
 
                 items[j] = value === null
                     ? { str: entry.key }
@@ -71,22 +78,10 @@ class StringTableCodec {
     }
 
     /**
+     * Decodes a `CSVCMsg_CreateStringTable` payload into a new table and its entries.
+     *
      * @public
-     * @param {number} id
-     * @param {StringTableType} type
-     * @param {number} flags
-     * @param {StringTableInstructions|null} [instructions=null]
-     * @returns {StringTable}
-     */
-    createTable(id, type, flags, instructions = null) {
-        const decoder = this._registry !== null ? this._registry.getStringTableDecoder(type) : null;
-
-        return new StringTable(id, type, flags, instructions, decoder);
-    }
-
-    /**
-     * @public
-     * @param {*} createData - `CSVCMsg_CreateStringTable` payload.
+     * @param {*} createData
      * @param {number} tableId
      * @param {StringTableType} type
      * @returns {{ table: StringTable, entries: Array<StringTableEntry> }}
@@ -102,19 +97,41 @@ class StringTableCodec {
             ? Snappy.decompress(createData.stringData)
             : createData.stringData;
 
-        const table = this.createTable(tableId, type, createData.flags, instructions);
+        const table = this._createTable(tableId, type, createData.flags, instructions);
         const entries = Array.from(new StringTableEntryExtractor(payload, table, createData.numEntries).retrieve());
 
         return { table, entries };
     }
 
     /**
+     * Decodes a `CDemoStringTables.table_t` payload into a new table and its entries.
+     *
      * @public
+     * @param {*} tableData
+     * @param {number} tableId
+     * @param {StringTableType} type
+     * @param {number} [flags=tableData.tableFlags]
+     * @param {StringTableInstructions|null} [instructions=null]
+     * @returns {{ table: StringTable, entries: Array<StringTableEntry> }}
+     */
+    decodeDemoTable(tableData, tableId, type, flags = tableData.tableFlags, instructions = null) {
+        const table = this._createTable(tableId, type, flags, instructions);
+        const entries = this.decodeItems(tableData.items, table);
+
+        return { table, entries };
+    }
+
+    /**
+     * Decodes `CDemoStringTables.table_t.items` into entries bound to an existing table.
+     *
+     * @public
+     * @param {Array<*>} items
      * @param {StringTable} table
-     * @param {Array<*>} items - `CDemoStringTables.table_t.items`.
      * @returns {Array<StringTableEntry>}
      */
-    decodeItems(table, items) {
+    decodeItems(items, table) {
+        Assert.isTrue(table instanceof StringTable, 'Invalid table: expected an instance of StringTable');
+
         const entries = new Array(items.length);
 
         for (let i = 0; i < items.length; i++) {
@@ -127,13 +144,31 @@ class StringTableCodec {
     }
 
     /**
+     * Decodes a `CSVCMsg_UpdateStringTable` payload into entries bound to an existing table.
+     *
      * @public
+     * @param {*} updateData
      * @param {StringTable} table
-     * @param {*} updateData - `CSVCMsg_UpdateStringTable` payload.
      * @returns {Array<StringTableEntry>}
      */
-    decodeUpdate(table, updateData) {
+    decodeUpdate(updateData, table) {
+        Assert.isTrue(table instanceof StringTable, 'Invalid table: expected an instance of StringTable');
+
         return Array.from(new StringTableEntryExtractor(updateData.stringData, table, updateData.numChangedEntries).retrieve());
+    }
+
+    /**
+     * @private
+     * @param {number} id
+     * @param {StringTableType} type
+     * @param {number} flags
+     * @param {StringTableInstructions|null} [instructions=null]
+     * @returns {StringTable}
+     */
+    _createTable(id, type, flags, instructions = null) {
+        const decoder = this._registry !== null ? this._registry.getStringTableDecoder(type) : null;
+
+        return new StringTable(id, type, flags, instructions, decoder);
     }
 }
 
