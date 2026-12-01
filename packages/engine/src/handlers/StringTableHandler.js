@@ -18,12 +18,12 @@ class StringTableHandler {
     /**
      * @public
      * @constructor
-     * @param {SchemaRegistry} registry
+     * @param {SchemaRegistry|null} registry - When `null`, entry values stay raw bytes.
      * @param {StringTableContainer} container
-     * @param {Logger} logger
+     * @param {Logger} [logger=Logger.NOOP]
      */
-    constructor(registry, container, logger) {
-        Assert.isTrue(registry instanceof SchemaRegistry, 'Invalid registry: expected an instance of SchemaRegistry');
+    constructor(registry, container, logger = Logger.NOOP) {
+        Assert.isTrue(registry === null || registry instanceof SchemaRegistry, 'Invalid registry: expected an instance of SchemaRegistry or null');
         Assert.isTrue(container instanceof StringTableContainer, 'Invalid container: expected an instance of StringTableContainer');
         Assert.isTrue(logger instanceof Logger, 'Invalid logger: expected an instance of Logger');
 
@@ -148,7 +148,10 @@ class StringTableHandler {
 
         for (let i = 0; i < snapshotData.tables.length; i++) {
             const tableData = snapshotData.tables[i];
-            const type = this._registry.resolveStringTableTypeByName(tableData.tableName);
+
+            const type = this._registry !== null
+                ? this._registry.resolveStringTableTypeByName(tableData.tableName)
+                : null;
 
             const existingTable = type !== null
                 ? this._container.getByName(type.name)
@@ -211,6 +214,10 @@ class StringTableHandler {
      * @returns {StringTableType}
      */
     _resolveOrSynthesize(name) {
+        if (this._registry === null) {
+            return StringTableType.synthesize(name);
+        }
+
         let type = this._registry.resolveStringTableTypeByName(name);
 
         if (type === null) {
