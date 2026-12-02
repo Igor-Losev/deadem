@@ -4,6 +4,8 @@ import { forwardRef, useRef, useState } from 'react';
 
 import { LIBRARIES } from '../../../../libraries';
 
+import { FONT_SIZE } from '../../theme';
+
 const BUTTON_WIDTH = 172;
 const BUTTON_HEIGHT = 36;
 const SELECT_GAME_LABEL = 'Select a Game';
@@ -70,7 +72,7 @@ const UploadForm = forwardRef(({ library, onFileChange, onLibraryChange }, ref) 
               aria-haspopup='menu'
               onClick={handleToggle}
               sx={{
-                fontSize: '0.875rem',
+                fontSize: FONT_SIZE.lg,
                 fontWeight: 500,
                 gap: 0.25,
                 justifyContent: 'center',

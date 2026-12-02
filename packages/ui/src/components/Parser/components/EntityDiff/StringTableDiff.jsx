@@ -30,7 +30,6 @@ const TABLE_HEAD_STYLE = { ...HEAD_STYLE, marginBottom: 6 };
 const ENTRY_CHIP_STYLE = Object.fromEntries([ 'CLEAR', 'CREATE' ].map((op) => [ op, {
   ...CHIP_STYLE[op],
   alignSelf: 'center',
-  fontSize: '0.625rem',
   lineHeight: '16px',
   marginRight: 6,
   minWidth: 0,

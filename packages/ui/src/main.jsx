@@ -4,7 +4,7 @@ import { createTheme, ThemeProvider, CssBaseline } from '@mui/material';
 
 import App from './App.jsx';
 
-import { FONT_MONO } from './components/Parser/theme';
+import { FONT_MONO, FONT_SIZE } from './components/Parser/theme';
 
 import './index.css';
 
@@ -87,7 +87,7 @@ const theme = createTheme({
           border: '1px solid rgba(255, 255, 255, 0.12)',
           boxShadow: '0 10px 30px rgba(0, 0, 0, 0.45)',
           color: 'rgba(255, 255, 255, 0.88)',
-          fontSize: '0.75rem',
+          fontSize: FONT_SIZE.sm,
         },
         arrow: {
           color: '#1e1e2e',

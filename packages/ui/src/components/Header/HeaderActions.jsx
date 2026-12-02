@@ -4,6 +4,8 @@ import { useState } from 'react';
 
 import Dancer from '../Dancer/Dancer';
 
+import { FONT_SIZE } from '../Parser/theme';
+
 const REPO_URL = 'https://github.com/Igor-Losev/deadem';
 const RELEASES_URL = `${REPO_URL}/releases`;
 
@@ -18,7 +20,7 @@ export default function HeaderActions({ version }) {
       <Dancer active={active} />
       <Link
         color='text.secondary'
-        fontSize='0.875rem'
+        fontSize={FONT_SIZE.lg}
         href={RELEASES_URL}
         onBlur={deactivate}
         onFocus={activate}

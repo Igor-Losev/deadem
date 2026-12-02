@@ -14,7 +14,7 @@ import {
 } from '@mui/icons-material';
 import { Box, Divider, Link, Paper, Typography } from '@mui/material';
 
-import { COLORS, FONT_MONO } from '../../theme';
+import { COLORS, FONT_MONO, FONT_SIZE } from '../../theme';
 
 const PROJECT_DOCUMENTATION_URL = 'https://github.com/Igor-Losev/deadem/blob/main/README.md';
 const PROJECT_ISSUES_URL = 'https://github.com/Igor-Losev/deadem/issues';
@@ -140,7 +140,7 @@ function SectionHeading({ label, mt = 2 }) {
     <Box alignItems='center' display='flex' gap={1.25} mt={mt} mb={1}>
       <Typography
         color='text.primary'
-        fontSize='0.75rem'
+        fontSize={FONT_SIZE.sm}
         fontWeight={700}
         letterSpacing='0.08em'
         textTransform='uppercase'
@@ -265,7 +265,7 @@ export default function ParserLanding({ library }) {
                   alignItems: 'center',
                   borderRadius: 1.5,
                   display: 'inline-flex',
-                  fontSize: '0.8125rem',
+                  fontSize: FONT_SIZE.md,
                   fontWeight: 600,
                   gap: 0.75,
                   minHeight: 32,
