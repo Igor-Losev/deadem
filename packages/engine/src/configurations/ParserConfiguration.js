@@ -13,6 +13,7 @@ const OPTIONS = /** @type {const} */ ({
 });
 
 const CRITICAL_MESSAGE_PACKET_TYPES = new Set([
+    MessagePacketType.NET_TICK,
     MessagePacketType.SVC_SERVER_INFO,
     MessagePacketType.SVC_CREATE_STRING_TABLE,
     MessagePacketType.SVC_UPDATE_STRING_TABLE,
