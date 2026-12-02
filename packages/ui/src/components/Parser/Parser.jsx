@@ -43,7 +43,7 @@ const TABS = [
   },
   {
     key: 'packets',
-    overflow: 'auto',
+    overflow: null,
     props: { icon: <EmailIcon />, label: 'Packets', sx: TAB_STYLE }
   },
   {
@@ -198,7 +198,7 @@ export default function Parser({ isVisible = true, library, onLibraryChange }) {
 
                 return (
                   <TabPanel key={tab.key} active={active}>
-                    {tab.key === 'packets' && <PacketExplorer history={history} />}
+                    {tab.key === 'packets' && <PacketExplorer exampleMessageType={library?.exampleMessageType} history={history} />}
                     {tab.key === 'entities' && <EntityExplorer demo={demo} contentVersion={contentVersion} openRequest={entityOpenRequest} />}
                     {tab.key === 'stringtables' && <StringTables contentVersion={contentVersion} demo={demo} />}
                     {tab.key === 'usercommands' && <UserCommands contentVersion={contentVersion} demo={demo} />}

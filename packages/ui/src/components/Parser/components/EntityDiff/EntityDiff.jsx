@@ -1,6 +1,8 @@
-import { InboxOutlined as InboxOutlinedIcon } from '@mui/icons-material';
+import { InboxOutlined as InboxOutlinedIcon, SearchOff as SearchOffIcon } from '@mui/icons-material';
+import { memo } from 'react';
 
 import EmptyState from './../EmptyState';
+import { matchesNumericFilter } from './../EntityExplorer/entities';
 
 import { ENTITY_LINK_STYLE, TYPE_BADGE_STYLE } from './../../theme';
 import { jsonReplacer } from './../../utils';
@@ -21,6 +23,36 @@ import {
 } from './diffStyles';
 
 const OPERATION_ORDER = { CREATE: 0, DELETE: 1, LEAVE: 2, UPDATE: 3 };
+
+function filterEvents(events, filter) {
+  const trimmedFilter = filter.trim();
+
+  if (!trimmedFilter) {
+    return [ ...events ];
+  }
+
+  if (/^\d+$/.test(trimmedFilter)) {
+    return events.filter((event) => matchesNumericFilter(event, trimmedFilter));
+  }
+
+  const lowerFilter = trimmedFilter.toLowerCase();
+  const filtered = [ ];
+
+  for (const event of events) {
+    if (event.className.toLowerCase().includes(lowerFilter)) {
+      filtered.push(event);
+      continue;
+    }
+
+    const fields = event.fields.filter((field) => field.name.toLowerCase().includes(lowerFilter));
+
+    if (fields.length > 0) {
+      filtered.push({ ...event, fields });
+    }
+  }
+
+  return filtered;
+}
 
 export function formatValue(value) {
   if (value === undefined) {
@@ -44,7 +76,7 @@ export function formatValue(value) {
   return String(value);
 }
 
-export default function EntityDiff({ diff, onEntityOpen }) {
+function EntityDiff({ diff, filter, onEntityOpen }) {
   if (diff.fullSnapshot) {
     return <EmptyState icon={InboxOutlinedIcon} text='Full snapshot — too big to diff. See the Entities tab for the full state.' />;
   }
@@ -53,7 +85,11 @@ export default function EntityDiff({ diff, onEntityOpen }) {
     return <EmptyState icon={InboxOutlinedIcon} text='No entity changes at this tick' />;
   }
 
-  const events = [ ...diff.events ].sort((a, b) => OPERATION_ORDER[a.operation] - OPERATION_ORDER[b.operation]);
+  const events = filterEvents(diff.events, filter).sort((a, b) => OPERATION_ORDER[a.operation] - OPERATION_ORDER[b.operation]);
+
+  if (events.length === 0) {
+    return <EmptyState icon={SearchOffIcon} text='No changes match your filter' />;
+  }
 
   return (
     <div style={LIST_STYLE}>
@@ -90,3 +126,5 @@ export default function EntityDiff({ diff, onEntityOpen }) {
     </div>
   );
 }
+
+export default memo(EntityDiff);

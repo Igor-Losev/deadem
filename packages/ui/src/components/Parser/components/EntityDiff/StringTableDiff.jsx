@@ -1,5 +1,5 @@
-import { InboxOutlined as InboxOutlinedIcon } from '@mui/icons-material';
-import { useState } from 'react';
+import { InboxOutlined as InboxOutlinedIcon, SearchOff as SearchOffIcon } from '@mui/icons-material';
+import { memo, useState } from 'react';
 
 import EmptyState from './../EmptyState';
 
@@ -80,11 +80,36 @@ function buildValueRows(change) {
   return rows;
 }
 
+function filterEvents(events, filter) {
+  const lowerFilter = filter.trim().toLowerCase();
+
+  if (!lowerFilter) {
+    return events;
+  }
+
+  const filtered = [ ];
+
+  for (const event of events) {
+    if (event.tableCode.toLowerCase().includes(lowerFilter)) {
+      filtered.push(event);
+      continue;
+    }
+
+    const entries = event.entries.filter((change) => String(change.key ?? '').toLowerCase().includes(lowerFilter));
+
+    if (entries.length > 0) {
+      filtered.push({ ...event, entries });
+    }
+  }
+
+  return filtered;
+}
+
 function preview(entry) {
   return getValuePreview(entry.value).text;
 }
 
-export default function StringTableDiff({ diff }) {
+function StringTableDiff({ diff, filter }) {
   const [selected, setSelected] = useState(null);
 
   if (diff.fullSnapshot) {
@@ -95,10 +120,16 @@ export default function StringTableDiff({ diff }) {
     return <EmptyState icon={InboxOutlinedIcon} text='No string table changes at this tick' />;
   }
 
+  const events = filterEvents(diff.events, filter);
+
+  if (events.length === 0) {
+    return <EmptyState icon={SearchOffIcon} text='No changes match your filter' />;
+  }
+
   return (
     <>
       <div style={LIST_STYLE}>
-        {diff.events.map((event, position) => (
+        {events.map((event, position) => (
           <div key={`${event.tableCode}-${position}`} style={BLOCK_STYLE}>
             <div style={TABLE_HEAD_STYLE}>
               <span style={CHIP_STYLE[event.operation]}>{event.operation}</span>
@@ -161,3 +192,5 @@ export default function StringTableDiff({ diff }) {
     </>
   );
 }
+
+export default memo(StringTableDiff);

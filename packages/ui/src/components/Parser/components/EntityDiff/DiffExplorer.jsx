@@ -1,8 +1,9 @@
 import { InboxOutlined as InboxOutlinedIcon } from '@mui/icons-material';
 import { ButtonBase } from '@mui/material';
-import { useState } from 'react';
+import { useDeferredValue, useState } from 'react';
 
 import EmptyState from './../EmptyState';
+import FilterField from './../FilterField';
 import PanelToolbar from './../PanelToolbar';
 
 import { BORDER_COLORS, BORDER_RADIUS_PX, COLORS, FONT_SIZE } from './../../theme';
@@ -51,6 +52,9 @@ const MODE_BUTTON_ACTIVE_SX = {
 
 export default function DiffExplorer({ entityDiff, onEntityOpen, stringTableDiff }) {
   const [mode, setMode] = useState('entities');
+  const [filter, setFilter] = useState('');
+
+  const deferredFilter = useDeferredValue(filter);
 
   const isEntities = mode === 'entities';
   const diff = isEntities ? entityDiff : stringTableDiff;
@@ -108,7 +112,17 @@ export default function DiffExplorer({ entityDiff, onEntityOpen, stringTableDiff
         )}
       </PanelToolbar>
 
-      {isEntities ? <EntityDiff diff={entityDiff} onEntityOpen={onEntityOpen} /> : <StringTableDiff diff={stringTableDiff} />}
+      <PanelToolbar>
+        <FilterField
+          onChange={setFilter}
+          placeholder={isEntities ? 'Filter by class, index or field...' : 'Filter by table or key...'}
+          value={filter}
+        />
+      </PanelToolbar>
+
+      {isEntities
+        ? <EntityDiff diff={entityDiff} filter={deferredFilter} onEntityOpen={onEntityOpen} />
+        : <StringTableDiff diff={stringTableDiff} filter={deferredFilter} />}
     </div>
   );
 }
