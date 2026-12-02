@@ -216,17 +216,16 @@ class Player {
         this._index = new PlayerPacketIndex(this._codec, packets);
         this._replay = new ReplaySession(this._session, this._index, this._configuration.breakInterval);
 
-        const first = this._index.getOrFail(0);
-        const last = this._index.getOrFail(this._index.length - 1);
+        Assert.isTrue(this._index.length > 0, 'Unable to load: demo contains no packets');
 
-        this._ticks.first = first.tick.value;
-        this._ticks.last = last.tick.value;
+        this._ticks.first = this._index.firstTick;
+        this._ticks.last = this._index.lastTick;
 
         this._diagnostics.memory.on();
 
         this._transition(PlayerState.LOADED);
 
-        await this.seekToTick(first.tick.value);
+        await this.seekToTick(this._ticks.first);
     }
 
     /**

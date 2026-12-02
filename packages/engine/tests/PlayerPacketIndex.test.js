@@ -398,5 +398,90 @@ describe('PlayerPacketIndex', () => {
             expect(plan.bootstrap).toEqual([ 0 ]);
             expect(plan.from).toBe(1);
         });
+
+        test('It should skip initial -1 packets for firstTick and prevent retreating into them', () => {
+            const packets = [
+                createPacket(-1, DemoPacketType.DEM_FILE_HEADER.id),
+                createPacket(-1, DemoPacketType.DEM_SYNC_TICK.id),
+                createPacket(1),
+                createPacket(2)
+            ];
+
+            const stub = createCodec(new Map([
+                [ packets[0], { isBootstrap: true } ]
+            ]));
+
+            const index = new PlayerPacketIndex(stub, packets);
+
+            expect(index.firstTick).toBe(1);
+            expect(index.lastTick).toBe(2);
+            expect(index.getTickPosition(-1)).toBe(-1);
+            expect(index.getTickPosition(1)).toBe(0);
+            expect(index.retreat(0)).toBe(null);
+        });
+
+        test('It should start from the first tick packet instead of skipping it when DEM_FULL_PACKET follows on firstTick', () => {
+            const packets = [
+                createPacket(-1, DemoPacketType.DEM_SIGNON_PACKET.id),
+                createPacket(-1, DemoPacketType.DEM_SYNC_TICK.id),
+                createPacket(0),
+                createPacket(0, DemoPacketType.DEM_FULL_PACKET.id),
+                createPacket(10),
+                createPacket(100, DemoPacketType.DEM_FULL_PACKET.id),
+                createPacket(110)
+            ];
+
+            const stub = createCodec(new Map([
+                [ packets[0], { isBootstrap: true } ]
+            ]));
+
+            const index = new PlayerPacketIndex(stub, packets);
+
+            const atStart = index.getSeekPlan(0);
+            const beforeSecondKeyframe = index.getSeekPlan(10);
+            const afterSecondKeyframe = index.getSeekPlan(110);
+
+            expect(atStart).toEqual({ bootstrap: [ 0 ], stringTables: null, from: 2, to: 4 });
+            expect(beforeSecondKeyframe).toEqual({ bootstrap: [ 0 ], stringTables: null, from: 2, to: 5 });
+            expect(afterSecondKeyframe.from).toBe(5);
+            expect(afterSecondKeyframe.to).toBe(7);
+            expect(afterSecondKeyframe.stringTables).not.toBe(null);
+        });
+
+        test('It should start from the first tick packet when seeking before the first keyframe', () => {
+            const packets = [
+                createPacket(-1, DemoPacketType.DEM_FILE_HEADER.id),
+                createPacket(10),
+                createPacket(20),
+                createPacket(100, DemoPacketType.DEM_FULL_PACKET.id),
+                createPacket(110)
+            ];
+
+            const stub = createCodec(new Map([
+                [ packets[0], { isBootstrap: true } ]
+            ]));
+
+            const index = new PlayerPacketIndex(stub, packets);
+
+            expect(index.getSeekPlan(20)).toEqual({ bootstrap: [ 0 ], stringTables: null, from: 1, to: 3 });
+        });
+
+        test('It should clamp seeks below firstTick to firstTick', () => {
+            const packets = [
+                createPacket(-1, DemoPacketType.DEM_FILE_HEADER.id),
+                createPacket(1),
+                createPacket(1, DemoPacketType.DEM_FULL_PACKET.id),
+                createPacket(2)
+            ];
+
+            const stub = createCodec(new Map([
+                [ packets[0], { isBootstrap: true } ]
+            ]));
+
+            const index = new PlayerPacketIndex(stub, packets);
+
+            expect(index.getSeekPlan(-1)).toEqual({ bootstrap: [ 0 ], stringTables: null, from: 1, to: 3 });
+            expect(index.getSeekPlan(0)).toEqual({ bootstrap: [ 0 ], stringTables: null, from: 1, to: 3 });
+        });
     });
 });
