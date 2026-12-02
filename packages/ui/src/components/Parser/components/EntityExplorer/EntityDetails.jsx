@@ -1,8 +1,9 @@
-import { Close as CloseIcon, ContentCopy as ContentCopyIcon, Search as SearchIcon, SortByAlpha as SortByAlphaIcon } from '@mui/icons-material';
-import { Box, Divider, InputAdornment, TextField, Typography } from '@mui/material';
+import { ContentCopy as ContentCopyIcon, SortByAlpha as SortByAlphaIcon } from '@mui/icons-material';
+import { Box, Divider, Typography } from '@mui/material';
 import { useMemo, useState } from 'react';
 
 import ActionButton from './../ActionButton';
+import FilterField from './../FilterField';
 
 import { COLORS, FONT_MONO, FONT_SIZE, TEXT_COLORS, TYPE_BADGE_STYLE } from './../../theme';
 import { jsonReplacer } from './../../utils';
@@ -123,39 +124,7 @@ export default function EntityDetails({ entity, typedFields, copied, onCopy, onH
       <Divider />
 
       <Box alignItems='center' display='flex' px={1} sx={{ backgroundColor: HEADER_SURFACE_SX.backgroundColor, height: 40 }}>
-        <TextField
-          fullWidth
-          onChange={(event) => setFilter(event.target.value)}
-          onKeyDown={(event) => { if (event.key === 'Escape') setFilter(''); }}
-          placeholder='Filter fields...'
-          size='small'
-          slotProps={{
-            input: {
-              endAdornment: trimmedFilter ? (
-                <InputAdornment position='end'>
-                  <CloseIcon
-                    onClick={() => setFilter('')}
-                    sx={{ color: 'text.disabled', cursor: 'pointer', fontSize: '1rem' }}
-                  />
-                </InputAdornment>
-              ) : null,
-              startAdornment: (
-                <InputAdornment position='start'>
-                  <SearchIcon sx={{ fontSize: '1rem', color: 'text.disabled' }} />
-                </InputAdornment>
-              ),
-              sx: { fontSize: FONT_SIZE.md, height: 32 }
-            }
-          }}
-          sx={{
-            '& .MuiOutlinedInput-root': {
-              '& fieldset': { borderColor: 'rgba(255,255,255,0.08)' },
-              '&:hover fieldset': { borderColor: 'rgba(255,255,255,0.15)' },
-              '&.Mui-focused fieldset': { borderColor: COLORS.jsonBoolean }
-            }
-          }}
-          value={filter}
-        />
+        <FilterField onChange={setFilter} placeholder='Filter fields...' value={filter} />
       </Box>
       <Divider />
 

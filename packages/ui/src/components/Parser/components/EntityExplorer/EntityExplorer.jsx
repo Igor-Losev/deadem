@@ -1,15 +1,13 @@
 import {
   Category as CategoryIcon,
-  Close as CloseIcon,
   DataObject as DataObjectIcon,
   SearchOff as SearchOffIcon
 } from '@mui/icons-material';
-import { Box, Divider, InputAdornment, TextField } from '@mui/material';
+import { Box, Divider } from '@mui/material';
 import { useCallback, useMemo, useState } from 'react';
 
 import EmptyState from './../EmptyState';
-
-import { COLORS, FONT_SIZE } from './../../theme';
+import FilterField from './../FilterField';
 
 import EntityDetails from './EntityDetails';
 import EntityTree from './EntityTree';
@@ -100,39 +98,7 @@ export default function EntityExplorer({ demo, contentVersion }) {
     <Box color='text.primary' display='flex' minHeight={0}>
       <Box display='flex' flex={1} flexDirection='column' overflow='hidden'>
         <Box alignItems='center' display='flex' px={1} sx={HEADER_SURFACE_SX}>
-          <TextField
-            fullWidth
-            onChange={(event) => setFilter(event.target.value)}
-            onKeyDown={(event) => { if (event.key === 'Escape') setFilter(''); }}
-            placeholder='Filter by class, index or handle...'
-            size='small'
-            slotProps={{
-              input: {
-                endAdornment: trimmedFilter ? (
-                  <InputAdornment position='end'>
-                    <CloseIcon
-                      onClick={() => setFilter('')}
-                      sx={{ color: 'text.disabled', cursor: 'pointer', fontSize: '1rem' }}
-                    />
-                  </InputAdornment>
-                ) : null,
-                startAdornment: (
-                  <InputAdornment position='start'>
-                    <CategoryIcon sx={{ fontSize: '1rem', color: 'text.disabled' }} />
-                  </InputAdornment>
-                ),
-                sx: { fontSize: FONT_SIZE.md, height: 32 }
-              }
-            }}
-            sx={{
-              '& .MuiOutlinedInput-root': {
-                '& fieldset': { borderColor: 'rgba(255,255,255,0.08)' },
-                '&:hover fieldset': { borderColor: 'rgba(255,255,255,0.15)' },
-                '&.Mui-focused fieldset': { borderColor: COLORS.jsonBoolean }
-              }
-            }}
-            value={filter}
-          />
+          <FilterField icon={CategoryIcon} onChange={setFilter} placeholder='Filter by class, index or handle...' value={filter} />
         </Box>
         <Divider />
         <Box flex={1} overflow='auto'>

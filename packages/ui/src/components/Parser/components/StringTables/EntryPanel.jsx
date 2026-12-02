@@ -1,10 +1,11 @@
-import { Close as CloseIcon, Search as SearchIcon, SearchOff as SearchOffIcon } from '@mui/icons-material';
-import { Box, Divider, InputAdornment, TextField } from '@mui/material';
+import { SearchOff as SearchOffIcon } from '@mui/icons-material';
+import { Box, Divider } from '@mui/material';
 import { useLayoutEffect, useMemo, useState } from 'react';
 
 import EmptyState from './../EmptyState';
+import FilterField from './../FilterField';
 
-import { COLORS, FONT_MONO, FONT_SIZE, TEXT_COLORS } from './../../theme';
+import { FONT_MONO, FONT_SIZE, TEXT_COLORS } from './../../theme';
 import { HighlightedJson } from './../../utils';
 
 import EntryDetailModal from './EntryDetailModal';
@@ -87,8 +88,8 @@ export default function EntryPanel({ contentVersion, table }) {
 
   const [scrollNode, setScrollNode] = useState(null);
 
-  const handleFilterChanged = (event) => {
-    setFilter(event.target.value);
+  const handleFilterChanged = (value) => {
+    setFilter(value);
     setScrollTop(0);
 
     if (scrollNode) {
@@ -154,39 +155,7 @@ export default function EntryPanel({ contentVersion, table }) {
   return (
     <>
       <Box alignItems='center' display='flex' px={1} sx={HEADER_SURFACE_SX}>
-        <TextField
-          fullWidth
-          onChange={handleFilterChanged}
-          onKeyDown={(event) => { if (event.key === 'Escape') setFilter(''); }}
-          placeholder='Filter by key or id...'
-          size='small'
-          slotProps={{
-            input: {
-              endAdornment: trimmedFilter ? (
-                <InputAdornment position='end'>
-                  <CloseIcon
-                    onClick={() => setFilter('')}
-                    sx={{ color: 'text.disabled', cursor: 'pointer', fontSize: '1rem' }}
-                  />
-                </InputAdornment>
-              ) : null,
-              startAdornment: (
-                <InputAdornment position='start'>
-                  <SearchIcon sx={{ fontSize: '1rem', color: 'text.disabled' }} />
-                </InputAdornment>
-              ),
-              sx: { fontSize: FONT_SIZE.md, height: 32 }
-            }
-          }}
-          sx={{
-            '& .MuiOutlinedInput-root': {
-              '& fieldset': { borderColor: 'rgba(255,255,255,0.08)' },
-              '&:hover fieldset': { borderColor: 'rgba(255,255,255,0.15)' },
-              '&.Mui-focused fieldset': { borderColor: COLORS.jsonBoolean }
-            }
-          }}
-          value={filter}
-        />
+        <FilterField onChange={handleFilterChanged} placeholder='Filter by key or id...' value={filter} />
       </Box>
       <Divider />
 
