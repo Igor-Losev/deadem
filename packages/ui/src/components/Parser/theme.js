@@ -1,4 +1,4 @@
-import { deepPurple, green, teal } from '@mui/material/colors';
+import { blue, deepPurple, green, orange, teal } from '@mui/material/colors';
 import { alpha } from '@mui/material/styles';
 
 export const COLORS = {
@@ -38,6 +38,11 @@ export const BORDER_COLORS = {
 export const ROW_COLORS = {
   hover: 'rgba(255, 255, 255, 0.04)',
   selected: COLORS.accentBackground
+};
+
+export const TEAM_COLORS = {
+  2: orange[400],
+  3: blue[400]
 };
 
 export const SCROLLBAR_COLORS = {

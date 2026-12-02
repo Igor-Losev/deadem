@@ -1,3 +1,5 @@
+import { amber, blue, blueGrey, cyan, deepOrange, green, orange, purple, red } from '@mui/material/colors';
+
 const RADIANT_TEAM = 2;
 const DIRE_TEAM = 3;
 const TEAM_SIZE = 5;
@@ -5,15 +7,15 @@ const TEAM_SIZE = 5;
 export const DOTA_COLUMNS = [
   { header: 'Player', value: (player) => player.playerName ?? '', selector: (player) => player.playerName },
   { header: 'Team', value: (player) => player.team ?? 0, selector: (player) => player.team, align: 'right' },
-  { header: 'Hero', value: (player) => player.heroId ?? 0, selector: (player) => player.heroId ?? '-', align: 'right', color: '#ffd54f' },
-  { header: 'Lvl', value: (player) => player.level ?? 0, selector: (player) => player.level ?? '-', align: 'right', color: '#90caf9' },
-  { header: 'K', value: (player) => player.kills ?? 0, selector: (player) => player.kills, align: 'right', color: '#66bb6a' },
-  { header: 'D', value: (player) => player.deaths ?? 0, selector: (player) => player.deaths, align: 'right', color: '#ef5350' },
-  { header: 'A', value: (player) => player.assists ?? 0, selector: (player) => player.assists, align: 'right', color: '#90a4ae' },
-  { header: 'Teamfight', value: (player) => player.teamfightParticipation ?? 0, selector: (player) => `${Math.round((player.teamfightParticipation ?? 0) * 100)}%`, align: 'right', color: '#ff8a65' },
-  { header: 'Bounty', value: (player) => player.bountyRunes ?? 0, selector: (player) => player.bountyRunes, align: 'right', color: '#ffcc80' },
-  { header: 'Power', value: (player) => player.powerRunes ?? 0, selector: (player) => player.powerRunes, align: 'right', color: '#ce93d8' },
-  { header: 'Water', value: (player) => player.waterRunes ?? 0, selector: (player) => player.waterRunes, align: 'right', color: '#4dd0e1' }
+  { header: 'Hero', value: (player) => player.heroId ?? 0, selector: (player) => player.heroId ?? '-', align: 'right', color: amber[300] },
+  { header: 'Lvl', value: (player) => player.level ?? 0, selector: (player) => player.level ?? '-', align: 'right', color: blue[200] },
+  { header: 'K', value: (player) => player.kills ?? 0, selector: (player) => player.kills, align: 'right', color: green[400] },
+  { header: 'D', value: (player) => player.deaths ?? 0, selector: (player) => player.deaths, align: 'right', color: red[400] },
+  { header: 'A', value: (player) => player.assists ?? 0, selector: (player) => player.assists, align: 'right', color: blueGrey[300] },
+  { header: 'Teamfight', value: (player) => player.teamfightParticipation ?? 0, selector: (player) => `${Math.round((player.teamfightParticipation ?? 0) * 100)}%`, align: 'right', color: deepOrange[300] },
+  { header: 'Bounty', value: (player) => player.bountyRunes ?? 0, selector: (player) => player.bountyRunes, align: 'right', color: orange[200] },
+  { header: 'Power', value: (player) => player.powerRunes ?? 0, selector: (player) => player.powerRunes, align: 'right', color: purple[200] },
+  { header: 'Water', value: (player) => player.waterRunes ?? 0, selector: (player) => player.waterRunes, align: 'right', color: cyan[300] }
 ];
 
 function findScoreboardEntity(demo) {

@@ -1,3 +1,5 @@
+import { amber, blueGrey, cyan, deepOrange, green, orange, red } from '@mui/material/colors';
+
 const PLAYER_FIELDS = {
   m_iDeaths: 'm_PlayerDataGlobal.m_iDeaths',
   m_iGoldNetWorth: 'm_PlayerDataGlobal.m_iGoldNetWorth',
@@ -13,13 +15,13 @@ const PLAYER_FIELDS = {
 export const DEADLOCK_COLUMNS = [
   { header: 'Player', value: (player) => player.m_iszPlayerName ?? '', selector: (player) => player.m_iszPlayerName },
   { header: 'Team', value: (player) => player.m_iTeamNum ?? 0, selector: (player) => player.m_iTeamNum, align: 'right' },
-  { header: 'Net Worth', value: (player) => player.m_iGoldNetWorth ?? 0, selector: (player) => (player.m_iGoldNetWorth ?? 0).toLocaleString(), align: 'right', color: '#ffd54f' },
-  { header: 'K', value: (player) => player.m_iPlayerKills ?? 0, selector: (player) => player.m_iPlayerKills, align: 'right', color: '#66bb6a' },
-  { header: 'D', value: (player) => player.m_iDeaths ?? 0, selector: (player) => player.m_iDeaths, align: 'right', color: '#ef5350' },
-  { header: 'A', value: (player) => player.m_iPlayerAssists ?? 0, selector: (player) => player.m_iPlayerAssists, align: 'right', color: '#90a4ae' },
-  { header: 'Damage', value: (player) => player.m_iHeroDamage ?? 0, selector: (player) => (player.m_iHeroDamage ?? 0).toLocaleString(), align: 'right', color: '#ff8a65' },
-  { header: 'Obj Damage', value: (player) => player.m_iObjectiveDamage ?? 0, selector: (player) => (player.m_iObjectiveDamage ?? 0).toLocaleString(), align: 'right', color: '#ffab40' },
-  { header: 'Healing', value: (player) => player.m_iHeroHealing ?? 0, selector: (player) => (player.m_iHeroHealing ?? 0).toLocaleString(), align: 'right', color: '#4dd0e1' }
+  { header: 'Net Worth', value: (player) => player.m_iGoldNetWorth ?? 0, selector: (player) => (player.m_iGoldNetWorth ?? 0).toLocaleString(), align: 'right', color: amber[300] },
+  { header: 'K', value: (player) => player.m_iPlayerKills ?? 0, selector: (player) => player.m_iPlayerKills, align: 'right', color: green[400] },
+  { header: 'D', value: (player) => player.m_iDeaths ?? 0, selector: (player) => player.m_iDeaths, align: 'right', color: red[400] },
+  { header: 'A', value: (player) => player.m_iPlayerAssists ?? 0, selector: (player) => player.m_iPlayerAssists, align: 'right', color: blueGrey[300] },
+  { header: 'Damage', value: (player) => player.m_iHeroDamage ?? 0, selector: (player) => (player.m_iHeroDamage ?? 0).toLocaleString(), align: 'right', color: deepOrange[300] },
+  { header: 'Obj Damage', value: (player) => player.m_iObjectiveDamage ?? 0, selector: (player) => (player.m_iObjectiveDamage ?? 0).toLocaleString(), align: 'right', color: orange.A200 },
+  { header: 'Healing', value: (player) => player.m_iHeroHealing ?? 0, selector: (player) => (player.m_iHeroHealing ?? 0).toLocaleString(), align: 'right', color: cyan[300] }
 ];
 
 function readPlayer(entity) {

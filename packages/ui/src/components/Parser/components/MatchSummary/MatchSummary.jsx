@@ -1,9 +1,11 @@
 import { PeopleOutline as PeopleOutlineIcon } from '@mui/icons-material';
 import { Table, TableBody, TableCell, TableHead, TableRow, TableSortLabel } from '@mui/material';
+import { alpha } from '@mui/material/styles';
 import { memo, useMemo, useState } from 'react';
 
 import EmptyState from './../EmptyState';
 
+import { BORDER_COLORS, ROW_COLORS, TEAM_COLORS } from './../../theme';
 import { compare } from './../../utils';
 
 import { useCurrentTick } from './../../tickStore';
@@ -12,12 +14,13 @@ import { CS2_COLUMNS, getCs2PlayerKey, getCs2Players, getCs2Team } from './helpe
 import { DEADLOCK_COLUMNS, getDeadlockPlayerKey, getDeadlockPlayers, getDeadlockTeam } from './helpers/deadlockPlayers';
 import { DOTA_COLUMNS, getDotaPlayerKey, getDotaPlayers, getDotaTeam } from './helpers/dotaPlayers';
 
-const TEAM_COLORS = {
-  2: { bg: 'rgba(255, 167, 38, 0.08)', border: 'rgba(255, 167, 38, 0.4)', hover: 'rgba(255, 167, 38, 0.15)' },
-  3: { bg: 'rgba(66, 165, 245, 0.08)', border: 'rgba(66, 165, 245, 0.4)', hover: 'rgba(66, 165, 245, 0.15)' }
-};
+const TEAM_ROW_COLORS = Object.fromEntries(Object.entries(TEAM_COLORS).map(([ team, color ]) => [ team, {
+  bg: alpha(color, 0.08),
+  border: alpha(color, 0.4),
+  hover: alpha(color, 0.15)
+} ]));
 
-const FALLBACK_COLOR = { bg: 'transparent', border: 'rgba(255,255,255,0.1)', hover: 'rgba(255,255,255,0.05)' };
+const FALLBACK_COLOR = { bg: 'transparent', border: BORDER_COLORS.strong, hover: ROW_COLORS.hover };
 
 const DOTA_ADAPTER = {
   columns: DOTA_COLUMNS,
@@ -104,7 +107,7 @@ function MatchSummary({ active, demo, library, seeking, tickStore, contentVersio
       <TableBody>
         {sortedPlayers.map((player, index) => {
           const team = adapter.getTeam(player);
-          const color = TEAM_COLORS[team] ?? FALLBACK_COLOR;
+          const color = TEAM_ROW_COLORS[team] ?? FALLBACK_COLOR;
           const isNewTeam = team !== previousTeam;
 
           previousTeam = team;

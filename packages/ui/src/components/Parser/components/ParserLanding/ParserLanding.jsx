@@ -13,8 +13,9 @@ import {
   Storage as StorageIcon
 } from '@mui/icons-material';
 import { Box, Divider, Link, Paper, Typography } from '@mui/material';
+import { cyan } from '@mui/material/colors';
 
-import { COLORS, FONT_MONO, FONT_SIZE, ICON_SIZE } from '../../theme';
+import { COLORS, FONT_MONO, FONT_SIZE, ICON_SIZE, SURFACE_COLORS } from '../../theme';
 
 const PROJECT_DOCUMENTATION_URL = 'https://github.com/Igor-Losev/deadem/blob/main/README.md';
 const PROJECT_ISSUES_URL = 'https://github.com/Igor-Losev/deadem/issues';
@@ -29,7 +30,7 @@ const FEATURES = [
     title: 'Player'
   },
   {
-    color: '#00e5ff',
+    color: cyan.A400,
     description: 'Kills, deaths, assists and more.',
     icon: <GroupsIcon sx={{ fontSize: ICON_SIZE.md }} />,
     title: 'Summary'
@@ -59,7 +60,7 @@ const FEATURES = [
     title: 'Input'
   },
   {
-    color: '#00e5ff',
+    color: cyan.A400,
     description: 'What changed at the current tick.',
     icon: <CompareArrowsIcon sx={{ fontSize: ICON_SIZE.md }} />,
     title: 'Diff'
@@ -96,7 +97,7 @@ const PACKAGE_LINKS = [
 ];
 
 const CARD_SX = {
-  backgroundColor: 'rgba(255, 255, 255, 0.02)',
+  backgroundColor: SURFACE_COLORS.header,
   border: '1px solid',
   borderColor: 'divider',
   borderRadius: 2,

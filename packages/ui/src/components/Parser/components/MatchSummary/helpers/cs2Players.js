@@ -1,3 +1,5 @@
+import { amber, blueGrey, deepOrange, green, orange, purple, red } from '@mui/material/colors';
+
 const TEAM_T = 2;
 const TEAM_CT = 3;
 
@@ -24,13 +26,13 @@ export const CS2_COLUMNS = [
   { header: 'Player', value: (player) => player.m_iszPlayerName ?? '', selector: (player) => player.m_iszPlayerName },
   { header: 'Team', value: (player) => player.m_iTeamNum ?? 0, selector: (player) => TEAM_LABELS[player.m_iTeamNum] ?? '-', align: 'right' },
   { header: 'Weapon', value: (player) => player.weapon ?? '', selector: (player) => player.weapon ?? '—', align: 'right', width: '110px' },
-  { header: 'K', value: STAT('m_iKills'), selector: STAT('m_iKills'), align: 'right', color: '#66bb6a' },
-  { header: 'D', value: STAT('m_iDeaths'), selector: STAT('m_iDeaths'), align: 'right', color: '#ef5350' },
-  { header: 'A', value: STAT('m_iAssists'), selector: STAT('m_iAssists'), align: 'right', color: '#90a4ae' },
-  { header: 'HS', value: STAT('m_iHeadShotKills'), selector: STAT('m_iHeadShotKills'), align: 'right', color: '#ffd54f' },
-  { header: 'Damage', value: STAT('m_iDamage'), selector: (player) => STAT('m_iDamage')(player).toLocaleString(), align: 'right', color: '#ff8a65' },
-  { header: 'Utility Dmg', value: STAT('m_iUtilityDamage'), selector: (player) => STAT('m_iUtilityDamage')(player).toLocaleString(), align: 'right', color: '#ffab40' },
-  { header: 'MVPs', value: (player) => player.m_iMVPs ?? 0, selector: (player) => player.m_iMVPs ?? 0, align: 'right', color: '#ce93d8' }
+  { header: 'K', value: STAT('m_iKills'), selector: STAT('m_iKills'), align: 'right', color: green[400] },
+  { header: 'D', value: STAT('m_iDeaths'), selector: STAT('m_iDeaths'), align: 'right', color: red[400] },
+  { header: 'A', value: STAT('m_iAssists'), selector: STAT('m_iAssists'), align: 'right', color: blueGrey[300] },
+  { header: 'HS', value: STAT('m_iHeadShotKills'), selector: STAT('m_iHeadShotKills'), align: 'right', color: amber[300] },
+  { header: 'Damage', value: STAT('m_iDamage'), selector: (player) => STAT('m_iDamage')(player).toLocaleString(), align: 'right', color: deepOrange[300] },
+  { header: 'Utility Dmg', value: STAT('m_iUtilityDamage'), selector: (player) => STAT('m_iUtilityDamage')(player).toLocaleString(), align: 'right', color: orange.A200 },
+  { header: 'MVPs', value: (player) => player.m_iMVPs ?? 0, selector: (player) => player.m_iMVPs ?? 0, align: 'right', color: purple[200] }
 ];
 
 function resolveActiveWeapon(demo, controller) {

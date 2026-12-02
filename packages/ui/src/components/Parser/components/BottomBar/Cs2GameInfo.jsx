@@ -1,12 +1,9 @@
 import { Box, Typography } from '@mui/material';
 
-import { FONT_SIZE } from '../../theme';
+import { FONT_SIZE, TEAM_COLORS } from '../../theme';
 
 const TEAM_T = 2;
 const TEAM_CT = 3;
-
-const COLOR_T = '#ffa726';
-const COLOR_CT = '#42a5f5';
 
 function readTeam(entity) {
   return {
@@ -92,7 +89,7 @@ export default function Cs2GameInfo({ demo, fileHeader }) {
       }}
     >
       <TeamLabel
-        color={COLOR_T}
+        color={TEAM_COLORS[TEAM_T]}
         name={teams.teamT.m_szClanTeamname || 'T'}
         score={teams.teamT.m_iScore ?? 0}
       />
@@ -115,7 +112,7 @@ export default function Cs2GameInfo({ demo, fileHeader }) {
       </Typography>
 
       <TeamLabel
-        color={COLOR_CT}
+        color={TEAM_COLORS[TEAM_CT]}
         mirrored
         name={teams.teamCT.m_szClanTeamname || 'CT'}
         score={teams.teamCT.m_iScore ?? 0}
