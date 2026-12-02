@@ -2,7 +2,7 @@ import { Box, Slider } from '@mui/material';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { REFRESH_INTERVAL_SEEK_BAR_MS } from '../../config';
-import { FONT_SIZE } from '../../theme';
+import { BORDER_COLORS, FONT_SIZE, SURFACE_COLORS, TEXT_COLORS } from '../../theme';
 
 import { formatTime } from './formatTime';
 
@@ -122,9 +122,10 @@ export default function SeekBar({ ticks, tickStore, tickInterval, disabled, onSe
             left: hoverX,
             top: -28,
             transform: 'translateX(-50%)',
-            backgroundColor: 'grey.800',
+            backgroundColor: SURFACE_COLORS.raised,
+            border: `1px solid ${BORDER_COLORS.strong}`,
             borderRadius: '4px',
-            color: 'common.white',
+            color: TEXT_COLORS.primary,
             fontSize: FONT_SIZE.sm,
             fontVariantNumeric: 'tabular-nums',
             lineHeight: 1,

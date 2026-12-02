@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import DetailModal from './../DetailModal/DetailModal';
 import EmptyState from './../EmptyState';
 
-import { COLORS, FONT_MONO, FONT_SIZE, ICON_SIZE, TEXT_COLORS } from '../../theme';
+import { BORDER_COLORS, COLORS, FONT_MONO, FONT_SIZE, ICON_SIZE, TEXT_COLORS } from '../../theme';
 import { HighlightedJson, compare, jsonReplacer } from '../../utils';
 
 const COLUMNS = [
@@ -142,7 +142,7 @@ export default function PacketExplorer({ history }) {
                       }}
                       title={
                         <Box sx={{ maxWidth: 360, minWidth: 240 }}>
-                          <Box sx={{ ...BREAKDOWN_ROW_SX, borderBottom: '1px solid rgba(255,255,255,0.08)', py: 0.75 }}>
+                          <Box sx={{ ...BREAKDOWN_ROW_SX, borderBottom: `1px solid ${BORDER_COLORS.subtle}`, py: 0.75 }}>
                             <Typography sx={{ ...BREAKDOWN_LABEL_SX, flex: 1 }}>Message</Typography>
                             <Typography sx={BREAKDOWN_LABEL_SX}>Count</Typography>
                           </Box>

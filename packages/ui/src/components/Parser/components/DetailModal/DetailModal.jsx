@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 
 import ActionButton from './../ActionButton';
 
-import { COLORS, FONT_SIZE } from './../../theme';
+import { BORDER_COLORS, COLORS, FONT_SIZE, SURFACE_COLORS } from './../../theme';
 
 export default function DetailModal({ chipLabel, children, copyText, onClose, subtitle }) {
   const [copied, setCopied] = useState(false);
@@ -26,8 +26,8 @@ export default function DetailModal({ chipLabel, children, copyText, onClose, su
     <Modal open onClose={onClose}>
       <Box
         sx={{
-          backgroundColor: '#151522',
-          border: '1px solid rgba(255, 255, 255, 0.1)',
+          backgroundColor: SURFACE_COLORS.sunken,
+          border: `1px solid ${BORDER_COLORS.strong}`,
           borderRadius: '8px',
           boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.6)',
           display: 'flex',
@@ -49,8 +49,8 @@ export default function DetailModal({ chipLabel, children, copyText, onClose, su
         <Box
           sx={{
             alignItems: 'center',
-            backgroundColor: '#1e1e2e',
-            borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+            backgroundColor: SURFACE_COLORS.raised,
+            borderBottom: `1px solid ${BORDER_COLORS.subtle}`,
             display: 'flex',
             justifyContent: 'space-between',
             px: 2,
@@ -62,7 +62,7 @@ export default function DetailModal({ chipLabel, children, copyText, onClose, su
               label={chipLabel}
               size='small'
               sx={{
-                backgroundColor: 'rgba(124, 77, 255, 0.2)',
+                backgroundColor: COLORS.accentBackground,
                 color: COLORS.accent,
                 flexShrink: 0,
                 fontSize: FONT_SIZE.xs,
@@ -80,7 +80,7 @@ export default function DetailModal({ chipLabel, children, copyText, onClose, su
           </Box>
         </Box>
 
-        <Box sx={{ backgroundColor: '#151522', flex: 1, overflow: 'auto', px: 2.5, py: 2 }}>
+        <Box sx={{ flex: 1, overflow: 'auto', px: 2.5, py: 2 }}>
           {children}
         </Box>
       </Box>

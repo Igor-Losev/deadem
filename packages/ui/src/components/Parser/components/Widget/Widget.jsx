@@ -2,19 +2,19 @@ import { Box, Table, TableBody, TableCell, TableRow, Typography } from '@mui/mat
 
 import EmptyState from './../EmptyState';
 
-import { COLORS, FONT_MONO, FONT_SIZE, TEXT_COLORS } from '../../theme';
+import { BORDER_COLORS, COLORS, FONT_MONO, FONT_SIZE, SURFACE_COLORS, TEXT_COLORS } from '../../theme';
 
 const HEADER_SURFACE_SX = {
   alignItems: 'center',
-  backgroundColor: 'rgba(255,255,255,0.025)',
-  borderBottom: '1px solid rgba(255,255,255,0.08)',
+  backgroundColor: SURFACE_COLORS.header,
+  borderBottom: `1px solid ${BORDER_COLORS.subtle}`,
   display: 'flex',
   height: 36,
   px: 1.5
 };
 
 const TABLE_SX = {
-  '& td': { borderColor: 'rgba(255,255,255,0.06)', py: 0.75 },
+  '& td': { borderColor: BORDER_COLORS.subtle, py: 0.75 },
   '& tr:last-of-type td': { borderBottom: 'none' }
 };
 
@@ -50,7 +50,7 @@ export { formatValue };
 
 export default function Widget({ header, columns, data, valueAlign = 'right' }) {
   return (
-    <Box sx={{ border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', overflow: 'hidden' }}>
+    <Box sx={{ border: `1px solid ${BORDER_COLORS.subtle}`, borderRadius: '8px', overflow: 'hidden' }}>
       <Box sx={HEADER_SURFACE_SX}>
         <Typography sx={{ color: COLORS.accent, fontSize: FONT_SIZE.md, fontWeight: 600 }}>
           {header}

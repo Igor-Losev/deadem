@@ -3,7 +3,7 @@ import { Box, Typography } from '@mui/material';
 import ListRow from './../ListRow';
 import PanelToolbar from './../PanelToolbar';
 
-import { COLORS, FONT_SIZE, TEXT_COLORS } from './../../theme';
+import { COLORS, COUNT_BADGE_STYLE, FONT_SIZE, TEXT_COLORS } from './../../theme';
 
 const ROW_STYLE = {
   alignItems: 'center',
@@ -30,20 +30,7 @@ function TableRow({ isSelected, onClick, table }) {
           {table.type.name}
         </div>
       </div>
-      <span
-        style={{
-          backgroundColor: `${COLORS.entityClass}22`,
-          borderRadius: 8,
-          color: COLORS.entityClass,
-          flexShrink: 0,
-          fontSize: FONT_SIZE.xs,
-          fontWeight: 600,
-          lineHeight: '18px',
-          padding: '0 5px'
-        }}
-      >
-        {table.getEntriesCount().toLocaleString('en-US')}
-      </span>
+      <span style={COUNT_BADGE_STYLE}>{table.getEntriesCount().toLocaleString('en-US')}</span>
     </ListRow>
   );
 }

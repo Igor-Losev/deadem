@@ -1,12 +1,12 @@
 import { Close as CloseIcon, Search as SearchIcon } from '@mui/icons-material';
 import { IconButton, InputAdornment, TextField } from '@mui/material';
 
-import { FONT_SIZE, ICON_SIZE } from './../theme';
+import { BORDER_COLORS, FONT_SIZE, ICON_SIZE } from './../theme';
 
 const FIELD_SX = {
   '& .MuiOutlinedInput-root': {
     '& fieldset': { borderColor: 'divider' },
-    '&:hover fieldset': { borderColor: 'rgba(255,255,255,0.15)' },
+    '&:hover fieldset': { borderColor: BORDER_COLORS.strong },
     '&.Mui-focused fieldset': { borderColor: 'primary.main' }
   }
 };

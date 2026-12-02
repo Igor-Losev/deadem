@@ -1,11 +1,13 @@
-import { COLORS, FONT_MONO, FONT_SIZE, TEXT_COLORS } from './../../theme';
+import { deepPurple, green, orange, red } from '@mui/material/colors';
+
+import { BORDER_COLORS, COLORS, FONT_MONO, FONT_SIZE, SURFACE_COLORS, TEXT_COLORS } from './../../theme';
 
 const OPERATION_COLOR = {
-  CREATE: '#69f0ae',
-  UPDATE: '#b388ff',
-  DELETE: '#ff5252',
-  CLEAR: '#ff5252',
-  LEAVE: '#ffb74d'
+  CREATE: green.A200,
+  UPDATE: deepPurple.A100,
+  DELETE: red.A200,
+  CLEAR: red.A200,
+  LEAVE: orange[300]
 };
 
 export const CHIP_STYLE = Object.fromEntries(Object.entries(OPERATION_COLOR).map(([ op, color ]) => [ op, {
@@ -37,8 +39,8 @@ export const OPERATION_SUMMARY_STYLE = Object.fromEntries(Object.entries(OPERATI
 export const WRAPPER_STYLE = { display: 'flex', flexDirection: 'column', minHeight: 0 };
 export const HEADER_TITLE_STYLE = { alignItems: 'center', display: 'flex', flexWrap: 'wrap', gap: 8, minWidth: 0 };
 export const TICK_STYLE = {
-  backgroundColor: 'rgba(179,136,255,0.12)',
-  border: '1px solid rgba(255,255,255,0.08)',
+  backgroundColor: COLORS.accentBackground,
+  border: `1px solid ${BORDER_COLORS.subtle}`,
   borderRadius: 6,
   color: COLORS.accent,
   fontFamily: FONT_MONO,
@@ -50,8 +52,8 @@ export const TICK_STYLE = {
 };
 export const SUMMARY_STYLE = { alignItems: 'center', display: 'flex', flexWrap: 'wrap', gap: 6, justifyContent: 'flex-end', marginLeft: 'auto' };
 export const SUMMARY_ITEM_STYLE = {
-  backgroundColor: 'rgba(255,255,255,0.045)',
-  border: '1px solid rgba(255,255,255,0.08)',
+  backgroundColor: SURFACE_COLORS.element,
+  border: `1px solid ${BORDER_COLORS.subtle}`,
   borderRadius: 6,
   color: TEXT_COLORS.primary,
   display: 'inline-flex',

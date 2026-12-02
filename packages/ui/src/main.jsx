@@ -1,10 +1,11 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { createTheme, ThemeProvider, CssBaseline } from '@mui/material';
+import { alpha } from '@mui/material/styles';
 
 import App from './App.jsx';
 
-import { COLORS, FONT_MONO, FONT_SIZE, ROW_COLORS, TEXT_COLORS } from './components/Parser/theme';
+import { BORDER_COLORS, COLORS, FONT_MONO, FONT_SIZE, ROW_COLORS, SCROLLBAR_COLORS, SURFACE_COLORS, TEXT_COLORS } from './components/Parser/theme';
 
 import './index.css';
 
@@ -12,21 +13,21 @@ const theme = createTheme({
   palette: {
     mode: 'dark',
     primary: {
-      main: '#7c4dff',
+      main: COLORS.accent,
     },
     secondary: {
-      main: '#b388ff',
+      main: COLORS.accentStrong,
     },
     background: {
-      default: 'transparent',
-      paper: 'rgba(255, 255, 255, 0.06)',
+      default: SURFACE_COLORS.page,
+      paper: SURFACE_COLORS.panel,
     },
-    divider: 'rgba(255, 255, 255, 0.08)',
+    divider: BORDER_COLORS.subtle,
     text: {
       primary: TEXT_COLORS.primary,
       secondary: TEXT_COLORS.secondary,
       tertiary: TEXT_COLORS.tertiary,
-      disabled: 'rgba(255, 255, 255, 0.3)',
+      disabled: TEXT_COLORS.disabled,
     },
   },
   typography: {
@@ -38,6 +39,25 @@ const theme = createTheme({
   components: {
     MuiCssBaseline: {
       styleOverrides: {
+        html: {
+          backgroundColor: SURFACE_COLORS.page,
+        },
+        body: {
+          backgroundImage: SURFACE_COLORS.pageGradient,
+        },
+        '::selection': {
+          backgroundColor: alpha(COLORS.accent, 0.3),
+        },
+        '::-webkit-scrollbar-thumb': {
+          backgroundColor: SCROLLBAR_COLORS.thumb,
+          borderRadius: 3,
+        },
+        '::-webkit-scrollbar-thumb:hover': {
+          backgroundColor: SCROLLBAR_COLORS.thumbHover,
+        },
+        '::-webkit-resizer': {
+          background: `linear-gradient(135deg, transparent 60%, ${SCROLLBAR_COLORS.thumb} 60%, ${SCROLLBAR_COLORS.thumb} 65%, transparent 65%, transparent 75%, ${SCROLLBAR_COLORS.thumb} 75%, ${SCROLLBAR_COLORS.thumb} 80%, transparent 80%)`,
+        },
         'code, pre': {
           fontFamily: FONT_MONO,
         },
@@ -54,8 +74,7 @@ const theme = createTheme({
       styleOverrides: {
         root: {
           backgroundImage: 'none',
-          backgroundColor: 'rgba(36, 36, 58, 0.84)',
-          border: '1px solid rgba(255, 255, 255, 0.12)',
+          border: `1px solid ${BORDER_COLORS.strong}`,
           boxShadow: '0 18px 45px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.05)',
         },
       },
@@ -63,10 +82,10 @@ const theme = createTheme({
     MuiTableCell: {
       styleOverrides: {
         root: {
-          borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+          borderBottom: `1px solid ${BORDER_COLORS.subtle}`,
         },
         head: {
-          backgroundColor: '#1a1a2e',
+          backgroundColor: SURFACE_COLORS.raised,
         },
       },
     },
@@ -77,34 +96,27 @@ const theme = createTheme({
         },
       },
     },
-    MuiDivider: {
-      styleOverrides: {
-        root: {
-          borderColor: 'rgba(255, 255, 255, 0.08)',
-        },
-      },
-    },
     MuiChip: {
       styleOverrides: {
         outlined: {
-          borderColor: 'rgba(255, 255, 255, 0.15)',
+          borderColor: BORDER_COLORS.strong,
         },
       },
     },
     MuiTooltip: {
       styleOverrides: {
         tooltip: {
-          backgroundColor: '#1e1e2e',
-          border: '1px solid rgba(255, 255, 255, 0.12)',
+          backgroundColor: SURFACE_COLORS.raised,
+          border: `1px solid ${BORDER_COLORS.strong}`,
           boxShadow: '0 10px 30px rgba(0, 0, 0, 0.45)',
           color: TEXT_COLORS.primary,
           fontSize: FONT_SIZE.sm,
         },
         arrow: {
-          color: '#1e1e2e',
+          color: SURFACE_COLORS.raised,
           filter: 'drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35))',
           '&:before': {
-            border: '1px solid rgba(255, 255, 255, 0.12)',
+            border: `1px solid ${BORDER_COLORS.strong}`,
           },
         },
       },

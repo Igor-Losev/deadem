@@ -5,7 +5,7 @@ import { useState } from 'react';
 import EmptyState from './../EmptyState';
 import PanelToolbar from './../PanelToolbar';
 
-import { COLORS, FONT_SIZE } from './../../theme';
+import { BORDER_COLORS, COLORS, FONT_SIZE } from './../../theme';
 
 import EntityDiff from './EntityDiff';
 import StringTableDiff from './StringTableDiff';
@@ -30,7 +30,7 @@ const ENTITY_OPERATION_LABELS = [ 'CREATE', 'DELETE', 'LEAVE', 'UPDATE' ];
 const TABLE_OPERATION_LABELS = [ 'CREATE', 'UPDATE' ];
 
 const MODE_GROUP_STYLE = {
-  border: '1px solid rgba(255,255,255,0.08)',
+  border: `1px solid ${BORDER_COLORS.subtle}`,
   borderRadius: 6,
   display: 'inline-flex',
   overflow: 'hidden'
@@ -45,7 +45,7 @@ const MODE_BUTTON_SX = {
 };
 const MODE_BUTTON_ACTIVE_SX = {
   ...MODE_BUTTON_SX,
-  backgroundColor: 'rgba(179,136,255,0.12)',
+  backgroundColor: COLORS.accentBackground,
   color: COLORS.accent
 };
 

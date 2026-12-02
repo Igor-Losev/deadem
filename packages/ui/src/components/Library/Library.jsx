@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 
 import DemoFile from '@deademx/examples-common/data/DemoFile.js';
 
-import { ICON_SIZE } from '../Parser/theme';
+import { ICON_SIZE, ROW_COLORS } from '../Parser/theme';
 
 const FILES = DemoFile.getAll().reverse();
 
@@ -89,7 +89,7 @@ const COLUMNS = [
 ];
 
 const ROW_SX = {
-  '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.04)' }
+  '&:hover': { backgroundColor: ROW_COLORS.hover }
 };
 
 export default function Library() {

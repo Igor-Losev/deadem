@@ -1,21 +1,48 @@
+import { deepPurple, green, teal } from '@mui/material/colors';
+import { alpha } from '@mui/material/styles';
+
 export const COLORS = {
-  jsonKey: '#b388ff',
-  jsonString: '#80cbc4',
-  jsonBoolean: '#7c4dff',
-  jsonNumber: '#69f0ae',
-  entityClass: '#b388ff',
-  accent: '#b388ff'
+  accent: deepPurple.A100,
+  accentBackground: alpha(deepPurple.A100, 0.12),
+  accentStrong: deepPurple.A200,
+  entityClass: deepPurple.A100,
+  jsonBoolean: deepPurple.A200,
+  jsonKey: deepPurple.A100,
+  jsonNumber: green.A200,
+  jsonString: teal[200],
+  success: green.A200
 };
 
 export const TEXT_COLORS = {
   primary: 'rgba(255, 255, 255, 0.92)',
   secondary: 'rgba(255, 255, 255, 0.65)',
-  tertiary: 'rgba(255, 255, 255, 0.5)'
+  tertiary: 'rgba(255, 255, 255, 0.5)',
+  disabled: 'rgba(255, 255, 255, 0.3)'
+};
+
+export const SURFACE_COLORS = {
+  page: '#0f0f1a',
+  pageGradient: 'linear-gradient(145deg, #0f0f1a 0%, #1a1a2e 40%, #16213e 100%)',
+  panel: 'rgba(36, 36, 58, 0.84)',
+  raised: '#1e1e2e',
+  sunken: '#151522',
+  header: 'rgba(255, 255, 255, 0.025)',
+  element: 'rgba(255, 255, 255, 0.08)'
+};
+
+export const BORDER_COLORS = {
+  subtle: 'rgba(255, 255, 255, 0.08)',
+  strong: 'rgba(255, 255, 255, 0.12)'
 };
 
 export const ROW_COLORS = {
   hover: 'rgba(255, 255, 255, 0.04)',
-  selected: 'rgba(179, 136, 255, 0.12)'
+  selected: COLORS.accentBackground
+};
+
+export const SCROLLBAR_COLORS = {
+  thumb: 'rgba(255, 255, 255, 0.15)',
+  thumbHover: 'rgba(255, 255, 255, 0.25)'
 };
 
 export const ICON_SIZE = {
@@ -34,13 +61,16 @@ export const FONT_SIZE = {
   lg: '0.875rem'
 };
 
-export const TYPE_BADGE_STYLE = {
-  backgroundColor: 'rgba(255,255,255,0.08)',
+export const COUNT_BADGE_STYLE = {
+  backgroundColor: alpha(COLORS.entityClass, 0.13),
   borderRadius: 8,
-  color: COLORS.jsonString,
+  color: COLORS.entityClass,
   flexShrink: 0,
   fontSize: FONT_SIZE.xs,
+  fontVariantNumeric: 'tabular-nums',
   fontWeight: 600,
   lineHeight: '18px',
   padding: '0 5px'
 };
+
+export const TYPE_BADGE_STYLE = { ...COUNT_BADGE_STYLE, backgroundColor: SURFACE_COLORS.element, color: COLORS.jsonString };

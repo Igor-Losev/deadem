@@ -65,7 +65,7 @@ export default function TickJumper({ ticks, tickStore, loaded, onSeek }) {
             inputProps={{ style: { fontVariantNumeric: 'tabular-nums', fontSize: FONT_SIZE.md } }}
             InputLabelProps={{ style: { fontSize: FONT_SIZE.md } }}
           />
-          <Button variant='contained' size='small' onClick={handleApply} sx={{ fontSize: FONT_SIZE.sm }}>
+          <Button color='secondary' variant='contained' size='small' onClick={handleApply} sx={{ fontSize: FONT_SIZE.sm }}>
             OK
           </Button>
         </Box>

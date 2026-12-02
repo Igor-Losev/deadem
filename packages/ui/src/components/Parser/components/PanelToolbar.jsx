@@ -1,8 +1,10 @@
 import { Box } from '@mui/material';
 
+import { SURFACE_COLORS } from './../theme';
+
 const TOOLBAR_SX = {
   alignItems: 'center',
-  backgroundColor: 'rgba(255,255,255,0.025)',
+  backgroundColor: SURFACE_COLORS.header,
   borderBottom: '1px solid',
   borderColor: 'divider',
   columnGap: 1,

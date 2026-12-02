@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 import ListRow from './../ListRow';
 
-import { COLORS, FONT_SIZE, TEXT_COLORS } from './../../theme';
+import { BORDER_COLORS, COLORS, COUNT_BADGE_STYLE, FONT_SIZE, TEXT_COLORS } from './../../theme';
 
 import { getEntityId, matchesNumericFilter } from './entities';
 
@@ -46,7 +46,7 @@ function EntityRow({ entity, index, isSelected, onClick }) {
     <ListRow onClick={onClick} selected={isSelected} style={ENTITY_ROW_STYLE}>
       <span
         style={{
-          backgroundColor: entity.active ? '#69f0ae' : 'rgba(255,255,255,0.15)',
+          backgroundColor: entity.active ? COLORS.success : BORDER_COLORS.strong,
           borderRadius: '50%',
           flexShrink: 0,
           height: 7,
@@ -55,7 +55,7 @@ function EntityRow({ entity, index, isSelected, onClick }) {
       />
       <span style={{ color: TEXT_COLORS.tertiary, fontSize: FONT_SIZE.md }}>#{index + 1}</span>
       <span style={{ fontSize: FONT_SIZE.md }}>
-        index=<span style={{ color: '#69f0ae' }}>{entity.index}</span>
+        index=<span style={{ color: COLORS.jsonNumber }}>{entity.index}</span>
       </span>
       <span style={{ color: TEXT_COLORS.tertiary, fontSize: FONT_SIZE.md }}>
         serial=<span style={{ color: TEXT_COLORS.secondary }}>{entity.serial}</span>
@@ -112,23 +112,11 @@ export default function EntityTree({ entityClasses, entityContainers, numericFil
               <ChevronIcon open={isExpanded} />
               <span style={{ color: COLORS.entityClass, fontWeight: 600 }}>{entityClass.name}</span>
               <span style={{ color: TEXT_COLORS.tertiary, fontSize: FONT_SIZE.sm }}>id {classId}</span>
-              <span
-                style={{
-                  backgroundColor: `${COLORS.entityClass}22`,
-                  borderRadius: 8,
-                  color: COLORS.entityClass,
-                  fontSize: FONT_SIZE.xs,
-                  fontWeight: 600,
-                  lineHeight: '18px',
-                  padding: '0 5px'
-                }}
-              >
-                {entities.length}
-              </span>
+              <span style={COUNT_BADGE_STYLE}>{entities.length}</span>
             </ListRow>
 
             {isExpanded && (
-              <div style={{ borderLeft: '1px dashed rgba(255,255,255,0.12)', marginLeft: 15 }}>
+              <div style={{ borderLeft: `1px dashed ${BORDER_COLORS.strong}`, marginLeft: 15 }}>
                 {entities.map((entity, entityIndex) => {
                   const entityId = getEntityId(entity);
 

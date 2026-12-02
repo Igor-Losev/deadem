@@ -174,7 +174,7 @@ export default function Parser({ isVisible = true, library, onLibraryChange }) {
               active={activeTab}
               onChange={handleTabChanged}
               tabs={tabs}
-              tabsProps={{ allowScrollButtonsMobile: true, indicatorColor: 'secondary', scrollButtons: 'auto', sx: { minHeight: '50px' }, textColor: 'secondary', variant: 'scrollable' }}
+              tabsProps={{ allowScrollButtonsMobile: true, scrollButtons: 'auto', sx: { minHeight: '50px' }, variant: 'scrollable' }}
             />
 
             <Box display='flex' flexDirection='column' minHeight={0} overflow={tabs[activeTab].overflow}>

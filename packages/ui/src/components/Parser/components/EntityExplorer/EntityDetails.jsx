@@ -1,5 +1,6 @@
 import { ContentCopy as ContentCopyIcon, SortByAlpha as SortByAlphaIcon } from '@mui/icons-material';
 import { Box, Typography } from '@mui/material';
+import { alpha } from '@mui/material/styles';
 import { useMemo, useState } from 'react';
 
 import ActionButton from './../ActionButton';
@@ -16,7 +17,7 @@ const HANDLE_LINK_STYLE = {
   color: COLORS.jsonNumber,
   cursor: 'pointer',
   fontVariantNumeric: 'tabular-nums',
-  textDecoration: 'underline dashed rgba(105,240,174,0.45)',
+  textDecoration: `underline dashed ${alpha(COLORS.jsonNumber, 0.45)}`,
   textUnderlineOffset: 3
 };
 

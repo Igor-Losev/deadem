@@ -1,6 +1,6 @@
 import { Box } from '@mui/material';
 
-import { COLORS, FONT_MONO, FONT_SIZE, TEXT_COLORS } from './../../theme';
+import { BORDER_COLORS, COLORS, FONT_MONO, FONT_SIZE, TEXT_COLORS } from './../../theme';
 import { toPlainObject } from './../../utils';
 
 import ListRow from './../ListRow';
@@ -10,7 +10,7 @@ const KEY_WIDTH_MIN = 90;
 const INDENT = 16;
 
 const GROUP_STYLE = {
-  borderLeft: '1px solid rgba(255,255,255,0.08)',
+  borderLeft: `1px solid ${BORDER_COLORS.subtle}`,
   marginLeft: 6,
   paddingLeft: 10
 };

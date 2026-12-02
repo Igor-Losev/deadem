@@ -4,7 +4,7 @@ import { forwardRef, useRef, useState } from 'react';
 
 import { LIBRARIES } from '../../../../libraries';
 
-import { FONT_SIZE } from '../../theme';
+import { FONT_SIZE, SURFACE_COLORS, TEXT_COLORS } from '../../theme';
 
 const BUTTON_WIDTH = 172;
 const BUTTON_HEIGHT = 36;
@@ -14,12 +14,11 @@ const BUTTON_GROUP_SX = {
   boxShadow: '0 10px 28px rgba(0, 0, 0, 0.2)',
   overflow: 'hidden',
   '& .MuiButtonGroup-grouped:hover': {
-    backgroundColor: '#895cff',
     boxShadow: 'none'
   },
   '& .MuiButtonGroup-grouped.Mui-disabled': {
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
-    color: 'rgba(255, 255, 255, 0.28)'
+    backgroundColor: SURFACE_COLORS.element,
+    color: TEXT_COLORS.disabled
   }
 };
 
@@ -46,7 +45,7 @@ const UploadForm = forwardRef(({ library, onFileChange, onLibraryChange }, ref) 
     <Tooltip title={library ? '.dem file' : 'Select a game first'} arrow>
       <ClickAwayListener onClickAway={handleClose}>
         <Box display='flex'>
-          <ButtonGroup ref={anchorRef} sx={BUTTON_GROUP_SX} variant='contained'>
+          <ButtonGroup color='secondary' ref={anchorRef} sx={BUTTON_GROUP_SX} variant='contained'>
             <Button
               component='label'
               disabled={!library}

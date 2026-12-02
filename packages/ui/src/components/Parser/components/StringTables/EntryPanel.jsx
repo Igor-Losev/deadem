@@ -7,7 +7,7 @@ import FilterField from './../FilterField';
 import ListRow from './../ListRow';
 import PanelToolbar from './../PanelToolbar';
 
-import { FONT_MONO, FONT_SIZE, TEXT_COLORS } from './../../theme';
+import { BORDER_COLORS, FONT_MONO, FONT_SIZE, TEXT_COLORS } from './../../theme';
 import { HighlightedJson } from './../../utils';
 
 import EntryDetailModal from './EntryDetailModal';
@@ -161,7 +161,7 @@ export default function EntryPanel({ contentVersion, table }) {
         display='flex'
         gap={`${COLUMN_GAP}px`}
         sx={{
-          borderBottom: '1px solid rgba(255,255,255,0.06)',
+          borderBottom: `1px solid ${BORDER_COLORS.subtle}`,
           height: 24,
           px: 1.5
         }}
