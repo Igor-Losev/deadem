@@ -17,7 +17,25 @@ import { buildTypedFields, getEntityId, groupEntities, matchesNumericFilter, str
 
 const TREE_MAX_WIDTH_PX = 540;
 
-export default function EntityExplorer({ demo, contentVersion, openRequest }) {
+const NO_CHANGED_FIELDS = new Set();
+
+function getChangedFieldNames(entityDiff, entity) {
+  const names = new Set();
+
+  for (const event of entityDiff.events) {
+    if (event.operation !== 'UPDATE' || event.handle !== entity.handle) {
+      continue;
+    }
+
+    for (const field of event.fields) {
+      names.add(field.name);
+    }
+  }
+
+  return names;
+}
+
+export default function EntityExplorer({ demo, contentVersion, entityDiff, openRequest }) {
   const [selectedEntityId, setSelectedEntityId] = useState(null);
   const [copied, setCopied] = useState(false);
   const [filter, setFilter] = useState('');
@@ -36,6 +54,11 @@ export default function EntityExplorer({ demo, contentVersion, openRequest }) {
   const typedFields = useMemo(
     () => selectedEntity === null ? [] : buildTypedFields(selectedEntity),
     [selectedEntity, contentVersion]
+  );
+
+  const changedFieldNames = useMemo(
+    () => selectedEntity === null ? NO_CHANGED_FIELDS : getChangedFieldNames(entityDiff, selectedEntity),
+    [selectedEntity, entityDiff]
   );
 
   const handleEntityClick = (entityId) => {
@@ -147,6 +170,7 @@ export default function EntityExplorer({ demo, contentVersion, openRequest }) {
       <Box display='flex' flex={1} flexDirection='column' minWidth={0}>
         {selectedEntity ? (
           <EntityDetails
+            changedFieldNames={changedFieldNames}
             entity={selectedEntity}
             typedFields={typedFields}
             copied={copied}

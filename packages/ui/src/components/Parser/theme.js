@@ -1,10 +1,11 @@
-import { blue, deepPurple, green, orange, teal } from '@mui/material/colors';
+import { amber, blue, deepPurple, green, orange, teal } from '@mui/material/colors';
 import { alpha } from '@mui/material/styles';
 
 export const COLORS = {
   accent: deepPurple.A100,
   accentBackground: alpha(deepPurple.A100, 0.12),
   accentStrong: deepPurple.A200,
+  changed: amber[300],
   entityClass: deepPurple.A100,
   jsonBoolean: deepPurple.A200,
   jsonKey: deepPurple.A100,

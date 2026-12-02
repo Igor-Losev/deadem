@@ -1,5 +1,6 @@
 import { ContentCopy as ContentCopyIcon, SortByAlpha as SortByAlphaIcon } from '@mui/icons-material';
-import { Box, Typography } from '@mui/material';
+import { Box, Chip, Typography } from '@mui/material';
+import { alpha } from '@mui/material/styles';
 import { useMemo, useState } from 'react';
 
 import ActionButton from './../ActionButton';
@@ -19,6 +20,24 @@ const ROW_STYLE = {
   lineHeight: '22px',
   padding: '2px 12px',
   whiteSpace: 'nowrap'
+};
+const KEY_STYLE = { color: TEXT_COLORS.secondary, flexShrink: 0, fontFamily: FONT_MONO, fontSize: FONT_SIZE.sm, whiteSpace: 'nowrap' };
+const CHANGED_ROW_STYLE = { ...ROW_STYLE, backgroundColor: alpha(COLORS.changed, 0.08), boxShadow: `inset 2px 0 0 ${COLORS.changed}` };
+const CHANGED_KEY_STYLE = { ...KEY_STYLE, color: COLORS.changed };
+const VALUE_STYLE = { flex: 1, fontFamily: FONT_MONO, fontSize: FONT_SIZE.sm, minWidth: 0, whiteSpace: 'nowrap' };
+const CHANGED_CHIP_SX = {
+  borderColor: alpha(COLORS.changed, 0.5),
+  color: COLORS.changed,
+  flexShrink: 0,
+  fontSize: FONT_SIZE.sm,
+  fontWeight: 600,
+  height: 22,
+  '&.MuiChip-clickable:hover': { backgroundColor: alpha(COLORS.changed, 0.08) }
+};
+const CHANGED_CHIP_ACTIVE_SX = {
+  ...CHANGED_CHIP_SX,
+  backgroundColor: alpha(COLORS.changed, 0.16),
+  '&.MuiChip-clickable:hover': { backgroundColor: alpha(COLORS.changed, 0.22) }
 };
 
 function formatValue(value) {
@@ -68,11 +87,13 @@ function formatValue(value) {
   );
 }
 
-export default function EntityDetails({ entity, typedFields, copied, onCopy, onHandleClick }) {
+export default function EntityDetails({ changedFieldNames, entity, typedFields, copied, onCopy, onHandleClick }) {
   const [sortAlpha, setSortAlpha] = useState(false);
   const [filter, setFilter] = useState('');
+  const [changedOnly, setChangedOnly] = useState(false);
 
   const trimmedFilter = filter.trim();
+  const showChangedOnly = changedOnly && changedFieldNames.size > 0;
 
   const fields = useMemo(() => {
     let result = typedFields;
@@ -83,12 +104,16 @@ export default function EntityDetails({ entity, typedFields, copied, onCopy, onH
       result = typedFields.filter((field) => field.key.toLowerCase().includes(lower));
     }
 
+    if (showChangedOnly) {
+      result = result.filter((field) => changedFieldNames.has(field.key));
+    }
+
     if (sortAlpha) {
       result = [...result].sort((left, right) => left.key.localeCompare(right.key));
     }
 
     return result;
-  }, [typedFields, sortAlpha, trimmedFilter]);
+  }, [typedFields, sortAlpha, trimmedFilter, showChangedOnly, changedFieldNames]);
 
   return (
     <>
@@ -101,8 +126,18 @@ export default function EntityDetails({ entity, typedFields, copied, onCopy, onH
             index={entity.index}
           </Typography>
         </Box>
+        {changedFieldNames.size > 0 && (
+          <Chip
+            label={`${changedFieldNames.size.toLocaleString('en-US')} changed`}
+            onClick={() => setChangedOnly((value) => !value)}
+            size='small'
+            sx={showChangedOnly ? CHANGED_CHIP_ACTIVE_SX : CHANGED_CHIP_SX}
+            title={showChangedOnly ? 'Show all fields' : 'Show only fields changed at this tick'}
+            variant='outlined'
+          />
+        )}
         <Typography color='text.tertiary' flexShrink={0} fontSize={FONT_SIZE.sm}>
-          {trimmedFilter ? `${fields.length.toLocaleString('en-US')} / ${typedFields.length.toLocaleString('en-US')} fields` : `${fields.length.toLocaleString('en-US')} fields`}
+          {trimmedFilter || showChangedOnly ? `${fields.length.toLocaleString('en-US')} / ${typedFields.length.toLocaleString('en-US')} fields` : `${fields.length.toLocaleString('en-US')} fields`}
         </Typography>
         <ActionButton
           active={sortAlpha}
@@ -117,43 +152,33 @@ export default function EntityDetails({ entity, typedFields, copied, onCopy, onH
       </PanelToolbar>
 
       <Box flex={1} overflow='auto'>
-        {fields.map((field) => (
-          <ListRow key={field.key} style={ROW_STYLE}>
+        {fields.map((field) => {
+          const changed = changedFieldNames.has(field.key);
+
+          const value = isHandleField(field) ? (
             <span
-              style={{
-                color: TEXT_COLORS.secondary,
-                flexShrink: 0,
-                fontFamily: FONT_MONO,
-                fontSize: FONT_SIZE.sm,
-                whiteSpace: 'nowrap'
-              }}
+              onClick={() => onHandleClick(field.value)}
+              style={ENTITY_LINK_STYLE}
+              title='Open entity'
             >
-              {field.key}
+              {String(field.value)}
             </span>
-            <span style={TYPE_BADGE_STYLE}>
-              {field.type ?? '?'}
-            </span>
-            <span
-              style={{
-                flex: 1,
-                fontFamily: FONT_MONO,
-                fontSize: FONT_SIZE.sm,
-                minWidth: 0,
-                whiteSpace: 'nowrap'
-              }}
-            >
-              {isHandleField(field) ? (
-                <span
-                  onClick={() => onHandleClick(field.value)}
-                  style={ENTITY_LINK_STYLE}
-                  title='Open entity'
-                >
-                  {String(field.value)}
-                </span>
-              ) : formatValue(field.value)}
-            </span>
-          </ListRow>
-        ))}
+          ) : formatValue(field.value);
+
+          return (
+            <ListRow key={field.key} style={changed ? CHANGED_ROW_STYLE : ROW_STYLE}>
+              <span style={changed ? CHANGED_KEY_STYLE : KEY_STYLE}>
+                {field.key}
+              </span>
+              <span style={TYPE_BADGE_STYLE}>
+                {field.type ?? '?'}
+              </span>
+              <span style={VALUE_STYLE}>
+                {value}
+              </span>
+            </ListRow>
+          );
+        })}
       </Box>
     </>
   );

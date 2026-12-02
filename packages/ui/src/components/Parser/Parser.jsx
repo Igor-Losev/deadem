@@ -199,7 +199,7 @@ export default function Parser({ isVisible = true, library, onLibraryChange }) {
                 return (
                   <TabPanel key={tab.key} active={active}>
                     {tab.key === 'packets' && <PacketExplorer exampleMessageType={library?.exampleMessageType} history={history} />}
-                    {tab.key === 'entities' && <EntityExplorer demo={demo} contentVersion={contentVersion} openRequest={entityOpenRequest} />}
+                    {tab.key === 'entities' && <EntityExplorer demo={demo} contentVersion={contentVersion} entityDiff={entityDiff} openRequest={entityOpenRequest} />}
                     {tab.key === 'stringtables' && <StringTables contentVersion={contentVersion} demo={demo} />}
                     {tab.key === 'usercommands' && <UserCommands contentVersion={contentVersion} demo={demo} />}
                     {tab.key === 'diff' && <DiffExplorer entityDiff={entityDiff} onEntityOpen={handleEntityOpened} stringTableDiff={stringTableDiff} />}
