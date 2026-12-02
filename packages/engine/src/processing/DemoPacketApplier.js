@@ -125,6 +125,11 @@ class DemoPacketApplier {
             this._interceptors.firePre(InterceptorStage.MESSAGE_PACKET, demoPacket, messagePacket);
 
             switch (messagePacket.type) {
+                case MessagePacketType.NET_TICK: {
+                    this._demoMessageHandler.handleNetTick(messagePacket);
+
+                    break;
+                }
                 case MessagePacketType.SVC_SERVER_INFO: {
                     this._demoMessageHandler.handleSvcServerInfo(messagePacket);
 

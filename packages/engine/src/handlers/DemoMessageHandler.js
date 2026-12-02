@@ -47,6 +47,21 @@ class DemoMessageHandler {
     }
 
     /**
+     * Handles a {@link MessagePacketType.NET_TICK} (ID = 4).
+     *
+     * @public
+     * @param {MessagePacket} messagePacket
+     */
+    handleNetTick(messagePacket) {
+        /** @type {*} */
+        const message = messagePacket.data;
+
+        if (Number.isInteger(message?.tick)) {
+            this._demo.setServerTick(message.tick);
+        }
+    }
+
+    /**
      * Handles a {@link MessagePacketType.SVC_SERVER_INFO} (ID = 40).
      *
      * @public

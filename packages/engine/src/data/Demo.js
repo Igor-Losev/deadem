@@ -50,6 +50,9 @@ class Demo {
         /** @private @type {Server|null} */
         this._server = null;
 
+        /** @private @type {number|null} */
+        this._serverTick = null;
+
         /** @private */
         this._stringTableContainer = new StringTableContainer();
 
@@ -63,6 +66,16 @@ class Demo {
      */
     get server() {
         return this._server;
+    }
+
+    /**
+     * Latest server simulation tick from `NET_TICK`, or `null` before the first tick message.
+     *
+     * @public
+     * @returns {number|null}
+     */
+    get serverTick() {
+        return this._serverTick;
     }
 
     /**
@@ -400,8 +413,20 @@ class Demo {
         this._entities.count = 0;
         this._serializers.clear();
         this._server = null;
+        this._serverTick = null;
         this._stringTableContainer.clear();
         this._userCommands.clear();
+    }
+
+    /**
+     * @internal
+     * @public
+     * @param {number} tick
+     */
+    setServerTick(tick) {
+        Assert.isTrue(Number.isInteger(tick), 'Invalid tick: expected an integer');
+
+        this._serverTick = tick;
     }
 
     /**
