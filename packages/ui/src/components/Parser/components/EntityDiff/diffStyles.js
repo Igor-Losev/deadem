@@ -7,7 +7,9 @@ const OPERATION_COLOR = {
   UPDATE: deepPurple.A100,
   DELETE: red.A200,
   CLEAR: red.A200,
-  LEAVE: orange[300]
+  LEAVE: orange[300],
+  KEYFRAME: green.A200,
+  DELTA: deepPurple.A100
 };
 
 export const CHIP_STYLE = Object.fromEntries(Object.entries(OPERATION_COLOR).map(([ op, color ]) => [ op, {

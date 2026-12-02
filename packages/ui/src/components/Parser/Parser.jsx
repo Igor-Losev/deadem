@@ -86,10 +86,6 @@ const TABS = [
   }
 ];
 
-const HIDDEN_TABS = {
-  dota2: [ 'usercommands' ]
-};
-
 function TabPanel({ active, children }) {
   const frozen = useRef(children);
 
@@ -108,8 +104,8 @@ export default function Parser({ isVisible = true, library, onLibraryChange }) {
   const isCs2 = library?.gameCode === 'cs2';
 
   const tabs = useMemo(
-    () => TABS.filter((tab) => !(HIDDEN_TABS[library?.gameCode] ?? []).includes(tab.key)),
-    [library?.gameCode]
+    () => TABS.filter((tab) => tab.key !== 'usercommands' || library?.hasUserCommands),
+    [library?.hasUserCommands]
   );
 
   const activeTab = Math.min(tabIndex, tabs.length - 1);
@@ -117,7 +113,7 @@ export default function Parser({ isVisible = true, library, onLibraryChange }) {
 
   const {
     demo, fileName, fileHeader, playing, rate, seeking, ticks, tickStore, contentVersion, playerError,
-    fileInputRef, historyRef, entityDiffRef, stringTableDiffRef,
+    fileInputRef, historyRef, entityDiffRef, stringTableDiffRef, userCommandDiffRef,
     clearPlayerError,
     handleFileChanged, handleResetClicked,
     handlePlayClicked, handlePauseClicked, handleRateChange,
@@ -149,6 +145,12 @@ export default function Parser({ isVisible = true, library, onLibraryChange }) {
     counts: { ...stringTableDiffRef.current.counts },
     events: [...stringTableDiffRef.current.events]
   }), [contentVersion]);
+
+  const userCommandDiff = useMemo(() => library?.hasUserCommands ? {
+    ...userCommandDiffRef.current,
+    counts: { ...userCommandDiffRef.current.counts },
+    events: [...userCommandDiffRef.current.events]
+  } : null, [contentVersion, library?.hasUserCommands]);
 
   const gameInfo = useMemo(
     () => isCs2 ? <Cs2GameInfo demo={demo} fileHeader={fileHeader} tickStore={tickStore} /> : null,
@@ -218,7 +220,7 @@ export default function Parser({ isVisible = true, library, onLibraryChange }) {
                     {tab.key === 'entities' && <EntityExplorer demo={demo} contentVersion={contentVersion} entityDiff={entityDiff} openRequest={entityOpenRequest} />}
                     {tab.key === 'stringtables' && <StringTables contentVersion={contentVersion} demo={demo} />}
                     {tab.key === 'usercommands' && <UserCommands contentVersion={contentVersion} demo={demo} />}
-                    {tab.key === 'diff' && <DiffExplorer entityDiff={entityDiff} onEntityOpen={handleEntityOpened} stringTableDiff={stringTableDiff} />}
+                    {tab.key === 'diff' && <DiffExplorer demo={demo} entityDiff={entityDiff} onEntityOpen={handleEntityOpened} stringTableDiff={stringTableDiff} userCommandDiff={userCommandDiff} />}
                     {tab.key === 'info' && <InfoExplorer demo={demo} fileHeader={fileHeader} fileName={fileName} ticks={ticks} />}
                   </TabPanel>
                 );

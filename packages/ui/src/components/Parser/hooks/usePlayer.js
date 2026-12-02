@@ -55,12 +55,14 @@ export default function usePlayer(library, updatesEnabled = true) {
   const historyRef = useRef([]);
   const entityDiffRef = useRef(null);
   const stringTableDiffRef = useRef(null);
+  const userCommandDiffRef = useRef(null);
   const loadRequestIdRef = useRef(0);
   const tickStoreRef = useRef(null);
 
   tickStoreRef.current ??= createTickStore();
   entityDiffRef.current ??= createDiffBuffer();
   stringTableDiffRef.current ??= createDiffBuffer();
+  userCommandDiffRef.current ??= createDiffBuffer();
 
   const [ fileName, setFileName ] = useState(null);
   const [ fileHeader, setFileHeader ] = useState(null);
@@ -93,6 +95,7 @@ export default function usePlayer(library, updatesEnabled = true) {
     historyRef.current = [];
     entityDiffRef.current = createDiffBuffer();
     stringTableDiffRef.current = createDiffBuffer();
+    userCommandDiffRef.current = createDiffBuffer();
     runtimeErrorsRef.current = { PlaybackInterruptedError: null };
 
     tickStoreRef.current.setCurrent(-1);
@@ -267,15 +270,19 @@ export default function usePlayer(library, updatesEnabled = true) {
       });
 
       newPlayer.registerPreInterceptor(InterceptorStage.DEMO_PACKET, (demoPacket) => {
-        const buffer = stringTableDiffRef.current;
+        const tableBuffer = stringTableDiffRef.current;
+        const commandBuffer = userCommandDiffRef.current;
 
-        if (demoPacket.tick !== buffer.tick) {
-          startDiffTick(buffer, demoPacket.tick);
+        if (demoPacket.tick !== tableBuffer.tick) {
+          startDiffTick(tableBuffer, demoPacket.tick);
+          startDiffTick(commandBuffer, demoPacket.tick);
         }
 
         if (demoPacket.type === DemoPacketType.DEM_FULL_PACKET) {
-          buffer.fullSnapshot = true;
-          buffer.events = [];
+          tableBuffer.fullSnapshot = true;
+          tableBuffer.events = [ ];
+          commandBuffer.fullSnapshot = true;
+          commandBuffer.events = [ ];
         }
       });
 
@@ -310,6 +317,26 @@ export default function usePlayer(library, updatesEnabled = true) {
           }
         }
       });
+
+      if (library.hasUserCommands) {
+        newPlayer.registerPostInterceptor(InterceptorStage.USER_COMMAND, (demoPacket, messagePacket, events) => {
+          const buffer = userCommandDiffRef.current;
+
+          if (buffer.fullSnapshot) {
+            return;
+          }
+
+          for (const commandEvent of events) {
+            countDiffEvent(buffer, 'COMMAND', 0, 0);
+
+            if (buffer.overflow) {
+              continue;
+            }
+
+            buffer.events.push({ commandEvent, number: commandEvent.userCommand.number });
+          }
+        });
+      }
 
       setPlayer(newPlayer);
 
@@ -450,7 +477,7 @@ export default function usePlayer(library, updatesEnabled = true) {
 
   return {
     demo, fileName, fileHeader, playing, rate, seeking, ticks, tickStore: tickStoreRef.current, contentVersion, playerError,
-    fileInputRef, historyRef, entityDiffRef, stringTableDiffRef,
+    fileInputRef, historyRef, entityDiffRef, stringTableDiffRef, userCommandDiffRef,
     clearPlayerError,
     handleFileChanged, handleResetClicked,
     handlePlayClicked, handlePauseClicked, handleRateChange,

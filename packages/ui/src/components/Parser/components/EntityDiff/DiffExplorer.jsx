@@ -11,6 +11,7 @@ import { COUNT_BADGE_STYLE, FONT_SIZE } from './../../theme';
 
 import EntityDiff from './EntityDiff';
 import StringTableDiff from './StringTableDiff';
+import UserCommandDiff from './UserCommandDiff';
 
 import {
   OPERATION_SUMMARY_STYLE,
@@ -21,10 +22,11 @@ import {
   WRAPPER_STYLE
 } from './diffStyles';
 
-const ENTITIES_MODE_INDEX = 0;
-
-const ENTITY_OPERATION_LABELS = [ 'CREATE', 'DELETE', 'LEAVE', 'UPDATE' ];
-const TABLE_OPERATION_LABELS = [ 'CREATE', 'UPDATE' ];
+const MODES = {
+  entities: { label: 'Entities', operations: [ 'CREATE', 'DELETE', 'LEAVE', 'UPDATE' ], placeholder: 'Filter by class, index or field...', unitLabel: 'FIELDS' },
+  tables: { label: 'String Tables', operations: [ 'CREATE', 'UPDATE' ], placeholder: 'Filter by table or key...', unitLabel: 'ENTRIES' },
+  commands: { label: 'User Commands', operations: [ ], placeholder: 'Filter by player, slot or field...' }
+};
 
 const MODE_TAB_SX = { fontSize: FONT_SIZE.md, minHeight: 40, py: 0 };
 const MODE_TABS_PROPS = { allowScrollButtonsMobile: true, scrollButtons: 'auto', sx: { minHeight: 40 }, variant: 'scrollable' };
@@ -41,25 +43,33 @@ function ModeLabel({ diff, label }) {
   );
 }
 
-export default function DiffExplorer({ entityDiff, onEntityOpen, stringTableDiff }) {
+export default function DiffExplorer({ demo, entityDiff, onEntityOpen, stringTableDiff, userCommandDiff }) {
   const [modeIndex, setModeIndex] = useState(0);
   const [filter, setFilter] = useState('');
 
   const deferredFilter = useDeferredValue(filter);
 
-  const isEntities = modeIndex === ENTITIES_MODE_INDEX;
-  const diff = isEntities ? entityDiff : stringTableDiff;
-
   if (entityDiff.tick < 0 && stringTableDiff.tick < 0) {
     return <EmptyState icon={InboxOutlinedIcon} text='Step or seek to capture changes for the current tick' />;
   }
 
-  const modeTabs = [
-    { key: 'diff-entities', props: { label: <ModeLabel diff={entityDiff} label='Entities' />, sx: MODE_TAB_SX } },
-    { key: 'diff-tables', props: { label: <ModeLabel diff={stringTableDiff} label='String Tables' />, sx: MODE_TAB_SX } }
+  const modes = [
+    { diff: entityDiff, key: 'entities' },
+    { diff: stringTableDiff, key: 'tables' }
   ];
 
-  const operationLabels = isEntities ? ENTITY_OPERATION_LABELS : TABLE_OPERATION_LABELS;
+  if (userCommandDiff !== null) {
+    modes.push({ diff: userCommandDiff, key: 'commands' });
+  }
+
+  const activeIndex = Math.min(modeIndex, modes.length - 1);
+  const { diff, key } = modes[activeIndex];
+  const mode = MODES[key];
+
+  const modeTabs = modes.map((entry) => ({
+    key: `diff-${entry.key}`,
+    props: { label: <ModeLabel diff={entry.diff} label={MODES[entry.key].label} />, sx: MODE_TAB_SX }
+  }));
 
   const tickLabel = diff.prevTick >= 0 ? `${diff.prevTick} → ${diff.tick}` : diff.tick;
 
@@ -67,7 +77,7 @@ export default function DiffExplorer({ entityDiff, onEntityOpen, stringTableDiff
     <div style={WRAPPER_STYLE}>
       <Navigation
         actions={diff.tick >= 0 ? <Box sx={TICK_BOX_SX}><span style={TICK_STYLE}>{tickLabel}</span></Box> : null}
-        active={modeIndex}
+        active={activeIndex}
         onChange={(event, value) => setModeIndex(value)}
         tabs={modeTabs}
         tabsProps={MODE_TABS_PROPS}
@@ -77,29 +87,29 @@ export default function DiffExplorer({ entityDiff, onEntityOpen, stringTableDiff
         <Box sx={FILTER_BOX_SX}>
           <FilterField
             onChange={setFilter}
-            placeholder={isEntities ? 'Filter by class, index or field...' : 'Filter by table or key...'}
+            placeholder={mode.placeholder}
             value={filter}
           />
         </Box>
 
-        {operationLabels.filter((op) => diff.counts[op] > 0).map((op) => (
+        {mode.operations.filter((op) => diff.counts[op] > 0).map((op) => (
           <span key={op} style={OPERATION_SUMMARY_STYLE[op]}>
             <span style={SUMMARY_LABEL_STYLE}>{op}</span>
             <span style={SUMMARY_VALUE_STYLE}>{diff.counts[op]}</span>
           </span>
         ))}
 
-        {diff.eventCount > 0 && (
+        {diff.unitCount > 0 && (
           <span style={SUMMARY_ITEM_STYLE}>
-            <span style={SUMMARY_LABEL_STYLE}>{isEntities ? 'FIELDS' : 'ENTRIES'}</span>
+            <span style={SUMMARY_LABEL_STYLE}>{mode.unitLabel}</span>
             <span style={SUMMARY_VALUE_STYLE}>{diff.unitCount}</span>
           </span>
         )}
       </PanelToolbar>
 
-      {isEntities
-        ? <EntityDiff diff={entityDiff} filter={deferredFilter} onEntityOpen={onEntityOpen} />
-        : <StringTableDiff diff={stringTableDiff} filter={deferredFilter} />}
+      {key === 'entities' && <EntityDiff diff={entityDiff} filter={deferredFilter} onEntityOpen={onEntityOpen} />}
+      {key === 'tables' && <StringTableDiff diff={stringTableDiff} filter={deferredFilter} />}
+      {key === 'commands' && <UserCommandDiff demo={demo} diff={userCommandDiff} filter={deferredFilter} />}
     </div>
   );
 }

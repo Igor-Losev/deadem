@@ -8,6 +8,7 @@ export const LIBRARIES = [
   {
     key: 'deadlock',
     gameCode: 'deadlock',
+    hasUserCommands: true,
     gameLabel: 'Deadlock',
     exampleMessageType: 'k_EUserMsg_Damage',
     npmPackageName: '@deademx/deadlock',
@@ -23,6 +24,7 @@ export const LIBRARIES = [
   {
     key: 'dota2',
     gameCode: 'dota2',
+    hasUserCommands: false,
     gameLabel: 'Dota 2',
     exampleMessageType: 'DOTA_UM_ChatEvent',
     npmPackageName: '@deademx/dota2',
@@ -38,6 +40,7 @@ export const LIBRARIES = [
   {
     key: 'cs2',
     gameCode: 'cs2',
+    hasUserCommands: true,
     gameLabel: 'Counter-Strike 2',
     exampleMessageType: 'CS_UM_Damage',
     npmPackageName: '@deademx/cs2',
