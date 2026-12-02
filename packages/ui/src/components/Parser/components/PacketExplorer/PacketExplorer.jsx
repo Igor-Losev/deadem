@@ -1,13 +1,16 @@
 import { InboxOutlined as InboxOutlinedIcon, KeyboardArrowRight as KeyboardArrowRightIcon, ManageSearch as ManageSearchIcon, SearchOff as SearchOffIcon } from '@mui/icons-material';
 import { Box, IconButton, Table, TableBody, TableCell, TableHead, TableRow, TableSortLabel, Typography } from '@mui/material';
-import { Fragment, memo, useCallback, useDeferredValue, useMemo, useState } from 'react';
+import { Fragment, memo, useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
 
 import DetailModal from './../DetailModal/DetailModal';
 import EmptyState from './../EmptyState';
 import FilterField from './../FilterField';
 import PanelToolbar from './../PanelToolbar';
+import { MESSAGE_TARGET_TABS } from './../TabHelp/messageTargets';
 
-import { COLORS, COUNT_BADGE_STYLE, FONT_MONO, FONT_SIZE, ICON_SIZE, SURFACE_COLORS, TEXT_COLORS } from '../../theme';
+import { PACKET_HISTORY_SIZE } from '../../config';
+import { TAB_LABELS } from '../../tabLabels';
+import { COLORS, COUNT_BADGE_STYLE, FONT_MONO, FONT_SIZE, ICON_SIZE, LINK_BUTTON_SX, SURFACE_COLORS, TEXT_COLORS } from '../../theme';
 import { HighlightedJson, compare, jsonReplacer } from '../../utils';
 
 const COLUMNS = [
@@ -81,6 +84,7 @@ function getMessageTypeSummary(packet) {
 }
 
 const BREAKDOWN_ROWS_PER_COLUMN = 8;
+const TARGET_LINK_SX = { ...LINK_BUTTON_SX, flexShrink: 0, fontSize: FONT_SIZE.xs };
 const BREAKDOWN_MAX_COLUMNS = 4;
 
 const BREAKDOWN_ITEM_SX = { alignItems: 'baseline', display: 'flex', gap: 1.25, minWidth: 0 };
@@ -115,15 +119,24 @@ function getBreakdownGridSx(typeCount) {
   };
 }
 
-function MessageGrid({ summary }) {
+function MessageGrid({ onTabOpen, summary }) {
   return (
     <Box sx={getBreakdownGridSx(summary.length)}>
-      {summary.map((row) => (
-        <Box key={row.code} sx={BREAKDOWN_ITEM_SX}>
-          <Typography sx={BREAKDOWN_COUNT_SX}>{row.count.toLocaleString('en-US')}</Typography>
-          <Typography sx={BREAKDOWN_CODE_SX} title={row.code}>{row.code}</Typography>
-        </Box>
-      ))}
+      {summary.map((row) => {
+        const target = MESSAGE_TARGET_TABS[row.code] ?? null;
+
+        return (
+          <Box key={row.code} sx={BREAKDOWN_ITEM_SX}>
+            <Typography sx={BREAKDOWN_COUNT_SX}>{row.count.toLocaleString('en-US')}</Typography>
+            <Typography sx={BREAKDOWN_CODE_SX} title={row.code}>{row.code}</Typography>
+            {target !== null && (
+              <Box component='button' onClick={() => onTabOpen(target)} sx={TARGET_LINK_SX} title={`The engine builds ${TAB_LABELS[target]} from this message`} type='button'>
+                → {TAB_LABELS[target]}
+              </Box>
+            )}
+          </Box>
+        );
+      })}
     </Box>
   );
 }
@@ -157,7 +170,7 @@ function MessagesCell({ expanded, lowerFilter, summary }) {
   );
 }
 
-const PacketTable = memo(function PacketTable({ expandedSequences, lowerFilter, onOpen, onSort, onToggle, order, orderBy, packets }) {
+const PacketTable = memo(function PacketTable({ expandedSequences, lowerFilter, onOpen, onSort, onTabOpen, onToggle, order, orderBy, packets }) {
   return (
     <Table size='small' stickyHeader>
       <TableHead>
@@ -210,7 +223,7 @@ const PacketTable = memo(function PacketTable({ expandedSequences, lowerFilter, 
                 {expanded && (
                   <TableRow>
                     <TableCell colSpan={COLUMNS.length + 2} sx={BREAKDOWN_CELL_SX}>
-                      <MessageGrid summary={summary} />
+                      <MessageGrid onTabOpen={onTabOpen} summary={summary} />
                     </TableCell>
                   </TableRow>
                 )}
@@ -221,7 +234,7 @@ const PacketTable = memo(function PacketTable({ expandedSequences, lowerFilter, 
           <TableRow>
             <TableCell colSpan={COLUMNS.length + 2}>
               {lowerFilter !== ''
-                ? <EmptyState icon={SearchOffIcon} text='No packets match your filter' />
+                ? <EmptyState icon={SearchOffIcon} text={`None of the last ${PACKET_HISTORY_SIZE} packets match your filter`} />
                 : <EmptyState icon={InboxOutlinedIcon} text='No data' />}
             </TableCell>
           </TableRow>
@@ -231,7 +244,7 @@ const PacketTable = memo(function PacketTable({ expandedSequences, lowerFilter, 
   );
 });
 
-export default function PacketExplorer({ exampleMessageType, history }) {
+export default function PacketExplorer({ exampleMessageType, filterRequest, history, onTabOpen }) {
   const [packet, setPacket] = useState(null);
   const [orderBy, setOrderBy] = useState('Tick');
   const [order, setOrder] = useState('desc');
@@ -239,6 +252,12 @@ export default function PacketExplorer({ exampleMessageType, history }) {
   const [expandedSequences, setExpandedSequences] = useState(() => new Set());
 
   const lowerFilter = useDeferredValue(filter).trim().toLowerCase();
+
+  useEffect(() => {
+    if (filterRequest !== null) {
+      setFilter(filterRequest.filter);
+    }
+  }, [filterRequest]);
 
   const sorted = useMemo(() => {
     const column = COLUMNS.find((item) => item.header === orderBy);
@@ -291,6 +310,7 @@ export default function PacketExplorer({ exampleMessageType, history }) {
           lowerFilter={lowerFilter}
           onOpen={setPacket}
           onSort={handleSort}
+          onTabOpen={onTabOpen}
           onToggle={handleToggle}
           order={order}
           orderBy={orderBy}

@@ -86,6 +86,19 @@ export const COUNT_BADGE_STYLE = {
 
 export const TYPE_BADGE_STYLE = { ...COUNT_BADGE_STYLE, backgroundColor: SURFACE_COLORS.element, color: COLORS.jsonString };
 
+export const LINK_BUTTON_SX = {
+  background: 'none',
+  border: 0,
+  color: COLORS.accent,
+  cursor: 'pointer',
+  font: 'inherit',
+  padding: 0,
+  textDecoration: `underline dashed ${alpha(COLORS.accent, 0.5)}`,
+  textUnderlineOffset: '3px',
+  '&:hover': { color: COLORS.accentStrong, textDecorationStyle: 'solid' },
+  '&:focus-visible': { outline: `2px solid ${COLORS.accent}`, outlineOffset: '2px' }
+};
+
 export const ENTITY_LINK_STYLE = {
   color: COLORS.jsonNumber,
   cursor: 'pointer',

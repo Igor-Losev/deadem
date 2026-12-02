@@ -23,6 +23,7 @@ import MatchSummary from './components/MatchSummary/MatchSummary';
 import PacketExplorer from './components/PacketExplorer/PacketExplorer';
 import ParserLanding from './components/ParserLanding/ParserLanding';
 import StringTables from './components/StringTables/StringTables';
+import TabHelp from './components/TabHelp/TabHelp';
 import UploadForm from './components/UploadForm/UploadForm';
 import UserCommands from './components/UserCommands/UserCommands';
 
@@ -40,7 +41,9 @@ const PAUSED_UPDATES_CHIP_SX = {
   color: COLORS.accent,
   fontSize: FONT_SIZE.sm,
   fontWeight: 600,
-  '& .MuiChip-icon': { color: COLORS.accent, fontSize: ICON_SIZE.sm }
+  height: 28,
+  '& .MuiChip-icon': { color: COLORS.accent, fontSize: ICON_SIZE.sm, marginLeft: '10px', marginRight: '-4px' },
+  '& .MuiChip-label': { paddingLeft: '12px', paddingRight: '12px' }
 };
 const TAB_STYLE = { fontSize: FONT_SIZE.md, minHeight: '50px', '& .MuiTab-iconWrapper': { fontSize: ICON_SIZE.md } };
 
@@ -103,6 +106,7 @@ export default function Parser({ isVisible = true, library, onLibraryChange }) {
   const [tabIndex, setTabIndex] = useState(0);
   const [frozen, setFrozen] = useState(false);
   const [entityOpenRequest, setEntityOpenRequest] = useState(null);
+  const [packetFilterRequest, setPacketFilterRequest] = useState(null);
 
   const isCs2 = library?.gameCode === 'cs2';
 
@@ -130,10 +134,19 @@ export default function Parser({ isVisible = true, library, onLibraryChange }) {
 
   const handleFreezeToggled = () => setFrozen((value) => !value);
 
+  const tabKeys = useMemo(() => tabs.map((tab) => tab.key), [tabs]);
+
+  const handleTabOpened = useCallback((key) => setTabIndex(tabKeys.indexOf(key)), [tabKeys]);
+
   const handleEntityOpened = useCallback((handle) => {
     setEntityOpenRequest({ handle });
-    setTabIndex(tabs.findIndex((tab) => tab.key === 'entities'));
-  }, [tabs]);
+    handleTabOpened('entities');
+  }, [handleTabOpened]);
+
+  const handlePacketsFiltered = useCallback((filter) => {
+    setPacketFilterRequest({ filter });
+    handleTabOpened('packets');
+  }, [handleTabOpened]);
 
   const history = useMemo(() => [...historyRef.current], [contentVersion]);
 
@@ -196,6 +209,7 @@ export default function Parser({ isVisible = true, library, onLibraryChange }) {
                       <Chip icon={<PauseCircleOutlineIcon />} label='Updates on pause' size='small' sx={PAUSED_UPDATES_CHIP_SX} />
                     </Tooltip>
                   )}
+                  <TabHelp onPacketsFilter={handlePacketsFiltered} onTabOpen={handleTabOpened} tabKey={tabs[activeTab].key} tabKeys={tabKeys} />
                   <Chip label={fileName} onDelete={handleReset} sx={FILE_CHIP_SX} variant='outlined' />
                 </Box>
               }
@@ -219,7 +233,7 @@ export default function Parser({ isVisible = true, library, onLibraryChange }) {
 
                 return (
                   <TabPanel key={tab.key} active={active}>
-                    {tab.key === 'packets' && <PacketExplorer exampleMessageType={library?.exampleMessageType} history={history} />}
+                    {tab.key === 'packets' && <PacketExplorer exampleMessageType={library?.exampleMessageType} filterRequest={packetFilterRequest} history={history} onTabOpen={handleTabOpened} />}
                     {tab.key === 'entities' && <EntityExplorer demo={demo} contentVersion={contentVersion} entityDiff={entityDiff} openRequest={entityOpenRequest} />}
                     {tab.key === 'stringtables' && <StringTables contentVersion={contentVersion} demo={demo} />}
                     {tab.key === 'usercommands' && <UserCommands contentVersion={contentVersion} demo={demo} />}
