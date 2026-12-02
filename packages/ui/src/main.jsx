@@ -30,6 +30,9 @@ const theme = createTheme({
   },
   typography: {
     fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+    body2: {
+      fontSize: FONT_SIZE.md,
+    },
   },
   components: {
     MuiCssBaseline: {

@@ -8,7 +8,7 @@ const ROW_STYLE = {
   alignItems: 'center',
   cursor: 'pointer',
   display: 'flex',
-  fontSize: FONT_SIZE.lg,
+  fontSize: FONT_SIZE.md,
   gap: 6,
   lineHeight: '24px',
   padding: '3px 8px',
