@@ -25,10 +25,10 @@ export default function EntryDetailModal({ entry, onClose, tableCode }) {
 
   return (
     <DetailModal
-      chipLabel={tableCode}
       copyText={copyText}
+      details={[ [ 'slot', entry.id ], [ 'key', entry.key || '—' ] ]}
       onClose={onClose}
-      subtitle={entry.key ? `${entry.key} · slot=${entry.id}` : `slot=${entry.id}`}
+      title={tableCode}
     >
       {isEmpty ? (
         <Box display='flex' height='100%'>

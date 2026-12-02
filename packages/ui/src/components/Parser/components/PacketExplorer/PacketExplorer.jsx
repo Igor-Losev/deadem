@@ -222,10 +222,10 @@ export default function PacketExplorer({ exampleMessageType, history }) {
 
       {packet && (
         <DetailModal
-          chipLabel={packet.type.code}
           copyText={stringifiedPacket}
+          details={[ [ 'tick', packet.tick ], [ 'seq', packet.sequence ] ]}
           onClose={handleModalClosed}
-          subtitle={`seq ${packet.sequence} / tick ${packet.tick}`}
+          title={packet.type.code}
         >
           <pre
             style={{
