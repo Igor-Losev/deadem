@@ -1,4 +1,6 @@
-import { Box } from '@mui/material';
+import { Box, Typography } from '@mui/material';
+
+import PanelToolbar from './../PanelToolbar';
 
 import { COLORS, FONT_SIZE, TEXT_COLORS } from './../../theme';
 
@@ -62,6 +64,10 @@ function TableRow({ isSelected, onClick, table }) {
 export default function TableList({ onSelect, selectedTableId, tables }) {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', flexShrink: 0, overflow: 'hidden', width: 260 }}>
+      <PanelToolbar>
+        <Typography color='text.secondary' flex={1} fontSize={FONT_SIZE.md} fontWeight={600}>String tables</Typography>
+        <Typography color='text.tertiary' fontSize={FONT_SIZE.sm}>{tables.length}</Typography>
+      </PanelToolbar>
       <Box sx={{ flex: 1, overflow: 'auto' }}>
         {tables.map((table) => (
           <TableRow

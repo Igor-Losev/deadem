@@ -1,9 +1,10 @@
 import { SearchOff as SearchOffIcon } from '@mui/icons-material';
-import { Box, Divider } from '@mui/material';
+import { Box } from '@mui/material';
 import { useLayoutEffect, useMemo, useState } from 'react';
 
 import EmptyState from './../EmptyState';
 import FilterField from './../FilterField';
+import PanelToolbar from './../PanelToolbar';
 
 import { FONT_MONO, FONT_SIZE, TEXT_COLORS } from './../../theme';
 import { HighlightedJson } from './../../utils';
@@ -12,7 +13,6 @@ import EntryDetailModal from './EntryDetailModal';
 
 import { VALUE_COLOR_BY_KIND, getValuePreview } from './format';
 
-const HEADER_SURFACE_SX = { backgroundColor: 'rgba(255,255,255,0.025)', height: 44 };
 const ROW_HEIGHT = 28;
 const OVERSCAN = 10;
 const COLUMN_GAP = 10;
@@ -154,10 +154,9 @@ export default function EntryPanel({ contentVersion, table }) {
 
   return (
     <>
-      <Box alignItems='center' display='flex' px={1} sx={HEADER_SURFACE_SX}>
+      <PanelToolbar>
         <FilterField onChange={handleFilterChanged} placeholder='Filter by key or id...' value={filter} />
-      </Box>
-      <Divider />
+      </PanelToolbar>
 
       <Box
         alignItems='center'

@@ -7,12 +7,11 @@ import { jsonReplacer, toPlainObject } from './../../utils';
 
 import ActionButton from './../ActionButton';
 import EmptyState from './../EmptyState';
+import PanelToolbar from './../PanelToolbar';
 
 import SlotList from './SlotList';
 import StatePanel from './StatePanel';
 import resolvePlayerName from './resolvePlayerName';
-
-const HEADER_SURFACE_SX = { backgroundColor: 'rgba(255,255,255,0.025)', height: 44 };
 
 export default function UserCommands({ contentVersion, demo }) {
   const [selectedSlot, setSelectedSlot] = useState(null);
@@ -68,14 +67,12 @@ export default function UserCommands({ contentVersion, demo }) {
       <Box display='flex' flex={1} flexDirection='column' minWidth={0} overflow='hidden'>
         {selected ? (
           <>
-            <Box alignItems='center' display='flex' justifyContent='space-between' px={1.5} sx={HEADER_SURFACE_SX}>
-              <Typography fontSize={FONT_SIZE.md} fontWeight={600}>
+            <PanelToolbar>
+              <Typography flex={1} fontSize={FONT_SIZE.md} fontWeight={600} minWidth={0} noWrap>
                 {selected.name ?? `Slot ${selected.slot}`}
               </Typography>
               <ActionButton icon={ContentCopyIcon} onClick={handleCopyClicked} title={copied ? 'Copied!' : 'Copy JSON'} />
-            </Box>
-
-            <Divider />
+            </PanelToolbar>
 
             <StatePanel key={selected.slot} state={selected.command.state} />
           </>

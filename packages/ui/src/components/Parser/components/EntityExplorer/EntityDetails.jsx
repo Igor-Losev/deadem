@@ -1,16 +1,15 @@
 import { ContentCopy as ContentCopyIcon, SortByAlpha as SortByAlphaIcon } from '@mui/icons-material';
-import { Box, Divider, Typography } from '@mui/material';
+import { Box, Typography } from '@mui/material';
 import { useMemo, useState } from 'react';
 
 import ActionButton from './../ActionButton';
 import FilterField from './../FilterField';
+import PanelToolbar from './../PanelToolbar';
 
 import { COLORS, FONT_MONO, FONT_SIZE, TEXT_COLORS, TYPE_BADGE_STYLE } from './../../theme';
 import { jsonReplacer } from './../../utils';
 
 import { isHandleField } from './entities';
-
-const HEADER_SURFACE_SX = { backgroundColor: 'rgba(255,255,255,0.025)', height: 44 };
 
 const HANDLE_LINK_STYLE = {
   color: COLORS.jsonNumber,
@@ -100,33 +99,29 @@ export default function EntityDetails({ entity, typedFields, copied, onCopy, onH
 
   return (
     <>
-      <Box alignItems='center' display='flex' justifyContent='space-between' px={1} sx={HEADER_SURFACE_SX}>
-        <Typography color='text.secondary' fontSize={FONT_SIZE.md} fontWeight={600} noWrap>
-          {entity.class.name}
-          <Typography component='span' color='text.tertiary' fontSize={FONT_SIZE.md}>
-            {' '}/ index={entity.index}
+      <PanelToolbar>
+        <Box alignItems='baseline' display='flex' flex={1} gap={0.75} minWidth={0}>
+          <Typography fontSize={FONT_SIZE.md} fontWeight={600} noWrap title={entity.class.name}>
+            {entity.class.name}
           </Typography>
-        </Typography>
-        <Box alignItems='center' display='flex' gap={0.5}>
-          <Typography color='text.tertiary' fontSize={FONT_SIZE.sm}>
-            {trimmedFilter ? `${fields.length.toLocaleString('en-US')} / ${typedFields.length.toLocaleString('en-US')} fields` : `${fields.length.toLocaleString('en-US')} fields`}
+          <Typography color='text.tertiary' flexShrink={0} fontSize={FONT_SIZE.md}>
+            index={entity.index}
           </Typography>
-          <ActionButton
-            active={sortAlpha}
-            icon={SortByAlphaIcon}
-            onClick={() => setSortAlpha((value) => !value)}
-            title={sortAlpha ? 'Natural order' : 'Sort alphabetically'}
-          />
-          <ActionButton icon={ContentCopyIcon} onClick={onCopy} title={copied ? 'Copied!' : 'Copy JSON'} />
         </Box>
-      </Box>
-
-      <Divider />
-
-      <Box alignItems='center' display='flex' px={1} sx={{ backgroundColor: HEADER_SURFACE_SX.backgroundColor, height: 40 }}>
+        <Typography color='text.tertiary' flexShrink={0} fontSize={FONT_SIZE.sm}>
+          {trimmedFilter ? `${fields.length.toLocaleString('en-US')} / ${typedFields.length.toLocaleString('en-US')} fields` : `${fields.length.toLocaleString('en-US')} fields`}
+        </Typography>
+        <ActionButton
+          active={sortAlpha}
+          icon={SortByAlphaIcon}
+          onClick={() => setSortAlpha((value) => !value)}
+          title={sortAlpha ? 'Natural order' : 'Sort alphabetically'}
+        />
+        <ActionButton icon={ContentCopyIcon} onClick={onCopy} title={copied ? 'Copied!' : 'Copy JSON'} />
+      </PanelToolbar>
+      <PanelToolbar>
         <FilterField onChange={setFilter} placeholder='Filter fields...' value={filter} />
-      </Box>
-      <Divider />
+      </PanelToolbar>
 
       <Box flex={1} overflow='auto'>
         {fields.map((field) => (

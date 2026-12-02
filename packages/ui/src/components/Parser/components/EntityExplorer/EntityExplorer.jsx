@@ -8,13 +8,12 @@ import { useCallback, useMemo, useState } from 'react';
 
 import EmptyState from './../EmptyState';
 import FilterField from './../FilterField';
+import PanelToolbar from './../PanelToolbar';
 
 import EntityDetails from './EntityDetails';
 import EntityTree from './EntityTree';
 
 import { buildTypedFields, groupEntities, matchesNumericFilter, stringifyEntity } from './entities';
-
-const HEADER_SURFACE_SX = { backgroundColor: 'rgba(255,255,255,0.025)', height: 44 };
 
 export default function EntityExplorer({ demo, contentVersion }) {
   const [selectedEntityId, setSelectedEntityId] = useState(null);
@@ -97,10 +96,9 @@ export default function EntityExplorer({ demo, contentVersion }) {
   return (
     <Box color='text.primary' display='flex' minHeight={0}>
       <Box display='flex' flex={1} flexDirection='column' overflow='hidden'>
-        <Box alignItems='center' display='flex' px={1} sx={HEADER_SURFACE_SX}>
+        <PanelToolbar>
           <FilterField icon={CategoryIcon} onChange={setFilter} placeholder='Filter by class, index or handle...' value={filter} />
-        </Box>
-        <Divider />
+        </PanelToolbar>
         <Box flex={1} overflow='auto'>
           {filteredClasses.length > 0 ? (
             <EntityTree

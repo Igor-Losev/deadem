@@ -3,6 +3,7 @@ import { ButtonBase } from '@mui/material';
 import { useState } from 'react';
 
 import EmptyState from './../EmptyState';
+import PanelToolbar from './../PanelToolbar';
 
 import { COLORS, FONT_SIZE } from './../../theme';
 
@@ -10,7 +11,6 @@ import EntityDiff from './EntityDiff';
 import StringTableDiff from './StringTableDiff';
 
 import {
-  HEADER_STYLE,
   HEADER_TITLE_STYLE,
   OPERATION_SUMMARY_STYLE,
   SUMMARY_ITEM_STYLE,
@@ -72,7 +72,7 @@ export default function DiffExplorer({ entityDiff, stringTableDiff }) {
 
   return (
     <div style={WRAPPER_STYLE}>
-      <div style={HEADER_STYLE}>
+      <PanelToolbar wrap>
         <div style={HEADER_TITLE_STYLE}>
           {diff.tick >= 0 && <span style={TICK_STYLE}>{tickLabel}</span>}
           <div style={MODE_GROUP_STYLE}>
@@ -106,7 +106,7 @@ export default function DiffExplorer({ entityDiff, stringTableDiff }) {
             </span>
           </div>
         )}
-      </div>
+      </PanelToolbar>
 
       {isEntities ? <EntityDiff diff={entityDiff} /> : <StringTableDiff diff={stringTableDiff} />}
     </div>

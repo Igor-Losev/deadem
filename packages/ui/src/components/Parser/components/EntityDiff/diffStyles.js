@@ -35,17 +35,6 @@ export const OPERATION_SUMMARY_STYLE = Object.fromEntries(Object.entries(OPERATI
 } ]));
 
 export const WRAPPER_STYLE = { display: 'flex', flexDirection: 'column', minHeight: 0 };
-export const HEADER_STYLE = {
-  alignItems: 'center',
-  backgroundColor: 'rgba(255,255,255,0.025)',
-  borderBottom: '1px solid rgba(255,255,255,0.08)',
-  display: 'flex',
-  flexWrap: 'wrap',
-  gap: 8,
-  justifyContent: 'space-between',
-  minHeight: 48,
-  padding: '8px 12px'
-};
 export const HEADER_TITLE_STYLE = { alignItems: 'center', display: 'flex', flexWrap: 'wrap', gap: 8, minWidth: 0 };
 export const TICK_STYLE = {
   backgroundColor: 'rgba(179,136,255,0.12)',
@@ -59,7 +48,7 @@ export const TICK_STYLE = {
   padding: '0 9px',
   whiteSpace: 'nowrap'
 };
-export const SUMMARY_STYLE = { alignItems: 'center', display: 'flex', flexWrap: 'wrap', gap: 6, justifyContent: 'flex-end' };
+export const SUMMARY_STYLE = { alignItems: 'center', display: 'flex', flexWrap: 'wrap', gap: 6, justifyContent: 'flex-end', marginLeft: 'auto' };
 export const SUMMARY_ITEM_STYLE = {
   backgroundColor: 'rgba(255,255,255,0.045)',
   border: '1px solid rgba(255,255,255,0.08)',
