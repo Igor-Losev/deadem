@@ -4,7 +4,6 @@ import { alpha } from '@mui/material/styles';
 
 import { BORDER_COLORS, BORDER_RADIUS_PX, COLORS, FONT_SIZE, ROW_COLORS, SURFACE_COLORS, TEXT_COLORS } from './../../theme';
 
-const ACTION_SX = { pr: 1 };
 const TOGGLE_SX = {
   alignItems: 'center',
   backgroundColor: 'var(--freeze-background)',
@@ -70,21 +69,19 @@ const SWITCH_SX = {
 export default function FreezeToggle({ frozen, onToggle }) {
   return (
     <Tooltip arrow title='Disables live UI re-rendering'>
-      <Box alignItems='center' display='flex' sx={ACTION_SX}>
-        <Box
-          component='label'
-          sx={[TOGGLE_SX, frozen ? ACTIVE_SX : INACTIVE_SX]}
-        >
-          <Box component='span' sx={LABEL_SX}>
-            Freeze UI
-          </Box>
-          <Switch
-            checked={frozen}
-            onChange={onToggle}
-            size='small'
-            sx={SWITCH_SX}
-          />
+      <Box
+        component='label'
+        sx={[TOGGLE_SX, frozen ? ACTIVE_SX : INACTIVE_SX]}
+      >
+        <Box component='span' sx={LABEL_SX}>
+          Freeze UI
         </Box>
+        <Switch
+          checked={frozen}
+          onChange={onToggle}
+          size='small'
+          sx={SWITCH_SX}
+        />
       </Box>
     </Tooltip>
   );

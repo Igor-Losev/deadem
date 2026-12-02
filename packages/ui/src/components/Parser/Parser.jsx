@@ -32,6 +32,7 @@ import { FONT_SIZE, ICON_SIZE } from './theme';
 const BOTTOM_BAR_HEIGHT = 60;
 const CS2_GAME_INFO_HEIGHT = 32;
 
+const FILE_CHIP_SX = { fontSize: FONT_SIZE.md, maxWidth: 320 };
 const TAB_STYLE = { fontSize: FONT_SIZE.md, minHeight: '50px', '& .MuiTab-iconWrapper': { fontSize: ICON_SIZE.md } };
 
 const TABS = [
@@ -161,20 +162,16 @@ export default function Parser({ isVisible = true, library, onLibraryChange }) {
         </Alert>
       </Snackbar>
 
-      <Box alignItems='center' display='flex' justifyContent='center' mb={2}>
-        <Box alignItems='center' display='flex' gap={1.5}>
-          {fileName === null
-            ? <UploadForm library={library} onFileChange={handleFileChanged} onLibraryChange={onLibraryChange} ref={fileInputRef} />
-            : <Chip sx={{ fontSize: FONT_SIZE.lg }} label={fileName} onDelete={handleReset} variant='outlined' />
-          }
-        </Box>
-      </Box>
-
       {fileName ? (
         <>
           <Box component={Paper} display='flex' flexDirection='column' marginBottom={`${bottomBarOffset + 20}px`} minHeight={0}>
             <Navigation
-              actions={summaryActive ? <FreezeToggle frozen={frozen} onToggle={handleFreezeToggled} /> : null}
+              actions={
+                <Box alignItems='center' display='flex' gap={1} pr={1}>
+                  {summaryActive && <FreezeToggle frozen={frozen} onToggle={handleFreezeToggled} />}
+                  <Chip label={fileName} onDelete={handleReset} sx={FILE_CHIP_SX} variant='outlined' />
+                </Box>
+              }
               active={activeTab}
               onChange={handleTabChanged}
               tabs={tabs}
@@ -227,7 +224,13 @@ export default function Parser({ isVisible = true, library, onLibraryChange }) {
           />
         </>
       ) : (
-        <ParserLanding library={library} />
+        <>
+          <Box display='flex' justifyContent='center' mb={2}>
+            <UploadForm library={library} onFileChange={handleFileChanged} onLibraryChange={onLibraryChange} ref={fileInputRef} />
+          </Box>
+
+          <ParserLanding library={library} />
+        </>
       )}
     </>
   );
