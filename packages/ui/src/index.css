@@ -15,10 +15,6 @@ body {
     background: rgba(124, 77, 255, 0.3);
 }
 
-pre {
-    font-family: 'SF Mono', 'Fira Code', 'Fira Mono', Menlo, Consolas, monospace;
-}
-
 ::-webkit-scrollbar {
     width: 6px;
     height: 6px;

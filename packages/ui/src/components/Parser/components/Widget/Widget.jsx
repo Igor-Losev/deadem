@@ -2,7 +2,7 @@ import { Box, Table, TableBody, TableCell, TableRow, Typography } from '@mui/mat
 
 import EmptyState from './../EmptyState';
 
-import { COLORS, FONT_SIZE } from '../../theme';
+import { COLORS, FONT_MONO, FONT_SIZE } from '../../theme';
 
 const HEADER_SURFACE_SX = {
   alignItems: 'center',
@@ -25,7 +25,7 @@ const LABEL_SX = {
 };
 
 const VALUE_SX = {
-  fontFamily: "'SF Mono', 'Fira Code', Menlo, monospace",
+  fontFamily: FONT_MONO,
   fontSize: FONT_SIZE.sm,
   wordBreak: 'break-word'
 };

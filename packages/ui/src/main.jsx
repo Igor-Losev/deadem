@@ -4,6 +4,8 @@ import { createTheme, ThemeProvider, CssBaseline } from '@mui/material';
 
 import App from './App.jsx';
 
+import { FONT_MONO } from './components/Parser/theme';
+
 import './index.css';
 
 const theme = createTheme({
@@ -30,6 +32,13 @@ const theme = createTheme({
     fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
   },
   components: {
+    MuiCssBaseline: {
+      styleOverrides: {
+        'code, pre': {
+          fontFamily: FONT_MONO,
+        },
+      },
+    },
     MuiPaper: {
       styleOverrides: {
         root: {

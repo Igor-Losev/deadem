@@ -14,7 +14,7 @@ import {
 } from '@mui/icons-material';
 import { Box, Divider, Link, Paper, Typography } from '@mui/material';
 
-import { COLORS } from '../../theme';
+import { COLORS, FONT_MONO } from '../../theme';
 
 const PROJECT_DOCUMENTATION_URL = 'https://github.com/Igor-Losev/deadem/blob/main/README.md';
 const PROJECT_ISSUES_URL = 'https://github.com/Igor-Losev/deadem/issues';
@@ -124,7 +124,7 @@ function Feature({ color, description, icon, title }) {
         {icon}
       </Box>
       <Box display='flex' flexDirection='column' gap={0.5}>
-        <Typography variant='body2' color='text.primary' fontFamily='monospace' fontWeight={600}>
+        <Typography variant='body2' color='text.primary' fontFamily={FONT_MONO} fontWeight={600}>
           {title}
         </Typography>
         <Typography variant='caption' color='text.secondary' lineHeight={1.4}>
@@ -177,7 +177,7 @@ function PackageLink({ description, href, label }) {
         <Typography
           variant='body2'
           color='text.primary'
-          fontFamily='monospace'
+          fontFamily={FONT_MONO}
           fontWeight={600}
           sx={{ wordBreak: 'break-word' }}
         >

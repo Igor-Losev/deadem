@@ -10,8 +10,6 @@ import { HighlightedJson } from './../../utils';
 
 import { HEX_PREVIEW_BYTES, formatBytesHex, formatBytesHexFull, stringifyValue } from './format';
 
-const MONOSPACE_FONT = "'SF Mono', 'Fira Code', 'Fira Mono', Menlo, Consolas, monospace";
-
 export default function EntryDetailModal({ entry, onClose, tableCode }) {
   const value = entry.value;
   const isBytes = value instanceof Uint8Array;
@@ -41,12 +39,12 @@ export default function EntryDetailModal({ entry, onClose, tableCode }) {
           <Typography sx={{ color: 'text.secondary', fontSize: FONT_SIZE.xs, mb: 1 }}>
             {value.length.toLocaleString('en-US')} bytes{bytesPreview.truncated ? ` (showing first ${HEX_PREVIEW_BYTES})` : ''}
           </Typography>
-          <pre style={{ color: 'rgba(255, 255, 255, 0.8)', fontFamily: MONOSPACE_FONT, fontSize: FONT_SIZE.sm, lineHeight: 1.65, margin: 0 }}>
+          <pre style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: FONT_SIZE.sm, lineHeight: 1.65, margin: 0 }}>
             {bytesPreview.hex}
           </pre>
         </>
       ) : (
-        <pre style={{ color: 'rgba(255, 255, 255, 0.8)', fontFamily: MONOSPACE_FONT, fontSize: FONT_SIZE.sm, lineHeight: 1.65, margin: 0 }}>
+        <pre style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: FONT_SIZE.sm, lineHeight: 1.65, margin: 0 }}>
           <HighlightedJson json={json} />
         </pre>
       )}

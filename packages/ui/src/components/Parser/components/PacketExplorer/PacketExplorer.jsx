@@ -204,7 +204,6 @@ export default function PacketExplorer({ history }) {
           <pre
             style={{
               color: 'rgba(255, 255, 255, 0.8)',
-              fontFamily: FONT_MONO,
               fontSize: FONT_SIZE.sm,
               lineHeight: 1.65,
               margin: 0

@@ -4,7 +4,7 @@ import { useLayoutEffect, useMemo, useState } from 'react';
 
 import EmptyState from './../EmptyState';
 
-import { COLORS, FONT_SIZE } from './../../theme';
+import { COLORS, FONT_MONO, FONT_SIZE } from './../../theme';
 import { HighlightedJson } from './../../utils';
 
 import EntryDetailModal from './EntryDetailModal';
@@ -46,13 +46,13 @@ function EntryRow({ entry, keyColumnStyle, onClick, style, valueColumnStyle }) {
         ...style
       }}
     >
-      <span style={{ color: 'rgba(255,255,255,0.3)', flexShrink: 0, fontFamily: 'monospace', fontSize: FONT_SIZE.sm, width: ID_COLUMN_WIDTH }}>
+      <span style={{ color: 'rgba(255,255,255,0.3)', flexShrink: 0, fontFamily: FONT_MONO, fontSize: FONT_SIZE.sm, width: ID_COLUMN_WIDTH }}>
         {entry.id}
       </span>
       <span
         style={{
           color: 'rgba(255,255,255,0.85)',
-          fontFamily: 'monospace',
+          fontFamily: FONT_MONO,
           fontSize: FONT_SIZE.sm,
           overflow: 'hidden',
           textOverflow: 'ellipsis',
@@ -65,7 +65,7 @@ function EntryRow({ entry, keyColumnStyle, onClick, style, valueColumnStyle }) {
       <span
         style={{
           color: preview.kind === 'object' ? undefined : VALUE_COLOR_BY_KIND[preview.kind],
-          fontFamily: 'monospace',
+          fontFamily: FONT_MONO,
           fontSize: FONT_SIZE.sm,
           overflow: 'hidden',
           textOverflow: 'ellipsis',
