@@ -4,7 +4,7 @@ import { createTheme, ThemeProvider, CssBaseline } from '@mui/material';
 
 import App from './App.jsx';
 
-import { FONT_MONO, FONT_SIZE, TEXT_COLORS } from './components/Parser/theme';
+import { COLORS, FONT_MONO, FONT_SIZE, ROW_COLORS, TEXT_COLORS } from './components/Parser/theme';
 
 import './index.css';
 
@@ -40,6 +40,13 @@ const theme = createTheme({
       styleOverrides: {
         'code, pre': {
           fontFamily: FONT_MONO,
+        },
+        '.list-row:hover': {
+          backgroundColor: ROW_COLORS.hover,
+        },
+        '.list-row-selected, .list-row-selected:hover': {
+          backgroundColor: ROW_COLORS.selected,
+          boxShadow: `inset 2px 0 0 ${COLORS.accent}`,
         },
       },
     },

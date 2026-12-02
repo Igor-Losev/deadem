@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 
 import ActionButton from './../ActionButton';
 import FilterField from './../FilterField';
+import ListRow from './../ListRow';
 import PanelToolbar from './../PanelToolbar';
 
 import { COLORS, FONT_MONO, FONT_SIZE, TEXT_COLORS, TYPE_BADGE_STYLE } from './../../theme';
@@ -125,12 +126,7 @@ export default function EntityDetails({ entity, typedFields, copied, onCopy, onH
 
       <Box flex={1} overflow='auto'>
         {fields.map((field) => (
-          <div
-            key={field.key}
-            onMouseEnter={(event) => { event.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.04)'; }}
-            onMouseLeave={(event) => { event.currentTarget.style.backgroundColor = 'transparent'; }}
-            style={ROW_STYLE}
-          >
+          <ListRow key={field.key} style={ROW_STYLE}>
             <span
               style={{
                 color: TEXT_COLORS.secondary,
@@ -164,7 +160,7 @@ export default function EntityDetails({ entity, typedFields, copied, onCopy, onH
                 </span>
               ) : formatValue(field.value)}
             </span>
-          </div>
+          </ListRow>
         ))}
       </Box>
     </>

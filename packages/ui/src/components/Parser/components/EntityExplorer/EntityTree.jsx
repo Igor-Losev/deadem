@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 
+import ListRow from './../ListRow';
+
 import { COLORS, FONT_SIZE, TEXT_COLORS } from './../../theme';
 
 import { getEntityId, matchesNumericFilter } from './entities';
 
 const ROW_STYLE = {
   alignItems: 'center',
-  cursor: 'pointer',
   display: 'flex',
   fontSize: FONT_SIZE.md,
   gap: 6,
@@ -14,6 +15,7 @@ const ROW_STYLE = {
   padding: '3px 8px',
   userSelect: 'none'
 };
+const ENTITY_ROW_STYLE = { ...ROW_STYLE, paddingLeft: 16 };
 
 function ChevronIcon({ open }) {
   return (
@@ -41,24 +43,7 @@ function ChevronIcon({ open }) {
 
 function EntityRow({ entity, index, isSelected, onClick }) {
   return (
-    <div
-      onClick={onClick}
-      onMouseEnter={(event) => {
-        if (!isSelected) {
-          event.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.04)';
-        }
-      }}
-      onMouseLeave={(event) => {
-        if (!isSelected) {
-          event.currentTarget.style.backgroundColor = 'transparent';
-        }
-      }}
-      style={{
-        ...ROW_STYLE,
-        backgroundColor: isSelected ? 'rgba(124,77,255,0.12)' : 'transparent',
-        paddingLeft: 16
-      }}
-    >
+    <ListRow onClick={onClick} selected={isSelected} style={ENTITY_ROW_STYLE}>
       <span
         style={{
           backgroundColor: entity.active ? '#69f0ae' : 'rgba(255,255,255,0.15)',
@@ -78,7 +63,7 @@ function EntityRow({ entity, index, isSelected, onClick }) {
       <span style={{ color: TEXT_COLORS.tertiary, fontSize: FONT_SIZE.md }}>
         handle=<span style={{ color: TEXT_COLORS.secondary }}>{entity.handle}</span>
       </span>
-    </div>
+    </ListRow>
   );
 }
 
@@ -123,12 +108,7 @@ export default function EntityTree({ entityClasses, entityContainers, numericFil
 
         return (
           <div key={classId}>
-            <div
-              onClick={() => toggleExpand(classId)}
-              onMouseEnter={(event) => { event.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.04)'; }}
-              onMouseLeave={(event) => { event.currentTarget.style.backgroundColor = 'transparent'; }}
-              style={ROW_STYLE}
-            >
+            <ListRow onClick={() => toggleExpand(classId)} style={ROW_STYLE}>
               <ChevronIcon open={isExpanded} />
               <span style={{ color: COLORS.entityClass, fontWeight: 600 }}>{entityClass.name}</span>
               <span style={{ color: TEXT_COLORS.tertiary, fontSize: FONT_SIZE.sm }}>id {classId}</span>
@@ -145,7 +125,7 @@ export default function EntityTree({ entityClasses, entityContainers, numericFil
               >
                 {entities.length}
               </span>
-            </div>
+            </ListRow>
 
             {isExpanded && (
               <div style={{ borderLeft: '1px dashed rgba(255,255,255,0.12)', marginLeft: 15 }}>

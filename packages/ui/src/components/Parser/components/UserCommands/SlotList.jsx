@@ -1,12 +1,12 @@
 import { Box, Typography } from '@mui/material';
 
+import ListRow from './../ListRow';
 import PanelToolbar from './../PanelToolbar';
 
 import { COLORS, FONT_SIZE, TEXT_COLORS } from './../../theme';
 
 const ROW_STYLE = {
   alignItems: 'center',
-  cursor: 'pointer',
   display: 'flex',
   gap: 8,
   padding: '7px 12px',
@@ -21,20 +21,7 @@ const ELLIPSIS_STYLE = {
 
 function SlotRow({ isSelected, name, onClick, slot }) {
   return (
-    <div
-      onClick={onClick}
-      onMouseEnter={(event) => {
-        if (!isSelected) {
-          event.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.04)';
-        }
-      }}
-      onMouseLeave={(event) => {
-        if (!isSelected) {
-          event.currentTarget.style.backgroundColor = 'transparent';
-        }
-      }}
-      style={{ ...ROW_STYLE, backgroundColor: isSelected ? 'rgba(124,77,255,0.12)' : 'transparent' }}
-    >
+    <ListRow onClick={onClick} selected={isSelected} style={ROW_STYLE}>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ ...ELLIPSIS_STYLE, color: isSelected ? COLORS.accent : 'inherit', fontSize: FONT_SIZE.md, fontWeight: 600 }}>
           {name ?? `Slot ${slot}`}
@@ -45,7 +32,7 @@ function SlotRow({ isSelected, name, onClick, slot }) {
           </div>
         )}
       </div>
-    </div>
+    </ListRow>
   );
 }
 

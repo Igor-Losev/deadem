@@ -3,6 +3,8 @@ import { Box } from '@mui/material';
 import { COLORS, FONT_MONO, FONT_SIZE, TEXT_COLORS } from './../../theme';
 import { toPlainObject } from './../../utils';
 
+import ListRow from './../ListRow';
+
 const KEY_WIDTH = 200;
 const KEY_WIDTH_MIN = 90;
 const INDENT = 16;
@@ -13,12 +15,7 @@ const GROUP_STYLE = {
   paddingLeft: 10
 };
 
-const ROW_SX = {
-  '&:hover': { backgroundColor: 'rgba(255,255,255,0.03)' },
-  display: 'flex',
-  gap: 1,
-  paddingY: '1px'
-};
+const ROW_STYLE = { display: 'flex', gap: 8, padding: '1px 0' };
 
 function formatScalar(value) {
   if (typeof value === 'string') {
@@ -73,7 +70,7 @@ function Leaf({ depth, name, value }) {
   const bits = name.startsWith('buttonstate') ? formatBits(value) : null;
 
   return (
-    <Box sx={ROW_SX}>
+    <ListRow style={ROW_STYLE}>
       <span style={{ color: TEXT_COLORS.secondary, flexShrink: 0, width: Math.max(KEY_WIDTH - depth * INDENT, KEY_WIDTH_MIN) }}>
         {name}
       </span>
@@ -81,7 +78,7 @@ function Leaf({ depth, name, value }) {
         {scalar.text}
       </span>
       {bits !== null && <span style={{ color: TEXT_COLORS.tertiary, flexShrink: 0 }}>{bits}</span>}
-    </Box>
+    </ListRow>
   );
 }
 

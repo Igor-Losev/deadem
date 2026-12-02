@@ -13,6 +13,11 @@ export const TEXT_COLORS = {
   tertiary: 'rgba(255, 255, 255, 0.5)'
 };
 
+export const ROW_COLORS = {
+  hover: 'rgba(255, 255, 255, 0.04)',
+  selected: 'rgba(179, 136, 255, 0.12)'
+};
+
 export const ICON_SIZE = {
   sm: '1rem',
   md: '1.25rem',

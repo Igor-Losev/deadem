@@ -4,6 +4,7 @@ import { useLayoutEffect, useMemo, useState } from 'react';
 
 import EmptyState from './../EmptyState';
 import FilterField from './../FilterField';
+import ListRow from './../ListRow';
 import PanelToolbar from './../PanelToolbar';
 
 import { FONT_MONO, FONT_SIZE, TEXT_COLORS } from './../../theme';
@@ -13,7 +14,7 @@ import EntryDetailModal from './EntryDetailModal';
 
 import { VALUE_COLOR_BY_KIND, getValuePreview } from './format';
 
-const ROW_HEIGHT = 28;
+const ROW_HEIGHT = 26;
 const OVERSCAN = 10;
 const COLUMN_GAP = 10;
 const ID_COLUMN_WIDTH = 44;
@@ -34,13 +35,10 @@ function EntryRow({ entry, keyColumnStyle, onClick, style, valueColumnStyle }) {
   const preview = getValuePreview(entry.value);
 
   return (
-    <div
+    <ListRow
       onClick={onClick}
-      onMouseEnter={(event) => { event.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.04)'; }}
-      onMouseLeave={(event) => { event.currentTarget.style.backgroundColor = 'transparent'; }}
       style={{
         alignItems: 'center',
-        cursor: 'pointer',
         display: 'flex',
         gap: COLUMN_GAP,
         padding: '0 12px',
@@ -76,7 +74,7 @@ function EntryRow({ entry, keyColumnStyle, onClick, style, valueColumnStyle }) {
       >
         {preview.kind === 'object' ? <HighlightedJson json={preview.text} /> : preview.text}
       </span>
-    </div>
+    </ListRow>
   );
 }
 
