@@ -1,4 +1,4 @@
-import { PeopleOutline as PeopleOutlineIcon } from '@mui/icons-material';
+import PeopleOutlineIcon from '@mui/icons-material/PeopleOutline';
 import { Table, TableBody, TableCell, TableHead, TableRow, TableSortLabel } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { memo, useMemo, useState } from 'react';

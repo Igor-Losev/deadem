@@ -1,4 +1,4 @@
-import { SearchOff as SearchOffIcon } from '@mui/icons-material';
+import SearchOffIcon from '@mui/icons-material/SearchOff';
 import { Box } from '@mui/material';
 import { useLayoutEffect, useMemo, useState } from 'react';
 

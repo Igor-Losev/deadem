@@ -1,4 +1,4 @@
-import { HelpOutline as HelpOutlineIcon } from '@mui/icons-material';
+import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import { Box, Popover, Typography } from '@mui/material';
 import { Fragment, useState } from 'react';
 

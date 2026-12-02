@@ -1,8 +1,6 @@
-import {
-  Category as CategoryIcon,
-  DataObject as DataObjectIcon,
-  SearchOff as SearchOffIcon
-} from '@mui/icons-material';
+import CategoryIcon from '@mui/icons-material/Category';
+import DataObjectIcon from '@mui/icons-material/DataObject';
+import SearchOffIcon from '@mui/icons-material/SearchOff';
 import { Box, Divider } from '@mui/material';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 

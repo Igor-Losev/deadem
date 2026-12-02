@@ -1,4 +1,5 @@
-import { ContentCopy as ContentCopyIcon, SortByAlpha as SortByAlphaIcon } from '@mui/icons-material';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import SortByAlphaIcon from '@mui/icons-material/SortByAlpha';
 import { Box, Chip, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { useMemo, useState } from 'react';

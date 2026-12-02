@@ -1,4 +1,5 @@
-import { InboxOutlined as InboxOutlinedIcon, SearchOff as SearchOffIcon } from '@mui/icons-material';
+import InboxOutlinedIcon from '@mui/icons-material/InboxOutlined';
+import SearchOffIcon from '@mui/icons-material/SearchOff';
 import { memo, useMemo } from 'react';
 
 import EmptyState from './../EmptyState';

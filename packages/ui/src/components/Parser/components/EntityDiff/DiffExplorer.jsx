@@ -1,4 +1,4 @@
-import { InboxOutlined as InboxOutlinedIcon } from '@mui/icons-material';
+import InboxOutlinedIcon from '@mui/icons-material/InboxOutlined';
 import { Box } from '@mui/material';
 import { useDeferredValue, useState } from 'react';
 

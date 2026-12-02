@@ -1,4 +1,5 @@
-import { Storage as StorageIcon, TableRows as TableRowsIcon } from '@mui/icons-material';
+import StorageIcon from '@mui/icons-material/Storage';
+import TableRowsIcon from '@mui/icons-material/TableRows';
 import { Box, Divider } from '@mui/material';
 import { useMemo, useState } from 'react';
 

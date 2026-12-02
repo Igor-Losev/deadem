@@ -1,4 +1,7 @@
-import { InboxOutlined as InboxOutlinedIcon, KeyboardArrowRight as KeyboardArrowRightIcon, ManageSearch as ManageSearchIcon, SearchOff as SearchOffIcon } from '@mui/icons-material';
+import InboxOutlinedIcon from '@mui/icons-material/InboxOutlined';
+import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
+import ManageSearchIcon from '@mui/icons-material/ManageSearch';
+import SearchOffIcon from '@mui/icons-material/SearchOff';
 import { Box, IconButton, Table, TableBody, TableCell, TableHead, TableRow, TableSortLabel, Typography } from '@mui/material';
 import { Fragment, memo, useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
 

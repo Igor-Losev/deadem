@@ -1,4 +1,6 @@
-import { ContentCopy as ContentCopyIcon, Keyboard as KeyboardIcon, TouchApp as TouchAppIcon } from '@mui/icons-material';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import KeyboardIcon from '@mui/icons-material/Keyboard';
+import TouchAppIcon from '@mui/icons-material/TouchApp';
 import { Box, Divider, Typography } from '@mui/material';
 import { useCallback, useMemo, useState } from 'react';
 

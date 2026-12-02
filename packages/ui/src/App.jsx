@@ -1,4 +1,5 @@
-import { Folder as FolderIcon, Troubleshoot as TroubleshootIcon } from '@mui/icons-material';
+import FolderIcon from '@mui/icons-material/Folder';
+import TroubleshootIcon from '@mui/icons-material/Troubleshoot';
 import { Box, Container, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 

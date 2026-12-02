@@ -1,13 +1,11 @@
-import {
-  Category as CategoryIcon,
-  CompareArrows as CompareArrowsIcon,
-  Email as EmailIcon,
-  Groups as GroupsIcon,
-  Info as InfoIcon,
-  Keyboard as KeyboardIcon,
-  PauseCircleOutline as PauseCircleOutlineIcon,
-  Storage as StorageIcon
-} from '@mui/icons-material';
+import CategoryIcon from '@mui/icons-material/Category';
+import CompareArrowsIcon from '@mui/icons-material/CompareArrows';
+import EmailIcon from '@mui/icons-material/Email';
+import GroupsIcon from '@mui/icons-material/Groups';
+import InfoIcon from '@mui/icons-material/Info';
+import KeyboardIcon from '@mui/icons-material/Keyboard';
+import PauseCircleOutlineIcon from '@mui/icons-material/PauseCircleOutline';
+import StorageIcon from '@mui/icons-material/Storage';
 import { Alert, Box, Chip, Paper, Snackbar, Tooltip } from '@mui/material';
 import { useCallback, useMemo, useRef, useState } from 'react';
 

@@ -1,4 +1,5 @@
-import { Close as CloseIcon, ContentCopy as ContentCopyIcon } from '@mui/icons-material';
+import CloseIcon from '@mui/icons-material/Close';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import { Box, Modal, Typography } from '@mui/material';
 import { useCallback, useState } from 'react';
 

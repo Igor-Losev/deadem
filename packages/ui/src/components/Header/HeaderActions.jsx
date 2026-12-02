@@ -1,4 +1,4 @@
-import { GitHub as GitHubIcon } from '@mui/icons-material';
+import GitHubIcon from '@mui/icons-material/GitHub';
 import { Box, IconButton, Link } from '@mui/material';
 import { useState } from 'react';
 

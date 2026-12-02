@@ -1,4 +1,5 @@
-import { Close as CloseIcon, Search as SearchIcon } from '@mui/icons-material';
+import CloseIcon from '@mui/icons-material/Close';
+import SearchIcon from '@mui/icons-material/Search';
 import { IconButton, InputAdornment, TextField } from '@mui/material';
 
 import { BORDER_COLORS, FONT_SIZE, ICON_SIZE } from './../theme';

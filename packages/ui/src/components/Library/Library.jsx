@@ -1,4 +1,4 @@
-import { Download as DownloadIcon } from '@mui/icons-material';
+import DownloadIcon from '@mui/icons-material/Download';
 import { Box, IconButton, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TableSortLabel, Tooltip, Typography } from '@mui/material';
 import { useMemo, useState } from 'react';
 

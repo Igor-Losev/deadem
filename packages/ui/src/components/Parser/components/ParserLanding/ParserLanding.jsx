@@ -1,17 +1,15 @@
-import {
-  Article as ArticleIcon,
-  BugReport as BugReportIcon,
-  Category as CategoryIcon,
-  CompareArrows as CompareArrowsIcon,
-  Email as EmailIcon,
-  Groups as GroupsIcon,
-  Info as InfoIcon,
-  Keyboard as KeyboardIcon,
-  NewReleases as NewReleasesIcon,
-  PlayCircle as PlayCircleIcon,
-  RocketLaunch as RocketLaunchIcon,
-  Storage as StorageIcon
-} from '@mui/icons-material';
+import ArticleIcon from '@mui/icons-material/Article';
+import BugReportIcon from '@mui/icons-material/BugReport';
+import CategoryIcon from '@mui/icons-material/Category';
+import CompareArrowsIcon from '@mui/icons-material/CompareArrows';
+import EmailIcon from '@mui/icons-material/Email';
+import GroupsIcon from '@mui/icons-material/Groups';
+import InfoIcon from '@mui/icons-material/Info';
+import KeyboardIcon from '@mui/icons-material/Keyboard';
+import NewReleasesIcon from '@mui/icons-material/NewReleases';
+import PlayCircleIcon from '@mui/icons-material/PlayCircle';
+import RocketLaunchIcon from '@mui/icons-material/RocketLaunch';
+import StorageIcon from '@mui/icons-material/Storage';
 import { Box, Divider, Link, Paper, Typography } from '@mui/material';
 import { cyan } from '@mui/material/colors';
 
@@ -38,7 +36,7 @@ const FEATURES = [
   },
   {
     color: COLORS.jsonBoolean,
-    description: 'The last 100 demo packets as JSON.',
+    description: 'The last 100 packets and their messages.',
     icon: <EmailIcon sx={{ fontSize: ICON_SIZE.md }} />,
     title: TAB_LABELS.packets
   },

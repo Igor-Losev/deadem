@@ -1,4 +1,5 @@
-import { ArrowDropDown as ArrowDropDownIcon, UploadFile as UploadFileIcon } from '@mui/icons-material';
+import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
+import UploadFileIcon from '@mui/icons-material/UploadFile';
 import { Box, Button, ButtonGroup, ClickAwayListener, Grow, MenuItem, MenuList, Paper, Popper, Tooltip } from '@mui/material';
 import { forwardRef, useRef, useState } from 'react';
 
