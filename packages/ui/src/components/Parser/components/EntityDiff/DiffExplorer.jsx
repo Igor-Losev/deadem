@@ -5,7 +5,7 @@ import { useState } from 'react';
 import EmptyState from './../EmptyState';
 import PanelToolbar from './../PanelToolbar';
 
-import { BORDER_COLORS, COLORS, FONT_SIZE } from './../../theme';
+import { BORDER_COLORS, BORDER_RADIUS_PX, COLORS, FONT_SIZE } from './../../theme';
 
 import EntityDiff from './EntityDiff';
 import StringTableDiff from './StringTableDiff';
@@ -31,7 +31,7 @@ const TABLE_OPERATION_LABELS = [ 'CREATE', 'UPDATE' ];
 
 const MODE_GROUP_STYLE = {
   border: `1px solid ${BORDER_COLORS.subtle}`,
-  borderRadius: 6,
+  borderRadius: BORDER_RADIUS_PX.small,
   display: 'inline-flex',
   overflow: 'hidden'
 };

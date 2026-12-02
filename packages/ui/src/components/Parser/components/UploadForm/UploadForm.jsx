@@ -4,13 +4,13 @@ import { forwardRef, useRef, useState } from 'react';
 
 import { LIBRARIES } from '../../../../libraries';
 
-import { FONT_SIZE, SURFACE_COLORS, TEXT_COLORS } from '../../theme';
+import { BORDER_RADIUS_PX, FONT_SIZE, SURFACE_COLORS, TEXT_COLORS } from '../../theme';
 
 const BUTTON_WIDTH = 172;
 const BUTTON_HEIGHT = 36;
 const SELECT_GAME_LABEL = 'Select a Game';
 const BUTTON_GROUP_SX = {
-  borderRadius: '8px',
+  borderRadius: `${BORDER_RADIUS_PX.large}px`,
   boxShadow: '0 10px 28px rgba(0, 0, 0, 0.2)',
   overflow: 'hidden',
   '& .MuiButtonGroup-grouped:hover': {

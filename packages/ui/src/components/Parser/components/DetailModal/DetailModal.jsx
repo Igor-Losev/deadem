@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 
 import ActionButton from './../ActionButton';
 
-import { BORDER_COLORS, COLORS, FONT_SIZE, SURFACE_COLORS } from './../../theme';
+import { BORDER_COLORS, BORDER_RADIUS_PX, COLORS, FONT_SIZE, SURFACE_COLORS } from './../../theme';
 
 export default function DetailModal({ chipLabel, children, copyText, onClose, subtitle }) {
   const [copied, setCopied] = useState(false);
@@ -28,7 +28,7 @@ export default function DetailModal({ chipLabel, children, copyText, onClose, su
         sx={{
           backgroundColor: SURFACE_COLORS.sunken,
           border: `1px solid ${BORDER_COLORS.strong}`,
-          borderRadius: '8px',
+          borderRadius: `${BORDER_RADIUS_PX.large}px`,
           boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.6)',
           display: 'flex',
           flexDirection: 'column',

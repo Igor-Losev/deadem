@@ -5,7 +5,7 @@ import { alpha } from '@mui/material/styles';
 
 import App from './App.jsx';
 
-import { BORDER_COLORS, COLORS, FONT_MONO, FONT_SIZE, ROW_COLORS, SCROLLBAR_COLORS, SURFACE_COLORS, TEXT_COLORS } from './components/Parser/theme';
+import { BORDER_COLORS, BORDER_RADIUS_PX, COLORS, FONT_MONO, FONT_SIZE, ROW_COLORS, SCROLLBAR_COLORS, SURFACE_COLORS, TEXT_COLORS } from './components/Parser/theme';
 
 import './index.css';
 
@@ -29,6 +29,9 @@ const theme = createTheme({
       tertiary: TEXT_COLORS.tertiary,
       disabled: TEXT_COLORS.disabled,
     },
+  },
+  shape: {
+    borderRadius: BORDER_RADIUS_PX.small,
   },
   typography: {
     fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
@@ -75,6 +78,7 @@ const theme = createTheme({
         root: {
           backgroundImage: 'none',
           border: `1px solid ${BORDER_COLORS.strong}`,
+          borderRadius: BORDER_RADIUS_PX.large,
           boxShadow: '0 18px 45px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.05)',
         },
       },

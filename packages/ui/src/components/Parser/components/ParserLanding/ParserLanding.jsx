@@ -15,7 +15,7 @@ import {
 import { Box, Divider, Link, Paper, Typography } from '@mui/material';
 import { cyan } from '@mui/material/colors';
 
-import { COLORS, FONT_MONO, FONT_SIZE, ICON_SIZE, SURFACE_COLORS } from '../../theme';
+import { BORDER_RADIUS_PX, COLORS, FONT_MONO, FONT_SIZE, ICON_SIZE, SURFACE_COLORS } from '../../theme';
 
 const PROJECT_DOCUMENTATION_URL = 'https://github.com/Igor-Losev/deadem/blob/main/README.md';
 const PROJECT_ISSUES_URL = 'https://github.com/Igor-Losev/deadem/issues';
@@ -100,7 +100,7 @@ const CARD_SX = {
   backgroundColor: SURFACE_COLORS.header,
   border: '1px solid',
   borderColor: 'divider',
-  borderRadius: 2,
+  borderRadius: `${BORDER_RADIUS_PX.large}px`,
   height: '100%',
   px: 1.5,
   py: 1.25
@@ -113,7 +113,7 @@ function Feature({ color, description, icon, title }) {
         sx={{
           alignItems: 'center',
           backgroundColor: `${color}14`,
-          borderRadius: '8px',
+          borderRadius: `${BORDER_RADIUS_PX.large}px`,
           color,
           display: 'flex',
           flexShrink: 0,
@@ -157,7 +157,7 @@ function PackageLink({ description, href, label }) {
   return (
     <Link
       href={href}
-      sx={{ borderRadius: 2, color: 'inherit', display: 'block' }}
+      sx={{ borderRadius: `${BORDER_RADIUS_PX.large}px`, color: 'inherit', display: 'block' }}
       target='_blank'
       underline='none'
     >
@@ -201,7 +201,7 @@ export default function ParserLanding({ library }) {
 
   return (
     <Box display='flex' justifyContent='center' minHeight={0} mb={2}>
-      <Paper elevation={0} sx={{ borderRadius: 2, maxWidth: 680, overflow: 'auto', p: 4 }}>
+      <Paper elevation={0} sx={{ maxWidth: 680, overflow: 'auto', p: 4 }}>
         <Box display='flex' alignItems='center' gap={1} mb={2}>
           <RocketLaunchIcon sx={{ color: COLORS.accent, fontSize: ICON_SIZE.md }} />
           <Typography component='h2' variant='subtitle1' fontWeight={600} color='text.primary'>
@@ -264,7 +264,7 @@ export default function ParserLanding({ library }) {
                 href={link.href}
                 sx={{
                   alignItems: 'center',
-                  borderRadius: 1.5,
+                  borderRadius: `${BORDER_RADIUS_PX.small}px`,
                   display: 'inline-flex',
                   fontSize: FONT_SIZE.md,
                   fontWeight: 600,

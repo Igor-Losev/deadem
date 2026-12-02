@@ -50,6 +50,11 @@ export const SCROLLBAR_COLORS = {
   thumbHover: 'rgba(255, 255, 255, 0.25)'
 };
 
+export const BORDER_RADIUS_PX = {
+  small: 6,
+  large: 8
+};
+
 export const ICON_SIZE = {
   sm: '1rem',
   md: '1.25rem',
@@ -68,7 +73,7 @@ export const FONT_SIZE = {
 
 export const COUNT_BADGE_STYLE = {
   backgroundColor: alpha(COLORS.entityClass, 0.13),
-  borderRadius: 8,
+  borderRadius: BORDER_RADIUS_PX.small,
   color: COLORS.entityClass,
   flexShrink: 0,
   fontSize: FONT_SIZE.xs,

@@ -2,7 +2,7 @@ import { Box, Table, TableBody, TableCell, TableRow, Typography } from '@mui/mat
 
 import EmptyState from './../EmptyState';
 
-import { BORDER_COLORS, COLORS, FONT_MONO, FONT_SIZE, SURFACE_COLORS, TEXT_COLORS } from '../../theme';
+import { BORDER_COLORS, BORDER_RADIUS_PX, COLORS, FONT_MONO, FONT_SIZE, SURFACE_COLORS, TEXT_COLORS } from '../../theme';
 
 const HEADER_SURFACE_SX = {
   alignItems: 'center',
@@ -50,7 +50,7 @@ export { formatValue };
 
 export default function Widget({ header, columns, data, valueAlign = 'right' }) {
   return (
-    <Box sx={{ border: `1px solid ${BORDER_COLORS.subtle}`, borderRadius: '8px', overflow: 'hidden' }}>
+    <Box sx={{ border: `1px solid ${BORDER_COLORS.subtle}`, borderRadius: `${BORDER_RADIUS_PX.large}px`, overflow: 'hidden' }}>
       <Box sx={HEADER_SURFACE_SX}>
         <Typography sx={{ color: COLORS.accent, fontSize: FONT_SIZE.md, fontWeight: 600 }}>
           {header}

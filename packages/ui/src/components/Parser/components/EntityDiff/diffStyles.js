@@ -1,6 +1,6 @@
 import { deepPurple, green, orange, red } from '@mui/material/colors';
 
-import { BORDER_COLORS, COLORS, FONT_MONO, FONT_SIZE, SURFACE_COLORS, TEXT_COLORS } from './../../theme';
+import { BORDER_COLORS, BORDER_RADIUS_PX, COLORS, FONT_MONO, FONT_SIZE, SURFACE_COLORS, TEXT_COLORS } from './../../theme';
 
 const OPERATION_COLOR = {
   CREATE: green.A200,
@@ -13,7 +13,7 @@ const OPERATION_COLOR = {
 export const CHIP_STYLE = Object.fromEntries(Object.entries(OPERATION_COLOR).map(([ op, color ]) => [ op, {
   backgroundColor: `${color}16`,
   border: `1px solid ${color}35`,
-  borderRadius: 6,
+  borderRadius: BORDER_RADIUS_PX.small,
   color,
   flexShrink: 0,
   fontSize: FONT_SIZE.xs,
@@ -27,7 +27,7 @@ export const CHIP_STYLE = Object.fromEntries(Object.entries(OPERATION_COLOR).map
 export const OPERATION_SUMMARY_STYLE = Object.fromEntries(Object.entries(OPERATION_COLOR).map(([ op, color ]) => [ op, {
   backgroundColor: `${color}12`,
   border: `1px solid ${color}32`,
-  borderRadius: 6,
+  borderRadius: BORDER_RADIUS_PX.small,
   color,
   display: 'inline-flex',
   gap: 6,
@@ -41,7 +41,7 @@ export const HEADER_TITLE_STYLE = { alignItems: 'center', display: 'flex', flexW
 export const TICK_STYLE = {
   backgroundColor: COLORS.accentBackground,
   border: `1px solid ${BORDER_COLORS.subtle}`,
-  borderRadius: 6,
+  borderRadius: BORDER_RADIUS_PX.small,
   color: COLORS.accent,
   fontFamily: FONT_MONO,
   fontSize: FONT_SIZE.sm,
@@ -54,7 +54,7 @@ export const SUMMARY_STYLE = { alignItems: 'center', display: 'flex', flexWrap: 
 export const SUMMARY_ITEM_STYLE = {
   backgroundColor: SURFACE_COLORS.element,
   border: `1px solid ${BORDER_COLORS.subtle}`,
-  borderRadius: 6,
+  borderRadius: BORDER_RADIUS_PX.small,
   color: TEXT_COLORS.primary,
   display: 'inline-flex',
   gap: 6,
