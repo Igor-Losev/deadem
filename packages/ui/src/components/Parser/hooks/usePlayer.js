@@ -4,7 +4,6 @@ import { loadLibraryModule } from '../../../libraries';
 
 import {
   PACKET_HISTORY_SIZE,
-  PLAYBACK_RATES,
   REFRESH_INTERVAL_PLAYER_TICK_MS
 } from '../config';
 import { createTickStore } from '../tickStore';
@@ -328,8 +327,10 @@ export default function usePlayer(library, updatesEnabled = true) {
     startPlayback(rateRef.current);
   }, [ startPlayback ]);
 
-  const handleRateChange = useCallback(() => {
-    const next = PLAYBACK_RATES[(PLAYBACK_RATES.indexOf(rateRef.current) + 1) % PLAYBACK_RATES.length];
+  const handleRateChange = useCallback((next) => {
+    if (next === rateRef.current) {
+      return;
+    }
 
     setRate(next);
 
