@@ -42,11 +42,12 @@ export const TICK_STYLE = {
   border: `1px solid ${BORDER_COLORS.subtle}`,
   borderRadius: BORDER_RADIUS_PX.small,
   color: COLORS.accent,
+  display: 'inline-block',
   fontFamily: FONT_MONO,
   fontSize: FONT_SIZE.sm,
   fontWeight: 700,
-  lineHeight: '24px',
-  padding: '0 9px',
+  lineHeight: '30px',
+  padding: '0 10px',
   whiteSpace: 'nowrap'
 };
 export const SUMMARY_ITEM_STYLE = {

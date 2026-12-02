@@ -36,7 +36,7 @@ function ModeLabel({ diff, label }) {
   return (
     <Box component='span' sx={MODE_LABEL_SX}>
       {label}
-      <span style={COUNT_BADGE_STYLE}>{diff.fullSnapshot ? 'full' : diff.events.length}</span>
+      <span style={COUNT_BADGE_STYLE}>{diff.fullSnapshot ? 'full' : diff.eventCount}</span>
     </Box>
   );
 }
@@ -60,13 +60,6 @@ export default function DiffExplorer({ entityDiff, onEntityOpen, stringTableDiff
   ];
 
   const operationLabels = isEntities ? ENTITY_OPERATION_LABELS : TABLE_OPERATION_LABELS;
-  const opCounts = { CREATE: 0, DELETE: 0, LEAVE: 0, UPDATE: 0 };
-  let unitCount = 0;
-
-  for (const event of diff.events) {
-    opCounts[event.operation] = (opCounts[event.operation] || 0) + 1;
-    unitCount += isEntities ? event.fields.length : event.entryCount;
-  }
 
   const tickLabel = diff.prevTick >= 0 ? `${diff.prevTick} → ${diff.tick}` : diff.tick;
 
@@ -89,17 +82,17 @@ export default function DiffExplorer({ entityDiff, onEntityOpen, stringTableDiff
           />
         </Box>
 
-        {operationLabels.filter((op) => opCounts[op] > 0).map((op) => (
+        {operationLabels.filter((op) => diff.counts[op] > 0).map((op) => (
           <span key={op} style={OPERATION_SUMMARY_STYLE[op]}>
             <span style={SUMMARY_LABEL_STYLE}>{op}</span>
-            <span style={SUMMARY_VALUE_STYLE}>{opCounts[op]}</span>
+            <span style={SUMMARY_VALUE_STYLE}>{diff.counts[op]}</span>
           </span>
         ))}
 
-        {diff.events.length > 0 && (
+        {diff.eventCount > 0 && (
           <span style={SUMMARY_ITEM_STYLE}>
             <span style={SUMMARY_LABEL_STYLE}>{isEntities ? 'FIELDS' : 'ENTRIES'}</span>
-            <span style={SUMMARY_VALUE_STYLE}>{unitCount}</span>
+            <span style={SUMMARY_VALUE_STYLE}>{diff.unitCount}</span>
           </span>
         )}
       </PanelToolbar>

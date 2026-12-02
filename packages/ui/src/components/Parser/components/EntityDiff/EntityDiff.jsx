@@ -81,6 +81,10 @@ function EntityDiff({ diff, filter, onEntityOpen }) {
     return <EmptyState icon={InboxOutlinedIcon} text='Full snapshot — too big to diff. See the Entities tab for the full state.' />;
   }
 
+  if (diff.overflow) {
+    return <EmptyState icon={InboxOutlinedIcon} text={`Too many changes to diff: ${diff.unitCount.toLocaleString('en-US')} fields in ${diff.eventCount.toLocaleString('en-US')} entities.`} />;
+  }
+
   if (diff.events.length === 0) {
     return <EmptyState icon={InboxOutlinedIcon} text='No entity changes at this tick' />;
   }

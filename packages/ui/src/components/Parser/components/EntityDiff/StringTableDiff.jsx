@@ -2,6 +2,7 @@ import { InboxOutlined as InboxOutlinedIcon, SearchOff as SearchOffIcon } from '
 import { memo, useState } from 'react';
 
 import EmptyState from './../EmptyState';
+import ListRow from './../ListRow';
 
 import { TEXT_COLORS } from './../../theme';
 
@@ -116,6 +117,10 @@ function StringTableDiff({ diff, filter }) {
     return <EmptyState icon={InboxOutlinedIcon} text='Full snapshot — too big to diff. See the Tables tab for the full state.' />;
   }
 
+  if (diff.overflow) {
+    return <EmptyState icon={InboxOutlinedIcon} text={`Too many changes to diff: ${diff.unitCount.toLocaleString('en-US')} entries in ${diff.eventCount.toLocaleString('en-US')} tables.`} />;
+  }
+
   if (diff.events.length === 0) {
     return <EmptyState icon={InboxOutlinedIcon} text='No string table changes at this tick' />;
   }
@@ -142,10 +147,9 @@ function StringTableDiff({ diff, filter }) {
               const operation = getEntryOperation(change);
 
               return (
-                <div
+                <ListRow
                   key={change.id}
                   onClick={() => setSelected({ entry: change.next, tableCode: event.tableCode })}
-                  style={{ cursor: 'pointer' }}
                 >
                   <div style={FIELD_STYLE}>
                     {operation !== 'UPDATE' && <span style={ENTRY_CHIP_STYLE[operation]}>{operation}</span>}
@@ -179,7 +183,7 @@ function StringTableDiff({ diff, filter }) {
                       </span>
                     </div>
                   ))}
-                </div>
+                </ListRow>
               );
             })}
           </div>

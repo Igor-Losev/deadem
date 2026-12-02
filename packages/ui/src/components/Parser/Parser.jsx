@@ -139,17 +139,15 @@ export default function Parser({ isVisible = true, library, onLibraryChange }) {
   const history = useMemo(() => [...historyRef.current], [contentVersion]);
 
   const entityDiff = useMemo(() => ({
-    events: [...entityDiffRef.current.events],
-    fullSnapshot: entityDiffRef.current.fullSnapshot,
-    prevTick: entityDiffRef.current.prevTick,
-    tick: entityDiffRef.current.tick
+    ...entityDiffRef.current,
+    counts: { ...entityDiffRef.current.counts },
+    events: [...entityDiffRef.current.events]
   }), [contentVersion]);
 
   const stringTableDiff = useMemo(() => ({
-    events: [...stringTableDiffRef.current.events],
-    fullSnapshot: stringTableDiffRef.current.fullSnapshot,
-    prevTick: stringTableDiffRef.current.prevTick,
-    tick: stringTableDiffRef.current.tick
+    ...stringTableDiffRef.current,
+    counts: { ...stringTableDiffRef.current.counts },
+    events: [...stringTableDiffRef.current.events]
   }), [contentVersion]);
 
   const gameInfo = useMemo(

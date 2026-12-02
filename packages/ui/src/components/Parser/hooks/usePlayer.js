@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { loadLibraryModule } from '../../../libraries';
 
 import {
+  DIFF_MAX_ROWS,
   PACKET_HISTORY_SIZE,
   REFRESH_INTERVAL_PLAYER_TICK_MS
 } from '../config';
@@ -17,6 +18,34 @@ function formatPlayerError(operationLabel, error) {
   return details ? `${operationLabel}: ${details}` : operationLabel;
 }
 
+function createDiffBuffer() {
+  return { counts: { }, eventCount: 0, events: [ ], fullSnapshot: false, overflow: false, prevTick: -1, rowCount: 0, tick: -1, unitCount: 0 };
+}
+
+function startDiffTick(buffer, tick) {
+  buffer.prevTick = buffer.tick;
+  buffer.tick = tick;
+  buffer.counts = { };
+  buffer.eventCount = 0;
+  buffer.events = [ ];
+  buffer.fullSnapshot = false;
+  buffer.overflow = false;
+  buffer.rowCount = 0;
+  buffer.unitCount = 0;
+}
+
+function countDiffEvent(buffer, operation, unitCount, rowUnitCount) {
+  buffer.counts[operation] = (buffer.counts[operation] ?? 0) + 1;
+  buffer.eventCount += 1;
+  buffer.unitCount += unitCount;
+  buffer.rowCount += 1 + rowUnitCount;
+
+  if (!buffer.overflow && buffer.rowCount > DIFF_MAX_ROWS) {
+    buffer.overflow = true;
+    buffer.events = [ ];
+  }
+}
+
 function getIsPlaybackInterruptedError(error) {
   return error instanceof Error && error.name === 'PlaybackInterruptedError';
 }
@@ -24,12 +53,14 @@ function getIsPlaybackInterruptedError(error) {
 export default function usePlayer(library, updatesEnabled = true) {
   const fileInputRef = useRef(null);
   const historyRef = useRef([]);
-  const entityDiffRef = useRef({ events: [], fullSnapshot: false, prevTick: -1, tick: -1 });
-  const stringTableDiffRef = useRef({ events: [], fullSnapshot: false, prevTick: -1, tick: -1 });
+  const entityDiffRef = useRef(null);
+  const stringTableDiffRef = useRef(null);
   const loadRequestIdRef = useRef(0);
   const tickStoreRef = useRef(null);
 
   tickStoreRef.current ??= createTickStore();
+  entityDiffRef.current ??= createDiffBuffer();
+  stringTableDiffRef.current ??= createDiffBuffer();
 
   const [ fileName, setFileName ] = useState(null);
   const [ fileHeader, setFileHeader ] = useState(null);
@@ -60,8 +91,8 @@ export default function usePlayer(library, updatesEnabled = true) {
     }
 
     historyRef.current = [];
-    entityDiffRef.current = { events: [], fullSnapshot: false, prevTick: -1, tick: -1 };
-    stringTableDiffRef.current = { events: [], fullSnapshot: false, prevTick: -1, tick: -1 };
+    entityDiffRef.current = createDiffBuffer();
+    stringTableDiffRef.current = createDiffBuffer();
     runtimeErrorsRef.current = { PlaybackInterruptedError: null };
 
     tickStoreRef.current.setCurrent(-1);
@@ -182,10 +213,7 @@ export default function usePlayer(library, updatesEnabled = true) {
         const buffer = entityDiffRef.current;
 
         if (demoPacket.tick !== buffer.tick) {
-          buffer.prevTick = buffer.tick;
-          buffer.tick = demoPacket.tick;
-          buffer.events = [];
-          buffer.fullSnapshot = false;
+          startDiffTick(buffer, demoPacket.tick);
         }
 
         if (demoPacket.type === DemoPacketType.DEM_FULL_PACKET) {
@@ -199,10 +227,18 @@ export default function usePlayer(library, updatesEnabled = true) {
           const mutationEvent = events[i];
           const entity = mutationEvent.entity;
           const operation = mutationEvent.operation;
+          const hasFields = operation === EntityOperation.UPDATE || operation === EntityOperation.CREATE;
+          const fieldCount = hasFields ? mutationEvent.batch.length : 0;
+
+          countDiffEvent(buffer, operation.code, fieldCount, fieldCount);
+
+          if (buffer.overflow) {
+            continue;
+          }
 
           const fields = [];
 
-          if (operation === EntityOperation.UPDATE || operation === EntityOperation.CREATE) {
+          if (hasFields) {
             const isCreate = operation === EntityOperation.CREATE;
             const batch = mutationEvent.batch;
             const serializer = entity.class.serializer;
@@ -234,10 +270,7 @@ export default function usePlayer(library, updatesEnabled = true) {
         const buffer = stringTableDiffRef.current;
 
         if (demoPacket.tick !== buffer.tick) {
-          buffer.prevTick = buffer.tick;
-          buffer.tick = demoPacket.tick;
-          buffer.events = [];
-          buffer.fullSnapshot = false;
+          startDiffTick(buffer, demoPacket.tick);
         }
 
         if (demoPacket.type === DemoPacketType.DEM_FULL_PACKET) {
@@ -257,8 +290,20 @@ export default function usePlayer(library, updatesEnabled = true) {
           const table = mutationEvent.table;
 
           if (mutationEvent.operation === StringTableOperation.CREATE) {
+            countDiffEvent(buffer, 'CREATE', mutationEvent.entries.length, 0);
+
+            if (buffer.overflow) {
+              continue;
+            }
+
             buffer.events.push({ entries: [], entryCount: mutationEvent.entries.length, operation: 'CREATE', tableCode: table.type.code });
           } else if (mutationEvent.operation === StringTableOperation.UPDATE && mutationEvent.entries.length > 0) {
+            countDiffEvent(buffer, 'UPDATE', mutationEvent.entries.length, mutationEvent.entries.length);
+
+            if (buffer.overflow) {
+              continue;
+            }
+
             const changes = mutationEvent.entries.map((entry) => ({ id: entry.id, key: entry.key, next: entry, previous: table.getEntryById(entry.id) }));
 
             buffer.events.push({ entries: changes, entryCount: changes.length, operation: 'UPDATE', tableCode: table.type.code });
