@@ -36,7 +36,7 @@ const MODE_GROUP_STYLE = {
   overflow: 'hidden'
 };
 const MODE_BUTTON_SX = {
-  color: 'rgba(255,255,255,0.55)',
+  color: 'text.secondary',
   fontSize: FONT_SIZE.sm,
   fontWeight: 600,
   height: 24,

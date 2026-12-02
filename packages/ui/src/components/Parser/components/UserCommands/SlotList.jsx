@@ -1,6 +1,6 @@
 import { Box } from '@mui/material';
 
-import { COLORS, FONT_SIZE } from './../../theme';
+import { COLORS, FONT_SIZE, TEXT_COLORS } from './../../theme';
 
 const ROW_STYLE = {
   alignItems: 'center',
@@ -38,7 +38,7 @@ function SlotRow({ isSelected, name, onClick, slot }) {
           {name ?? `Slot ${slot}`}
         </div>
         {name !== null && (
-          <div style={{ ...ELLIPSIS_STYLE, color: 'rgba(255,255,255,0.3)', fontSize: FONT_SIZE.xs }}>
+          <div style={{ ...ELLIPSIS_STYLE, color: TEXT_COLORS.tertiary, fontSize: FONT_SIZE.xs }}>
             slot {slot}
           </div>
         )}

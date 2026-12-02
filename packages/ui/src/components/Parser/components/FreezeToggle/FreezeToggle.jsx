@@ -1,6 +1,6 @@
 import { Box, Switch, Tooltip } from '@mui/material';
 
-import { COLORS, FONT_SIZE } from './../../theme';
+import { COLORS, FONT_SIZE, TEXT_COLORS } from './../../theme';
 
 const ACTION_SX = { pr: 1 };
 const TOGGLE_SX = {
@@ -31,7 +31,7 @@ const ACTIVE_SX = {
 const INACTIVE_SX = {
   '--freeze-background': 'rgba(255, 255, 255, 0.025)',
   '--freeze-border': 'rgba(255, 255, 255, 0.08)',
-  '--freeze-color': 'rgba(255, 255, 255, 0.55)',
+  '--freeze-color': TEXT_COLORS.secondary,
   '--freeze-hover-background': 'rgba(255, 255, 255, 0.04)',
   '--freeze-hover-border': 'rgba(255, 255, 255, 0.14)'
 };

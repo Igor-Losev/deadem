@@ -4,7 +4,7 @@ import { useLayoutEffect, useMemo, useState } from 'react';
 
 import EmptyState from './../EmptyState';
 
-import { COLORS, FONT_MONO, FONT_SIZE } from './../../theme';
+import { COLORS, FONT_MONO, FONT_SIZE, TEXT_COLORS } from './../../theme';
 import { HighlightedJson } from './../../utils';
 
 import EntryDetailModal from './EntryDetailModal';
@@ -21,7 +21,7 @@ const COLUMN_MAX_CHARS = 64;
 const COLUMN_PADDING_CHARS = 1;
 
 const COLUMN_HEADER_STYLE = {
-  color: 'rgba(255,255,255,0.3)',
+  color: TEXT_COLORS.tertiary,
   flexShrink: 0,
   fontSize: FONT_SIZE.xs,
   fontWeight: 400,
@@ -46,12 +46,12 @@ function EntryRow({ entry, keyColumnStyle, onClick, style, valueColumnStyle }) {
         ...style
       }}
     >
-      <span style={{ color: 'rgba(255,255,255,0.3)', flexShrink: 0, fontFamily: FONT_MONO, fontSize: FONT_SIZE.sm, width: ID_COLUMN_WIDTH }}>
+      <span style={{ color: TEXT_COLORS.tertiary, flexShrink: 0, fontFamily: FONT_MONO, fontSize: FONT_SIZE.sm, width: ID_COLUMN_WIDTH }}>
         {entry.id}
       </span>
       <span
         style={{
-          color: 'rgba(255,255,255,0.85)',
+          color: TEXT_COLORS.primary,
           fontFamily: FONT_MONO,
           fontSize: FONT_SIZE.sm,
           overflow: 'hidden',

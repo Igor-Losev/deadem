@@ -7,6 +7,12 @@ export const COLORS = {
   accent: '#b388ff'
 };
 
+export const TEXT_COLORS = {
+  primary: 'rgba(255, 255, 255, 0.92)',
+  secondary: 'rgba(255, 255, 255, 0.65)',
+  tertiary: 'rgba(255, 255, 255, 0.5)'
+};
+
 export const FONT_MONO = '\'SF Mono\', \'Fira Code\', \'Fira Mono\', Menlo, Consolas, monospace';
 
 export const FONT_SIZE = {

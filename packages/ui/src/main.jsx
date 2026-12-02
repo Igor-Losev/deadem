@@ -4,7 +4,7 @@ import { createTheme, ThemeProvider, CssBaseline } from '@mui/material';
 
 import App from './App.jsx';
 
-import { FONT_MONO, FONT_SIZE } from './components/Parser/theme';
+import { FONT_MONO, FONT_SIZE, TEXT_COLORS } from './components/Parser/theme';
 
 import './index.css';
 
@@ -23,8 +23,9 @@ const theme = createTheme({
     },
     divider: 'rgba(255, 255, 255, 0.08)',
     text: {
-      primary: 'rgba(255, 255, 255, 0.92)',
-      secondary: 'rgba(255, 255, 255, 0.55)',
+      primary: TEXT_COLORS.primary,
+      secondary: TEXT_COLORS.secondary,
+      tertiary: TEXT_COLORS.tertiary,
       disabled: 'rgba(255, 255, 255, 0.3)',
     },
   },
@@ -89,7 +90,7 @@ const theme = createTheme({
           backgroundColor: '#1e1e2e',
           border: '1px solid rgba(255, 255, 255, 0.12)',
           boxShadow: '0 10px 30px rgba(0, 0, 0, 0.45)',
-          color: 'rgba(255, 255, 255, 0.88)',
+          color: TEXT_COLORS.primary,
           fontSize: FONT_SIZE.sm,
         },
         arrow: {

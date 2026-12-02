@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import DetailModal from './../DetailModal/DetailModal';
 import EmptyState from './../EmptyState';
 
-import { COLORS, FONT_MONO, FONT_SIZE } from '../../theme';
+import { COLORS, FONT_MONO, FONT_SIZE, TEXT_COLORS } from '../../theme';
 import { HighlightedJson, compare, jsonReplacer } from '../../utils';
 
 const COLUMNS = [
@@ -15,7 +15,7 @@ const COLUMNS = [
 ];
 
 const BREAKDOWN_LABEL_SX = {
-  color: 'rgba(255,255,255,0.3)',
+  color: 'text.tertiary',
   fontSize: FONT_SIZE.xs,
   fontWeight: 400,
   letterSpacing: '0.02em',
@@ -151,7 +151,7 @@ export default function PacketExplorer({ history }) {
                               <Box key={row.code} sx={{ ...BREAKDOWN_ROW_SX, py: 0.375 }}>
                                 <Typography
                                   title={row.code}
-                                  sx={{ color: 'rgba(255,255,255,0.85)', flex: 1, fontFamily: FONT_MONO, fontSize: FONT_SIZE.sm, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                                  sx={{ color: 'text.primary', flex: 1, fontFamily: FONT_MONO, fontSize: FONT_SIZE.sm, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
                                 >
                                   {row.code}
                                 </Typography>
@@ -203,7 +203,7 @@ export default function PacketExplorer({ history }) {
         >
           <pre
             style={{
-              color: 'rgba(255, 255, 255, 0.8)',
+              color: TEXT_COLORS.primary,
               fontSize: FONT_SIZE.sm,
               lineHeight: 1.65,
               margin: 0

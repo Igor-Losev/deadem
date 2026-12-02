@@ -3,6 +3,8 @@ import { useState } from 'react';
 
 import EmptyState from './../EmptyState';
 
+import { TEXT_COLORS } from './../../theme';
+
 import EntryDetailModal from './../StringTables/EntryDetailModal';
 import { getValuePreview } from './../StringTables/format';
 
@@ -23,7 +25,7 @@ import {
   VALUE_STYLE
 } from './diffStyles';
 
-const SLOT_STYLE = { color: 'rgba(255,255,255,0.3)' };
+const SLOT_STYLE = { color: TEXT_COLORS.tertiary };
 const KEY_ROW_STYLE = { ...FIELD_STYLE, paddingLeft: 32 };
 const TABLE_HEAD_STYLE = { ...HEAD_STYLE, marginBottom: 6 };
 

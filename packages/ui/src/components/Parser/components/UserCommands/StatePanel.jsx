@@ -1,13 +1,11 @@
 import { Box } from '@mui/material';
 
-import { COLORS, FONT_MONO, FONT_SIZE } from './../../theme';
+import { COLORS, FONT_MONO, FONT_SIZE, TEXT_COLORS } from './../../theme';
 import { toPlainObject } from './../../utils';
 
 const KEY_WIDTH = 200;
 const KEY_WIDTH_MIN = 90;
 const INDENT = 16;
-
-const DIM = 'rgba(255,255,255,0.4)';
 
 const GROUP_STYLE = {
   borderLeft: '1px solid rgba(255,255,255,0.08)',
@@ -41,16 +39,16 @@ function formatScalar(value) {
 
   if (value instanceof Uint8Array) {
     return {
-      color: DIM,
+      color: TEXT_COLORS.tertiary,
       text: value.length === 0 ? 'empty' : Array.from(value, (byte) => byte.toString(16).padStart(2, '0')).join(' ')
     };
   }
 
   if (value !== null && typeof value === 'object') {
-    return { color: DIM, text: 'empty' };
+    return { color: TEXT_COLORS.tertiary, text: 'empty' };
   }
 
-  return { color: DIM, text: String(value) };
+  return { color: TEXT_COLORS.tertiary, text: String(value) };
 }
 
 function formatBits(value) {
@@ -76,13 +74,13 @@ function Leaf({ depth, name, value }) {
 
   return (
     <Box sx={ROW_SX}>
-      <span style={{ color: 'rgba(255,255,255,0.55)', flexShrink: 0, width: Math.max(KEY_WIDTH - depth * INDENT, KEY_WIDTH_MIN) }}>
+      <span style={{ color: TEXT_COLORS.secondary, flexShrink: 0, width: Math.max(KEY_WIDTH - depth * INDENT, KEY_WIDTH_MIN) }}>
         {name}
       </span>
       <span style={{ color: scalar.color, minWidth: 0, overflowWrap: 'anywhere' }}>
         {scalar.text}
       </span>
-      {bits !== null && <span style={{ color: 'rgba(255,255,255,0.35)', flexShrink: 0 }}>{bits}</span>}
+      {bits !== null && <span style={{ color: TEXT_COLORS.tertiary, flexShrink: 0 }}>{bits}</span>}
     </Box>
   );
 }
@@ -106,7 +104,7 @@ function Node({ depth, name, value }) {
     <Box sx={{ marginTop: depth === 0 ? 1.25 : 0.5 }}>
       <div style={{ color: COLORS.jsonKey, fontWeight: 600 }}>
         {name}
-        <span style={{ color: 'rgba(255,255,255,0.3)', fontWeight: 400 }}>
+        <span style={{ color: TEXT_COLORS.tertiary, fontWeight: 400 }}>
           {Array.isArray(value) ? ` [${entries.length}]` : ''}
         </span>
       </div>

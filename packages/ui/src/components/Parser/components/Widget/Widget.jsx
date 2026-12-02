@@ -2,7 +2,7 @@ import { Box, Table, TableBody, TableCell, TableRow, Typography } from '@mui/mat
 
 import EmptyState from './../EmptyState';
 
-import { COLORS, FONT_MONO, FONT_SIZE } from '../../theme';
+import { COLORS, FONT_MONO, FONT_SIZE, TEXT_COLORS } from '../../theme';
 
 const HEADER_SURFACE_SX = {
   alignItems: 'center',
@@ -32,7 +32,7 @@ const VALUE_SX = {
 
 function formatValue(value) {
   if (value === null || value === undefined || value === '') {
-    return <span style={{ color: 'rgba(255,255,255,0.3)' }}>—</span>;
+    return <span style={{ color: TEXT_COLORS.tertiary }}>—</span>;
   }
 
   if (typeof value !== 'number') {

@@ -1,4 +1,4 @@
-import { COLORS, FONT_MONO, FONT_SIZE } from './../../theme';
+import { COLORS, FONT_MONO, FONT_SIZE, TEXT_COLORS } from './../../theme';
 
 const OPERATION_COLOR = {
   CREATE: '#69f0ae',
@@ -64,23 +64,23 @@ export const SUMMARY_ITEM_STYLE = {
   backgroundColor: 'rgba(255,255,255,0.045)',
   border: '1px solid rgba(255,255,255,0.08)',
   borderRadius: 6,
-  color: 'rgba(255,255,255,0.86)',
+  color: TEXT_COLORS.primary,
   display: 'inline-flex',
   gap: 6,
   lineHeight: '22px',
   padding: '0 8px',
   whiteSpace: 'nowrap'
 };
-export const SUMMARY_LABEL_STYLE = { color: 'rgba(255,255,255,0.46)', fontSize: FONT_SIZE.xs, fontWeight: 700 };
+export const SUMMARY_LABEL_STYLE = { color: TEXT_COLORS.tertiary, fontSize: FONT_SIZE.xs, fontWeight: 700 };
 export const SUMMARY_VALUE_STYLE = { fontFamily: FONT_MONO, fontSize: FONT_SIZE.sm, fontWeight: 700 };
 export const LIST_STYLE = { flex: 1, minHeight: 0, overflow: 'auto', padding: '8px 12px' };
 export const BLOCK_STYLE = { marginBottom: 10 };
 export const HEAD_STYLE = { alignItems: 'center', display: 'flex', gap: 8, marginBottom: 2 };
 export const CLASS_STYLE = { color: COLORS.entityClass, fontSize: FONT_SIZE.sm };
-export const INDEX_STYLE = { color: 'rgba(255,255,255,0.4)', fontSize: FONT_SIZE.sm };
+export const INDEX_STYLE = { color: TEXT_COLORS.tertiary, fontSize: FONT_SIZE.sm };
 export const FIELD_STYLE = { display: 'flex', fontFamily: FONT_MONO, fontSize: FONT_SIZE.sm, lineHeight: 1.6, paddingLeft: 16, whiteSpace: 'nowrap' };
-export const NAME_STYLE = { color: 'rgba(255,255,255,0.6)', flexShrink: 0, paddingRight: 6 };
-export const VALUE_STYLE = { color: 'rgba(255,255,255,0.85)' };
-export const PREV_STYLE = { color: 'rgba(255,255,255,0.4)' };
-export const ARROW_STYLE = { color: 'rgba(255,255,255,0.3)' };
+export const NAME_STYLE = { color: TEXT_COLORS.secondary, flexShrink: 0, paddingRight: 6 };
+export const VALUE_STYLE = { color: TEXT_COLORS.primary };
+export const PREV_STYLE = { color: TEXT_COLORS.tertiary };
+export const ARROW_STYLE = { color: TEXT_COLORS.tertiary };
 export const NEXT_STYLE = { color: COLORS.jsonNumber };

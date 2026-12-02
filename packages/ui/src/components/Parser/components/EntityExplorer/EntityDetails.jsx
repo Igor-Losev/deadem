@@ -2,7 +2,7 @@ import { Close as CloseIcon, ContentCopy as ContentCopyIcon, Search as SearchIco
 import { Box, Divider, IconButton, InputAdornment, TextField, Tooltip, Typography } from '@mui/material';
 import { useMemo, useState } from 'react';
 
-import { COLORS, FONT_MONO, FONT_SIZE, TYPE_BADGE_STYLE } from './../../theme';
+import { COLORS, FONT_MONO, FONT_SIZE, TEXT_COLORS, TYPE_BADGE_STYLE } from './../../theme';
 import { jsonReplacer } from './../../utils';
 
 import { isHandleField } from './entities';
@@ -28,7 +28,7 @@ const ROW_STYLE = {
 
 function formatValue(value) {
   if (value === null || value === undefined) {
-    return <span style={{ color: 'rgba(255,255,255,0.3)' }}>—</span>;
+    return <span style={{ color: TEXT_COLORS.tertiary }}>—</span>;
   }
 
   if (typeof value === 'bigint') {
@@ -45,7 +45,7 @@ function formatValue(value) {
 
   if (typeof value === 'string') {
     if (value === '') {
-      return <span style={{ color: 'rgba(255,255,255,0.3)' }}>—</span>;
+      return <span style={{ color: TEXT_COLORS.tertiary }}>—</span>;
     }
 
     return <span style={{ color: COLORS.jsonString }}>{value}</span>;
@@ -67,7 +67,7 @@ function formatValue(value) {
   }
 
   return (
-    <span style={{ color: 'rgba(255,255,255,0.7)' }}>
+    <span style={{ color: TEXT_COLORS.secondary }}>
       {JSON.stringify(value, jsonReplacer)}
     </span>
   );
@@ -100,12 +100,12 @@ export default function EntityDetails({ entity, typedFields, copied, onCopy, onH
       <Box alignItems='center' display='flex' justifyContent='space-between' px={1} sx={HEADER_SURFACE_SX}>
         <Typography color='text.secondary' fontSize={FONT_SIZE.md} fontWeight={600} noWrap>
           {entity.class.name}
-          <Typography component='span' color='text.disabled' fontSize={FONT_SIZE.md}>
+          <Typography component='span' color='text.tertiary' fontSize={FONT_SIZE.md}>
             {' '}/ index={entity.index}
           </Typography>
         </Typography>
         <Box alignItems='center' display='flex' gap={0.5}>
-          <Typography color='text.disabled' fontSize={FONT_SIZE.sm}>
+          <Typography color='text.tertiary' fontSize={FONT_SIZE.sm}>
             {trimmedFilter ? `${fields.length.toLocaleString('en-US')} / ${typedFields.length.toLocaleString('en-US')} fields` : `${fields.length.toLocaleString('en-US')} fields`}
           </Typography>
           <Tooltip title={sortAlpha ? 'Natural order' : 'Sort alphabetically'} arrow>
@@ -170,7 +170,7 @@ export default function EntityDetails({ entity, typedFields, copied, onCopy, onH
           >
             <span
               style={{
-                color: 'rgba(255,255,255,0.55)',
+                color: TEXT_COLORS.secondary,
                 flexShrink: 0,
                 fontFamily: FONT_MONO,
                 fontSize: FONT_SIZE.sm,

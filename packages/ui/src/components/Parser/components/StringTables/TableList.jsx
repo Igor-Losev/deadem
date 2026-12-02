@@ -1,6 +1,6 @@
 import { Box } from '@mui/material';
 
-import { COLORS, FONT_SIZE } from './../../theme';
+import { COLORS, FONT_SIZE, TEXT_COLORS } from './../../theme';
 
 const ROW_STYLE = {
   alignItems: 'center',
@@ -37,7 +37,7 @@ function TableRow({ isSelected, onClick, table }) {
         <div style={{ ...ELLIPSIS_STYLE, color: isSelected ? COLORS.accent : 'inherit', fontSize: FONT_SIZE.md, fontWeight: 600 }}>
           {table.type.code}
         </div>
-        <div style={{ ...ELLIPSIS_STYLE, color: 'rgba(255,255,255,0.3)', fontSize: FONT_SIZE.xs }}>
+        <div style={{ ...ELLIPSIS_STYLE, color: TEXT_COLORS.tertiary, fontSize: FONT_SIZE.xs }}>
           {table.type.name}
         </div>
       </div>

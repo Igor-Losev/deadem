@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { COLORS, FONT_SIZE } from './../../theme';
+import { COLORS, FONT_SIZE, TEXT_COLORS } from './../../theme';
 
 import { getEntityId, matchesNumericFilter } from './entities';
 
@@ -68,15 +68,15 @@ function EntityRow({ entity, index, isSelected, onClick }) {
           width: 7
         }}
       />
-      <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: FONT_SIZE.md }}>#{index + 1}</span>
+      <span style={{ color: TEXT_COLORS.tertiary, fontSize: FONT_SIZE.md }}>#{index + 1}</span>
       <span style={{ fontSize: FONT_SIZE.md }}>
         index=<span style={{ color: '#69f0ae' }}>{entity.index}</span>
       </span>
-      <span style={{ color: 'rgba(255,255,255,0.35)', fontSize: FONT_SIZE.md }}>
-        serial=<span style={{ color: 'rgba(255,255,255,0.55)' }}>{entity.serial}</span>
+      <span style={{ color: TEXT_COLORS.tertiary, fontSize: FONT_SIZE.md }}>
+        serial=<span style={{ color: TEXT_COLORS.secondary }}>{entity.serial}</span>
       </span>
-      <span style={{ color: 'rgba(255,255,255,0.35)', fontSize: FONT_SIZE.md }}>
-        handle=<span style={{ color: 'rgba(255,255,255,0.55)' }}>{entity.handle}</span>
+      <span style={{ color: TEXT_COLORS.tertiary, fontSize: FONT_SIZE.md }}>
+        handle=<span style={{ color: TEXT_COLORS.secondary }}>{entity.handle}</span>
       </span>
     </div>
   );
@@ -131,7 +131,7 @@ export default function EntityTree({ entityClasses, entityContainers, numericFil
             >
               <ChevronIcon open={isExpanded} />
               <span style={{ color: COLORS.entityClass, fontWeight: 600 }}>{entityClass.name}</span>
-              <span style={{ color: 'rgba(255,255,255,0.3)', fontSize: FONT_SIZE.sm }}>id {classId}</span>
+              <span style={{ color: TEXT_COLORS.tertiary, fontSize: FONT_SIZE.sm }}>id {classId}</span>
               <span
                 style={{
                   backgroundColor: `${COLORS.entityClass}22`,
