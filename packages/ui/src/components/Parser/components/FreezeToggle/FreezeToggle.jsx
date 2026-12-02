@@ -1,13 +1,15 @@
 import { Box, Switch, Tooltip } from '@mui/material';
+import { common } from '@mui/material/colors';
+import { alpha } from '@mui/material/styles';
 
-import { COLORS, FONT_SIZE, TEXT_COLORS } from './../../theme';
+import { BORDER_COLORS, BORDER_RADIUS_PX, COLORS, FONT_SIZE, ROW_COLORS, SURFACE_COLORS, TEXT_COLORS } from './../../theme';
 
 const ACTION_SX = { pr: 1 };
 const TOGGLE_SX = {
   alignItems: 'center',
   backgroundColor: 'var(--freeze-background)',
   border: '1px solid var(--freeze-border)',
-  borderRadius: '7px',
+  borderRadius: `${BORDER_RADIUS_PX.small}px`,
   color: 'var(--freeze-color)',
   cursor: 'pointer',
   display: 'inline-flex',
@@ -22,18 +24,18 @@ const TOGGLE_SX = {
   }
 };
 const ACTIVE_SX = {
-  '--freeze-background': 'rgba(179, 136, 255, 0.13)',
-  '--freeze-border': 'rgba(179, 136, 255, 0.34)',
+  '--freeze-background': COLORS.accentBackground,
+  '--freeze-border': alpha(COLORS.accent, 0.34),
   '--freeze-color': COLORS.accent,
-  '--freeze-hover-background': 'rgba(179, 136, 255, 0.17)',
-  '--freeze-hover-border': 'rgba(179, 136, 255, 0.45)'
+  '--freeze-hover-background': alpha(COLORS.accent, 0.17),
+  '--freeze-hover-border': alpha(COLORS.accent, 0.45)
 };
 const INACTIVE_SX = {
-  '--freeze-background': 'rgba(255, 255, 255, 0.025)',
-  '--freeze-border': 'rgba(255, 255, 255, 0.08)',
+  '--freeze-background': SURFACE_COLORS.header,
+  '--freeze-border': BORDER_COLORS.subtle,
   '--freeze-color': TEXT_COLORS.secondary,
-  '--freeze-hover-background': 'rgba(255, 255, 255, 0.04)',
-  '--freeze-hover-border': 'rgba(255, 255, 255, 0.14)'
+  '--freeze-hover-background': ROW_COLORS.hover,
+  '--freeze-hover-border': BORDER_COLORS.strong
 };
 const LABEL_SX = { fontSize: FONT_SIZE.sm, fontWeight: 600, lineHeight: 1, whiteSpace: 'nowrap' };
 const SWITCH_SX = {
@@ -43,10 +45,10 @@ const SWITCH_SX = {
   '& .MuiSwitch-switchBase': {
     p: '3px',
     '&.Mui-checked': {
-      color: '#fff',
+      color: common.white,
       transform: 'translateX(14px)',
       '& + .MuiSwitch-track': {
-        backgroundColor: 'rgba(179, 136, 255, 0.65)',
+        backgroundColor: alpha(COLORS.accent, 0.65),
         opacity: 1
       }
     }
@@ -57,8 +59,8 @@ const SWITCH_SX = {
     width: 18
   },
   '& .MuiSwitch-track': {
-    backgroundColor: 'rgba(255, 255, 255, 0.16)',
-    border: '1px solid rgba(255, 255, 255, 0.12)',
+    backgroundColor: alpha(common.white, 0.16),
+    border: `1px solid ${BORDER_COLORS.strong}`,
     borderRadius: 12,
     boxSizing: 'border-box',
     opacity: 1

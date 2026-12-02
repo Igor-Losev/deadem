@@ -41,7 +41,6 @@ export default function usePlayer(library, updatesEnabled = true) {
   const [ ticks, setTicks ] = useState(INITIAL_TICKS);
   const [ contentVersion, setContentVersion ] = useState(0);
   const [ playerError, setPlayerError ] = useState(INITIAL_PLAYER_ERROR);
-  const [ frozen, setFrozen ] = useState(false);
 
   const playerRef = useRef(null);
   const playingRef = useRef(false);
@@ -296,7 +295,7 @@ export default function usePlayer(library, updatesEnabled = true) {
   }, [ library?.key, resetPlayer ]);
 
   useEffect(() => {
-    if (!playing || !player || !updatesEnabled || frozen) {
+    if (!playing || !player || !updatesEnabled) {
       return;
     }
 
@@ -307,7 +306,7 @@ export default function usePlayer(library, updatesEnabled = true) {
     const intervalId = setInterval(pump, REFRESH_INTERVAL_PLAYER_TICK_MS);
 
     return () => clearInterval(intervalId);
-  }, [ playing, player, updatesEnabled, frozen ]);
+  }, [ playing, player, updatesEnabled ]);
 
   const handlePauseClicked = useCallback(() => {
     const currentPlayer = playerRef.current;
@@ -400,14 +399,12 @@ export default function usePlayer(library, updatesEnabled = true) {
     resetPlayer();
   }, [ resetPlayer ]);
 
-  const toggleFrozen = useCallback(() => setFrozen((value) => !value), []);
-
   const demo = player?.getDemo() ?? null;
 
   return {
-    demo, fileName, fileHeader, playing, rate, seeking, ticks, tickStore: tickStoreRef.current, contentVersion, playerError, frozen,
+    demo, fileName, fileHeader, playing, rate, seeking, ticks, tickStore: tickStoreRef.current, contentVersion, playerError,
     fileInputRef, historyRef, entityDiffRef, stringTableDiffRef,
-    clearPlayerError, toggleFrozen,
+    clearPlayerError,
     handleFileChanged, handleResetClicked,
     handlePlayClicked, handlePauseClicked, handleRateChange,
     handleNextTick, handlePrevTick, handleSeek,

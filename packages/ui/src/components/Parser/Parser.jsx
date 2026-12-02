@@ -88,6 +88,7 @@ function TabPanel({ active, children }) {
 
 export default function Parser({ isVisible = true, library, onLibraryChange }) {
   const [tabIndex, setTabIndex] = useState(0);
+  const [frozen, setFrozen] = useState(false);
 
   const isCs2 = library?.gameCode === 'cs2';
 
@@ -96,21 +97,24 @@ export default function Parser({ isVisible = true, library, onLibraryChange }) {
     [library?.gameCode]
   );
 
+  const activeTab = Math.min(tabIndex, tabs.length - 1);
+  const summaryActive = tabs[activeTab].key === 'summary';
+
   const {
-    demo, fileName, fileHeader, playing, rate, seeking, ticks, tickStore, contentVersion, playerError, frozen,
+    demo, fileName, fileHeader, playing, rate, seeking, ticks, tickStore, contentVersion, playerError,
     fileInputRef, historyRef, entityDiffRef, stringTableDiffRef,
-    clearPlayerError, toggleFrozen,
+    clearPlayerError,
     handleFileChanged, handleResetClicked,
     handlePlayClicked, handlePauseClicked, handleRateChange,
     handleNextTick, handlePrevTick, handleSeek,
     handleSeekToStart, handleSeekToEnd
-  } = usePlayer(library, isVisible);
-
-  const activeTab = Math.min(tabIndex, tabs.length - 1);
+  } = usePlayer(library, isVisible && !(frozen && summaryActive));
 
   const bottomBarOffset = BOTTOM_BAR_HEIGHT + (isCs2 ? CS2_GAME_INFO_HEIGHT : 0);
 
   const handleTabChanged = (event, newValue) => setTabIndex(newValue);
+
+  const handleFreezeToggled = () => setFrozen((value) => !value);
 
   const history = useMemo(() => [...historyRef.current], [contentVersion]);
 
@@ -170,7 +174,7 @@ export default function Parser({ isVisible = true, library, onLibraryChange }) {
         <>
           <Box component={Paper} display='flex' flexDirection='column' marginBottom={`${bottomBarOffset + 20}px`} minHeight={0}>
             <Navigation
-              actions={<FreezeToggle frozen={frozen} onToggle={toggleFrozen} />}
+              actions={summaryActive ? <FreezeToggle frozen={frozen} onToggle={handleFreezeToggled} /> : null}
               active={activeTab}
               onChange={handleTabChanged}
               tabs={tabs}
