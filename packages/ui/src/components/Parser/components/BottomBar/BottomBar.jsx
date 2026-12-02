@@ -6,6 +6,8 @@ import SeekBar from './SeekBar';
 import TickJumper from './TickJumper';
 import TimeDisplay from './TimeDisplay';
 
+import { BORDER_RADIUS_PX } from '../../theme';
+
 const DEFAULT_TICKS = { first: -1, last: -1 };
 
 function BottomBar({
@@ -31,15 +33,15 @@ function BottomBar({
   const tickInterval = demo?.server?.tickInterval ?? null;
 
   return (
-    <Container sx={{ bottom: 0, left: 0, position: 'fixed', right: 0 }}>
+    <Container maxWidth={false} sx={{ bottom: 0, left: 0, position: 'fixed', right: 0 }}>
       <Box
         component={Paper}
         elevation={0}
         sx={{
           borderBottomLeftRadius: 0,
           borderBottomRightRadius: 0,
-          borderTopLeftRadius: '4px',
-          borderTopRightRadius: '4px',
+          borderTopLeftRadius: `${BORDER_RADIUS_PX.large}px`,
+          borderTopRightRadius: `${BORDER_RADIUS_PX.large}px`,
           display: 'flex',
           flexDirection: 'column'
         }}

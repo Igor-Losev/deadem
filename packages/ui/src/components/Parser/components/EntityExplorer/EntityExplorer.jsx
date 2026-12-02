@@ -15,6 +15,8 @@ import EntityTree from './EntityTree';
 
 import { buildTypedFields, groupEntities, matchesNumericFilter, stringifyEntity } from './entities';
 
+const TREE_MAX_WIDTH_PX = 540;
+
 export default function EntityExplorer({ demo, contentVersion }) {
   const [selectedEntityId, setSelectedEntityId] = useState(null);
   const [copied, setCopied] = useState(false);
@@ -95,7 +97,7 @@ export default function EntityExplorer({ demo, contentVersion }) {
 
   return (
     <Box color='text.primary' display='flex' minHeight={0}>
-      <Box display='flex' flex={1} flexDirection='column' overflow='hidden'>
+      <Box display='flex' flex={1} flexDirection='column' maxWidth={TREE_MAX_WIDTH_PX} overflow='hidden'>
         <PanelToolbar>
           <FilterField icon={CategoryIcon} onChange={setFilter} placeholder='Filter by class, index or handle...' value={filter} />
         </PanelToolbar>

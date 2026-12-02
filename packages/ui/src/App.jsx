@@ -44,11 +44,11 @@ function App() {
 
   return (
     <Container
+      maxWidth={false}
       sx={{
         display: 'flex',
         flexDirection: 'column',
         height: '100vh',
-        maxWidth: '1200px',
         overflow: 'hidden',
         width: '100%'
       }}
@@ -88,7 +88,6 @@ function App() {
               flex: 1,
               flexDirection: 'column',
               minHeight: 0,
-              paddingX: 4,
               paddingY: 2
             }}
           >
