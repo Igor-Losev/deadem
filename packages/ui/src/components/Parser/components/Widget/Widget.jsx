@@ -21,7 +21,8 @@ const TABLE_SX = {
 const LABEL_SX = {
   color: 'text.secondary',
   fontSize: FONT_SIZE.sm,
-  whiteSpace: 'nowrap'
+  whiteSpace: 'nowrap',
+  width: '1%'
 };
 
 const VALUE_SX = {
@@ -33,6 +34,10 @@ const VALUE_SX = {
 function formatValue(value) {
   if (value === null || value === undefined || value === '') {
     return <span style={{ color: TEXT_COLORS.tertiary }}>—</span>;
+  }
+
+  if (typeof value === 'boolean') {
+    return <span style={{ color: COLORS.jsonBoolean }}>{String(value)}</span>;
   }
 
   if (typeof value !== 'number') {
@@ -48,7 +53,7 @@ function formatValue(value) {
 
 export { formatValue };
 
-export default function Widget({ header, columns, data, valueAlign = 'right' }) {
+export default function Widget({ header, columns, data }) {
   return (
     <Box sx={{ border: `1px solid ${BORDER_COLORS.subtle}`, borderRadius: `${BORDER_RADIUS_PX.large}px`, overflow: 'hidden' }}>
       <Box sx={HEADER_SURFACE_SX}>
@@ -63,7 +68,7 @@ export default function Widget({ header, columns, data, valueAlign = 'right' }) 
             {columns.map((column) => (
               <TableRow key={column.label}>
                 <TableCell sx={LABEL_SX}>{column.label}</TableCell>
-                <TableCell align={valueAlign} sx={VALUE_SX}>
+                <TableCell sx={VALUE_SX}>
                   {column.format
                     ? column.format(column.selector(data))
                     : formatValue(column.selector(data))}

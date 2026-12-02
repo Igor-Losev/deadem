@@ -221,7 +221,7 @@ export default function Parser({ isVisible = true, library, onLibraryChange }) {
                     {tab.key === 'stringtables' && <StringTables contentVersion={contentVersion} demo={demo} />}
                     {tab.key === 'usercommands' && <UserCommands contentVersion={contentVersion} demo={demo} />}
                     {tab.key === 'diff' && <DiffExplorer entityDiff={entityDiff} onEntityOpen={handleEntityOpened} stringTableDiff={stringTableDiff} />}
-                    {tab.key === 'info' && <InfoExplorer demo={demo} fileHeader={fileHeader} />}
+                    {tab.key === 'info' && <InfoExplorer demo={demo} fileHeader={fileHeader} fileName={fileName} ticks={ticks} />}
                   </TabPanel>
                 );
               })}

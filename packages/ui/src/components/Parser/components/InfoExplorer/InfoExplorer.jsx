@@ -1,6 +1,13 @@
-import { Grid } from '@mui/material';
+import { Box } from '@mui/material';
 
+import { formatTime } from './../BottomBar/formatTime';
 import Widget, { formatValue } from './../Widget/Widget';
+
+const CARD_COLUMN_WIDTH_PX = 340;
+const CARD_GAP_PX = 24;
+
+const LAYOUT_SX = { columnGap: `${CARD_GAP_PX}px`, columnWidth: `${CARD_COLUMN_WIDTH_PX}px`, p: 2 };
+const CARD_SX = { breakInside: 'avoid', mb: `${CARD_GAP_PX}px` };
 
 function formatFixedNumber(value, digits) {
   if (typeof value !== 'number') {
@@ -10,11 +17,32 @@ function formatFixedNumber(value, digits) {
   return formatValue(Number(value.toFixed(digits)));
 }
 
-const GENERAL_COLUMNS = [
-  { label: 'Class Baselines', selector: (stats) => stats.classBaselines },
-  { label: 'Classes', selector: (stats) => stats.classes },
-  { label: 'Entities', selector: (stats) => stats.entities },
-  { label: 'Serializers', selector: (stats) => stats.serializers }
+const PLAYBACK_COLUMNS = [
+  { label: 'File', selector: (playback) => playback.fileName },
+  { label: 'Duration', selector: (playback) => playback.duration },
+  { label: 'First Tick', selector: (playback) => playback.firstTick },
+  { label: 'Last Tick', selector: (playback) => playback.lastTick }
+];
+
+const RECORDING_COLUMNS = [
+  { label: 'Map', selector: (header) => header.mapName },
+  { label: 'Game', selector: (header) => header.game },
+  { label: 'Game Directory', selector: (header) => header.gameDirectory },
+  { label: 'Server', selector: (header) => header.serverName },
+  { label: 'Client', selector: (header) => header.clientName },
+  { label: 'Server Start Tick', selector: (header) => header.serverStartTick }
+];
+
+const BUILD_COLUMNS = [
+  { label: 'Build', selector: (header) => header.buildNum },
+  { label: 'Patch', selector: (header) => header.patchVersion },
+  { label: 'Demo Version', selector: (header) => header.demoVersionName },
+  { label: 'Demo GUID', selector: (header) => header.demoVersionGuid },
+  { label: 'File Stamp', selector: (header) => header.demoFileStamp },
+  { label: 'Full Packets Version', selector: (header) => header.fullpacketsVersion },
+  { label: 'Addons', selector: (header) => header.addons },
+  { label: 'Client-side Entities', selector: (header) => header.allowClientsideEntities },
+  { label: 'Client-side Particles', selector: (header) => header.allowClientsideParticles }
 ];
 
 const SERVER_COLUMNS = [
@@ -25,32 +53,56 @@ const SERVER_COLUMNS = [
   { label: 'Tick Rate', selector: (server) => server.tickRate }
 ];
 
-const REPLAY_COLUMNS = [
-  { label: 'Map', selector: (header) => header.mapName },
-  { label: 'Server', selector: (header) => header.serverName },
-  { label: 'Client', selector: (header) => header.clientName },
-  { label: 'Game Directory', selector: (header) => header.gameDirectory },
-  { label: 'Build', selector: (header) => header.buildNum },
-  { label: 'Demo Version', selector: (header) => header.demoVersionName },
-  { label: 'Patch', selector: (header) => header.patchVersion },
-  { label: 'Addons', selector: (header) => header.addons }
+const PARSER_STATE_COLUMNS = [
+  { label: 'Classes', selector: (state) => state.classes },
+  { label: 'Serializers', selector: (state) => state.serializers },
+  { label: 'Class Baselines', selector: (state) => state.classBaselines },
+  { label: 'Entities', selector: (state) => state.entities },
+  { label: 'String Tables', selector: (state) => state.stringTables },
+  { label: 'User Command Slots', selector: (state) => state.userCommandSlots }
 ];
 
-export default function InfoExplorer({ demo, fileHeader }) {
-  const server = demo?.server ?? null;
-  const general = demo?.getStats() ?? null;
+function getPlayback(demo, fileName, ticks) {
+  if (demo === null || ticks.last < ticks.first) {
+    return null;
+  }
+
+  return {
+    duration: formatTime((ticks.last - ticks.first) * demo.server.tickInterval),
+    fileName,
+    firstTick: ticks.first,
+    lastTick: ticks.last
+  };
+}
+
+function getParserState(demo) {
+  if (demo === null) {
+    return null;
+  }
+
+  return {
+    ...demo.getStats(),
+    stringTables: demo.stringTableContainer.size,
+    userCommandSlots: demo.getUserCommands().length
+  };
+}
+
+export default function InfoExplorer({ demo, fileHeader, fileName, ticks }) {
+  const cards = [
+    { columns: PLAYBACK_COLUMNS, data: getPlayback(demo, fileName, ticks), header: 'Playback' },
+    { columns: RECORDING_COLUMNS, data: fileHeader, header: 'Recording' },
+    { columns: BUILD_COLUMNS, data: fileHeader, header: 'Build' },
+    { columns: SERVER_COLUMNS, data: demo?.server ?? null, header: 'Server' },
+    { columns: PARSER_STATE_COLUMNS, data: getParserState(demo), header: 'Parser State' }
+  ];
 
   return (
-    <Grid container padding={2} spacing={3} justifyContent='space-around'>
-      <Grid size={{ sm: 6, xs: 12 }}>
-        <Widget header='General' columns={GENERAL_COLUMNS} data={general} />
-      </Grid>
-      <Grid size={{ sm: 6, xs: 12 }}>
-        <Widget header='Server' columns={SERVER_COLUMNS} data={server} />
-      </Grid>
-      <Grid size={12}>
-        <Widget header='File Header' columns={REPLAY_COLUMNS} data={fileHeader ?? null} valueAlign='left' />
-      </Grid>
-    </Grid>
+    <Box sx={LAYOUT_SX}>
+      {cards.map((card) => (
+        <Box key={card.header} sx={CARD_SX}>
+          <Widget columns={card.columns} data={card.data} header={card.header} />
+        </Box>
+      ))}
+    </Box>
   );
 }
