@@ -4,6 +4,7 @@ import { memo } from 'react';
 import EmptyState from './../EmptyState';
 import { matchesNumericFilter } from './../EntityExplorer/entities';
 
+import { TAB_LABELS } from './../../tabLabels';
 import { ENTITY_LINK_STYLE, TYPE_BADGE_STYLE } from './../../theme';
 import { jsonReplacer } from './../../utils';
 
@@ -78,7 +79,7 @@ export function formatValue(value) {
 
 function EntityDiff({ diff, filter, onEntityOpen }) {
   if (diff.fullSnapshot) {
-    return <EmptyState icon={InboxOutlinedIcon} text='Full snapshot — too big to diff. See the Entities tab for the full state.' />;
+    return <EmptyState icon={InboxOutlinedIcon} text={`Full snapshot — too big to diff. See the ${TAB_LABELS.entities} tab for the full state.`} />;
   }
 
   if (diff.overflow) {

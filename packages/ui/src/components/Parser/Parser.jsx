@@ -28,6 +28,7 @@ import UserCommands from './components/UserCommands/UserCommands';
 
 import usePlayer from './hooks/usePlayer';
 
+import { TAB_LABELS } from './tabLabels';
 import { COLORS, FONT_SIZE, ICON_SIZE } from './theme';
 
 const BOTTOM_BAR_HEIGHT = 60;
@@ -47,44 +48,44 @@ const TABS = [
   {
     key: 'summary',
     overflow: 'auto',
-    props: { icon: <GroupsIcon />, label: 'Summary', sx: TAB_STYLE }
+    props: { icon: <GroupsIcon />, label: TAB_LABELS.summary, sx: TAB_STYLE }
   },
   {
     key: 'packets',
     overflow: null,
     updatesWhenPaused: true,
-    props: { icon: <EmailIcon />, label: 'Packets', sx: TAB_STYLE }
+    props: { icon: <EmailIcon />, label: TAB_LABELS.packets, sx: TAB_STYLE }
   },
   {
     key: 'entities',
     capturesDiff: true,
     overflow: null,
     updatesWhenPaused: true,
-    props: { icon: <CategoryIcon />, label: 'Entities', sx: TAB_STYLE }
+    props: { icon: <CategoryIcon />, label: TAB_LABELS.entities, sx: TAB_STYLE }
   },
   {
     key: 'stringtables',
     overflow: null,
     updatesWhenPaused: true,
-    props: { icon: <StorageIcon />, label: 'Tables', sx: TAB_STYLE }
+    props: { icon: <StorageIcon />, label: TAB_LABELS.stringtables, sx: TAB_STYLE }
   },
   {
     key: 'usercommands',
     overflow: null,
     updatesWhenPaused: true,
-    props: { icon: <KeyboardIcon />, label: 'Input', sx: TAB_STYLE }
+    props: { icon: <KeyboardIcon />, label: TAB_LABELS.usercommands, sx: TAB_STYLE }
   },
   {
     key: 'diff',
     capturesDiff: true,
     overflow: null,
     updatesWhenPaused: true,
-    props: { icon: <CompareArrowsIcon />, label: 'Diff', sx: TAB_STYLE }
+    props: { icon: <CompareArrowsIcon />, label: TAB_LABELS.diff, sx: TAB_STYLE }
   },
   {
     key: 'info',
     overflow: 'auto',
-    props: { icon: <InfoIcon />, label: 'Info', sx: TAB_STYLE }
+    props: { icon: <InfoIcon />, label: TAB_LABELS.info, sx: TAB_STYLE }
   }
 ];
 
@@ -191,7 +192,7 @@ export default function Parser({ isVisible = true, library, onLibraryChange }) {
                 <Box alignItems='center' display='flex' gap={1} pr={1}>
                   {summaryActive && <FreezeToggle frozen={frozen} onToggle={handleFreezeToggled} />}
                   {playing && tabs[activeTab].updatesWhenPaused && (
-                    <Tooltip arrow title='This tab refreshes on pause, step and seek. Summary updates live.'>
+                    <Tooltip arrow title={`This tab refreshes on pause, step and seek. ${TAB_LABELS.summary} updates live.`}>
                       <Chip icon={<PauseCircleOutlineIcon />} label='Updates on pause' size='small' sx={PAUSED_UPDATES_CHIP_SX} />
                     </Tooltip>
                   )}

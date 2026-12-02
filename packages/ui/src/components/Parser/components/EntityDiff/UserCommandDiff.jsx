@@ -5,6 +5,7 @@ import EmptyState from './../EmptyState';
 import resolvePlayerName from './../UserCommands/resolvePlayerName';
 
 import { DIFF_MAX_ROWS } from './../../config';
+import { TAB_LABELS } from './../../tabLabels';
 import { toPlainObject } from './../../utils';
 
 import { formatValue } from './EntityDiff';
@@ -85,7 +86,7 @@ function UserCommandDiff({ demo, diff, filter }) {
   const commands = useMemo(() => buildCommands(diff.events, demo), [diff, demo]);
 
   if (diff.fullSnapshot) {
-    return <EmptyState icon={InboxOutlinedIcon} text='Full snapshot — too big to diff. See the Input tab for the full state.' />;
+    return <EmptyState icon={InboxOutlinedIcon} text={`Full snapshot — too big to diff. See the ${TAB_LABELS.usercommands} tab for the full state.`} />;
   }
 
   if (commands.length === 0) {

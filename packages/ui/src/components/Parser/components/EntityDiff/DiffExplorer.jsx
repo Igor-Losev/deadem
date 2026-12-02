@@ -7,6 +7,7 @@ import EmptyState from './../EmptyState';
 import FilterField from './../FilterField';
 import PanelToolbar from './../PanelToolbar';
 
+import { TAB_LABELS } from './../../tabLabels';
 import { COUNT_BADGE_STYLE, FONT_SIZE } from './../../theme';
 
 import EntityDiff from './EntityDiff';
@@ -23,9 +24,9 @@ import {
 } from './diffStyles';
 
 const MODES = {
-  entities: { label: 'Entities', operations: [ 'CREATE', 'DELETE', 'LEAVE', 'UPDATE' ], placeholder: 'Filter by class, index or field...', unitLabel: 'FIELDS' },
-  tables: { label: 'String Tables', operations: [ 'CREATE', 'UPDATE' ], placeholder: 'Filter by table or key...', unitLabel: 'ENTRIES' },
-  commands: { label: 'User Commands', operations: [ ], placeholder: 'Filter by player, slot or field...' }
+  entities: { operations: [ 'CREATE', 'DELETE', 'LEAVE', 'UPDATE' ], placeholder: 'Filter by class, index or field...', unitLabel: 'FIELDS' },
+  stringtables: { operations: [ 'CREATE', 'UPDATE' ], placeholder: 'Filter by table or key...', unitLabel: 'ENTRIES' },
+  usercommands: { operations: [ ], placeholder: 'Filter by player, slot or field...' }
 };
 
 const MODE_TAB_SX = { fontSize: FONT_SIZE.md, minHeight: 40, py: 0 };
@@ -55,11 +56,11 @@ export default function DiffExplorer({ demo, entityDiff, onEntityOpen, stringTab
 
   const modes = [
     { diff: entityDiff, key: 'entities' },
-    { diff: stringTableDiff, key: 'tables' }
+    { diff: stringTableDiff, key: 'stringtables' }
   ];
 
   if (userCommandDiff !== null) {
-    modes.push({ diff: userCommandDiff, key: 'commands' });
+    modes.push({ diff: userCommandDiff, key: 'usercommands' });
   }
 
   const activeIndex = Math.min(modeIndex, modes.length - 1);
@@ -68,7 +69,7 @@ export default function DiffExplorer({ demo, entityDiff, onEntityOpen, stringTab
 
   const modeTabs = modes.map((entry) => ({
     key: `diff-${entry.key}`,
-    props: { label: <ModeLabel diff={entry.diff} label={MODES[entry.key].label} />, sx: MODE_TAB_SX }
+    props: { label: <ModeLabel diff={entry.diff} label={TAB_LABELS[entry.key]} />, sx: MODE_TAB_SX }
   }));
 
   const tickLabel = diff.prevTick >= 0 ? `${diff.prevTick} → ${diff.tick}` : diff.tick;
@@ -108,8 +109,8 @@ export default function DiffExplorer({ demo, entityDiff, onEntityOpen, stringTab
       </PanelToolbar>
 
       {key === 'entities' && <EntityDiff diff={entityDiff} filter={deferredFilter} onEntityOpen={onEntityOpen} />}
-      {key === 'tables' && <StringTableDiff diff={stringTableDiff} filter={deferredFilter} />}
-      {key === 'commands' && <UserCommandDiff demo={demo} diff={userCommandDiff} filter={deferredFilter} />}
+      {key === 'stringtables' && <StringTableDiff diff={stringTableDiff} filter={deferredFilter} />}
+      {key === 'usercommands' && <UserCommandDiff demo={demo} diff={userCommandDiff} filter={deferredFilter} />}
     </div>
   );
 }

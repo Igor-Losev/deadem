@@ -1,13 +1,13 @@
-import { InboxOutlined as InboxOutlinedIcon, ManageSearch as ManageSearchIcon, SearchOff as SearchOffIcon } from '@mui/icons-material';
-import { Box, IconButton, Table, TableBody, TableCell, TableHead, TableRow, TableSortLabel, Tooltip, Typography } from '@mui/material';
-import { memo, useCallback, useDeferredValue, useMemo, useState } from 'react';
+import { InboxOutlined as InboxOutlinedIcon, KeyboardArrowRight as KeyboardArrowRightIcon, ManageSearch as ManageSearchIcon, SearchOff as SearchOffIcon } from '@mui/icons-material';
+import { Box, IconButton, Table, TableBody, TableCell, TableHead, TableRow, TableSortLabel, Typography } from '@mui/material';
+import { Fragment, memo, useCallback, useDeferredValue, useMemo, useState } from 'react';
 
 import DetailModal from './../DetailModal/DetailModal';
 import EmptyState from './../EmptyState';
 import FilterField from './../FilterField';
 import PanelToolbar from './../PanelToolbar';
 
-import { BORDER_COLORS, COLORS, FONT_MONO, FONT_SIZE, ICON_SIZE, TEXT_COLORS } from '../../theme';
+import { COLORS, COUNT_BADGE_STYLE, FONT_MONO, FONT_SIZE, ICON_SIZE, SURFACE_COLORS, TEXT_COLORS } from '../../theme';
 import { HighlightedJson, compare, jsonReplacer } from '../../utils';
 
 const COLUMNS = [
@@ -16,15 +16,17 @@ const COLUMNS = [
   { header: 'Type', value: (packet) => packet.type.code, selector: (packet) => packet.type.code }
 ];
 
-const BREAKDOWN_LABEL_SX = {
-  color: 'text.tertiary',
-  fontSize: FONT_SIZE.xs,
-  fontWeight: 400,
-  letterSpacing: '0.02em',
-  textTransform: 'uppercase'
-};
+const COLLAPSED_TYPE_COUNT = 3;
 
-const BREAKDOWN_ROW_SX = { alignItems: 'baseline', display: 'flex', gap: 3, px: 1.5 };
+const ROW_SX = { cursor: 'pointer', '&.expanded > td': { borderBottom: 'unset' } };
+const MESSAGES_CELL_SX = { maxWidth: 0, width: '100%' };
+const MESSAGES_LINE_SX = { alignItems: 'center', display: 'flex', fontFamily: FONT_MONO, fontSize: FONT_SIZE.sm, gap: 0.75, minWidth: 0 };
+const MESSAGES_TEXT_SX = { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
+const EXPAND_BUTTON_SX = { flexShrink: 0, ml: -0.5, padding: '2px', transition: 'transform 150ms', '&[aria-expanded="true"]': { transform: 'rotate(90deg)' } };
+const BREAKDOWN_CELL_SX = { backgroundColor: SURFACE_COLORS.sunken, px: 2, py: 1.25 };
+const MESSAGE_COUNT_STYLE = { color: COLORS.jsonNumber };
+const MESSAGE_MATCH_STYLE = { color: COLORS.accent };
+const MESSAGE_MUTED_STYLE = { color: TEXT_COLORS.tertiary };
 
 function matchesFilter(packet, lowerFilter) {
   if (packet.type.code.toLowerCase().includes(lowerFilter)) {
@@ -78,45 +80,84 @@ function getMessageTypeSummary(packet) {
     .sort((left, right) => right.count - left.count || left.code.localeCompare(right.code));
 }
 
-const BREAKDOWN_TOOLTIP_SLOT_PROPS = {
-  popper: {
-    modifiers: [
-      { name: 'preventOverflow', options: { boundary: 'clippingParents', padding: 8 } },
-      { name: 'flip', options: { boundary: 'clippingParents', padding: 8 } }
-    ]
-  }
-};
+const BREAKDOWN_ROWS_PER_COLUMN = 8;
+const BREAKDOWN_MAX_COLUMNS = 4;
 
-const BREAKDOWN_SX = { maxWidth: 360, minWidth: 240 };
-const BREAKDOWN_HEAD_SX = { ...BREAKDOWN_ROW_SX, borderBottom: `1px solid ${BORDER_COLORS.subtle}`, py: 0.75 };
-const BREAKDOWN_LIST_SX = { maxHeight: 220, overflowY: 'auto', py: 0.5 };
-const BREAKDOWN_ITEM_SX = { ...BREAKDOWN_ROW_SX, py: 0.375 };
-const BREAKDOWN_CODE_SX = { color: 'text.primary', flex: 1, fontFamily: FONT_MONO, fontSize: FONT_SIZE.sm, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
-const BREAKDOWN_COUNT_SX = { color: COLORS.jsonNumber, flexShrink: 0, fontFamily: FONT_MONO, fontSize: FONT_SIZE.sm, fontVariantNumeric: 'tabular-nums' };
-const TYPE_HINT_SX = { borderBottom: '1px dashed', borderColor: 'text.disabled', '&:hover': { borderColor: 'text.secondary' } };
+const BREAKDOWN_ITEM_SX = { alignItems: 'baseline', display: 'flex', gap: 1.25, minWidth: 0 };
+const BREAKDOWN_CODE_SX = { color: 'text.primary', fontFamily: FONT_MONO, fontSize: FONT_SIZE.sm, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
+const BREAKDOWN_COUNT_SX = { color: COLORS.jsonNumber, flexShrink: 0, fontFamily: FONT_MONO, fontSize: FONT_SIZE.sm, fontVariantNumeric: 'tabular-nums', minWidth: '3ch', textAlign: 'right' };
 
-function MessageBreakdown({ packet }) {
-  const summary = getMessageTypeSummary(packet);
+function formatMessageSummary(summary) {
+  return summary.map((row) => row.count > 1 ? `${row.code} ×${row.count}` : row.code).join('\n');
+}
 
+function getIsMatch(row, lowerFilter) {
+  return lowerFilter !== '' && row.code.toLowerCase().includes(lowerFilter);
+}
+
+function orderByMatch(summary, lowerFilter) {
+  const matched = summary.filter((row) => getIsMatch(row, lowerFilter));
+
+  return [ ...matched, ...summary.filter((row) => !matched.includes(row)) ];
+}
+
+function getBreakdownGridSx(typeCount) {
+  const columns = Math.min(BREAKDOWN_MAX_COLUMNS, Math.ceil(typeCount / BREAKDOWN_ROWS_PER_COLUMN));
+  const rows = Math.ceil(typeCount / columns);
+
+  return {
+    columnGap: 5,
+    display: 'grid',
+    gridAutoFlow: { md: 'column' },
+    gridTemplateColumns: { xs: 'minmax(0, max-content)', md: `repeat(${columns}, minmax(0, max-content))` },
+    gridTemplateRows: { md: `repeat(${rows}, auto)` },
+    rowGap: 0.25
+  };
+}
+
+function MessageGrid({ summary }) {
   return (
-    <Box sx={BREAKDOWN_SX}>
-      <Box sx={BREAKDOWN_HEAD_SX}>
-        <Typography sx={{ ...BREAKDOWN_LABEL_SX, flex: 1 }}>Message</Typography>
-        <Typography sx={BREAKDOWN_LABEL_SX}>Count</Typography>
-      </Box>
-      <Box sx={BREAKDOWN_LIST_SX}>
-        {summary.map((row) => (
-          <Box key={row.code} sx={BREAKDOWN_ITEM_SX}>
-            <Typography sx={BREAKDOWN_CODE_SX} title={row.code}>{row.code}</Typography>
-            <Typography sx={BREAKDOWN_COUNT_SX}>{row.count.toLocaleString('en-US')}</Typography>
-          </Box>
-        ))}
-      </Box>
+    <Box sx={getBreakdownGridSx(summary.length)}>
+      {summary.map((row) => (
+        <Box key={row.code} sx={BREAKDOWN_ITEM_SX}>
+          <Typography sx={BREAKDOWN_COUNT_SX}>{row.count.toLocaleString('en-US')}</Typography>
+          <Typography sx={BREAKDOWN_CODE_SX} title={row.code}>{row.code}</Typography>
+        </Box>
+      ))}
     </Box>
   );
 }
 
-const PacketTable = memo(function PacketTable({ filtered, onOpen, onSort, order, orderBy, packets }) {
+function MessagesCell({ expanded, lowerFilter, summary }) {
+  if (summary.length === 0) {
+    return <TableCell sx={MESSAGES_CELL_SX}><span style={MESSAGE_MUTED_STYLE}>—</span></TableCell>;
+  }
+
+  const visible = orderByMatch(summary, lowerFilter).slice(0, COLLAPSED_TYPE_COUNT);
+  const hiddenCount = summary.length - visible.length;
+
+  return (
+    <TableCell sx={MESSAGES_CELL_SX}>
+      <Box sx={MESSAGES_LINE_SX}>
+        <IconButton aria-expanded={expanded} aria-label={expanded ? 'Collapse messages' : 'Expand messages'} sx={EXPAND_BUTTON_SX}>
+          <KeyboardArrowRightIcon sx={{ fontSize: ICON_SIZE.md }} />
+        </IconButton>
+        <Box component='span' sx={MESSAGES_TEXT_SX} title={formatMessageSummary(summary)}>
+          {visible.map((row, position) => (
+            <Fragment key={row.code}>
+              {position > 0 && <span style={MESSAGE_MUTED_STYLE}> · </span>}
+              <span style={getIsMatch(row, lowerFilter) ? MESSAGE_MATCH_STYLE : undefined}>{row.code}</span>
+              {row.count > 1 && <span style={MESSAGE_COUNT_STYLE}> ×{row.count}</span>}
+            </Fragment>
+          ))}
+        </Box>
+        {hiddenCount > 0 && <span style={COUNT_BADGE_STYLE}>+{hiddenCount}</span>}
+      </Box>
+    </TableCell>
+  );
+}
+
+const PacketTable = memo(function PacketTable({ expandedSequences, lowerFilter, onOpen, onSort, onToggle, order, orderBy, packets }) {
   return (
     <Table size='small' stickyHeader>
       <TableHead>
@@ -132,41 +173,54 @@ const PacketTable = memo(function PacketTable({ filtered, onOpen, onSort, order,
               </TableSortLabel>
             </TableCell>
           ))}
+          <TableCell sx={{ fontWeight: 'bold' }}>Messages</TableCell>
           <TableCell align='center' sx={{ fontWeight: 'bold' }}>Data</TableCell>
         </TableRow>
       </TableHead>
 
       <TableBody>
         {packets.length > 0 ? (
-          packets.map((demoPacket) => (
-            <TableRow key={demoPacket.sequence}>
-              {COLUMNS.map((column) => {
-                const value = column.selector(demoPacket);
-                const hasMessages = column.header === 'Type' && demoPacket.type.heavy && (demoPacket.data?.messagePackets?.length ?? 0) > 0;
+          packets.map((demoPacket) => {
+            const summary = getMessageTypeSummary(demoPacket);
+            const hasMessages = summary.length > 0;
+            const expanded = hasMessages && expandedSequences.has(demoPacket.sequence);
 
-                if (!hasMessages) {
-                  return <TableCell key={column.header}>{value}</TableCell>;
-                }
+            const handleInspectClicked = (event) => {
+              event.stopPropagation();
+              onOpen(demoPacket);
+            };
 
-                return (
-                  <TableCell key={column.header}>
-                    <Tooltip arrow slotProps={BREAKDOWN_TOOLTIP_SLOT_PROPS} title={<MessageBreakdown packet={demoPacket} />}>
-                      <Box component='span' sx={TYPE_HINT_SX}>{value}</Box>
-                    </Tooltip>
+            return (
+              <Fragment key={demoPacket.sequence}>
+                <TableRow
+                  className={expanded ? 'expanded' : undefined}
+                  hover={hasMessages}
+                  onClick={hasMessages ? () => onToggle(demoPacket.sequence) : undefined}
+                  sx={hasMessages ? ROW_SX : undefined}
+                >
+                  {COLUMNS.map((column) => <TableCell key={column.header}>{column.selector(demoPacket)}</TableCell>)}
+                  <MessagesCell expanded={expanded} lowerFilter={lowerFilter} summary={summary} />
+                  <TableCell align='center'>
+                    <IconButton onClick={handleInspectClicked} sx={{ padding: '3px' }}>
+                      <ManageSearchIcon sx={{ fontSize: ICON_SIZE.md }} />
+                    </IconButton>
                   </TableCell>
-                );
-              })}
-              <TableCell align='center'>
-                <IconButton onClick={() => onOpen(demoPacket)} sx={{ padding: '3px' }}>
-                  <ManageSearchIcon sx={{ fontSize: ICON_SIZE.md }} />
-                </IconButton>
-              </TableCell>
-            </TableRow>
-          ))
+                </TableRow>
+
+                {expanded && (
+                  <TableRow>
+                    <TableCell colSpan={COLUMNS.length + 2} sx={BREAKDOWN_CELL_SX}>
+                      <MessageGrid summary={summary} />
+                    </TableCell>
+                  </TableRow>
+                )}
+              </Fragment>
+            );
+          })
         ) : (
           <TableRow>
-            <TableCell colSpan={COLUMNS.length + 1}>
-              {filtered
+            <TableCell colSpan={COLUMNS.length + 2}>
+              {lowerFilter !== ''
                 ? <EmptyState icon={SearchOffIcon} text='No packets match your filter' />
                 : <EmptyState icon={InboxOutlinedIcon} text='No data' />}
             </TableCell>
@@ -182,6 +236,7 @@ export default function PacketExplorer({ exampleMessageType, history }) {
   const [orderBy, setOrderBy] = useState('Tick');
   const [order, setOrder] = useState('desc');
   const [filter, setFilter] = useState('');
+  const [expandedSequences, setExpandedSequences] = useState(() => new Set());
 
   const lowerFilter = useDeferredValue(filter).trim().toLowerCase();
 
@@ -200,6 +255,20 @@ export default function PacketExplorer({ exampleMessageType, history }) {
 
   const handleModalClosed = () => setPacket(null);
 
+  const handleToggle = useCallback((sequence) => {
+    setExpandedSequences((current) => {
+      const next = new Set(current);
+
+      if (next.has(sequence)) {
+        next.delete(sequence);
+      } else {
+        next.add(sequence);
+      }
+
+      return next;
+    });
+  }, []);
+
   const handleSort = useCallback((header) => {
     if (orderBy === header) {
       setOrder((previous) => previous === 'asc' ? 'desc' : 'asc');
@@ -217,7 +286,16 @@ export default function PacketExplorer({ exampleMessageType, history }) {
       </PanelToolbar>
 
       <Box flex={1} minHeight={0} overflow='auto'>
-        <PacketTable filtered={lowerFilter !== ''} onOpen={setPacket} onSort={handleSort} order={order} orderBy={orderBy} packets={sorted} />
+        <PacketTable
+          expandedSequences={expandedSequences}
+          lowerFilter={lowerFilter}
+          onOpen={setPacket}
+          onSort={handleSort}
+          onToggle={handleToggle}
+          order={order}
+          orderBy={orderBy}
+          packets={sorted}
+        />
       </Box>
 
       {packet && (

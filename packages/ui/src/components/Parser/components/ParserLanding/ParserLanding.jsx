@@ -15,6 +15,7 @@ import {
 import { Box, Divider, Link, Paper, Typography } from '@mui/material';
 import { cyan } from '@mui/material/colors';
 
+import { TAB_LABELS } from '../../tabLabels';
 import { BORDER_RADIUS_PX, COLORS, FONT_MONO, FONT_SIZE, ICON_SIZE, SURFACE_COLORS } from '../../theme';
 
 const PROJECT_DOCUMENTATION_URL = 'https://github.com/Igor-Losev/deadem/blob/main/README.md';
@@ -33,43 +34,43 @@ const FEATURES = [
     color: cyan.A400,
     description: 'Kills, deaths, assists and more.',
     icon: <GroupsIcon sx={{ fontSize: ICON_SIZE.md }} />,
-    title: 'Summary'
+    title: TAB_LABELS.summary
   },
   {
     color: COLORS.jsonBoolean,
     description: 'The last 100 demo packets as JSON.',
     icon: <EmailIcon sx={{ fontSize: ICON_SIZE.md }} />,
-    title: 'Packets'
+    title: TAB_LABELS.packets
   },
   {
     color: COLORS.jsonNumber,
     description: 'Entities by class, with fields.',
     icon: <CategoryIcon sx={{ fontSize: ICON_SIZE.md }} />,
-    title: 'Entities'
+    title: TAB_LABELS.entities
   },
   {
     color: COLORS.jsonString,
-    description: 'String tables and their entries.',
+    description: 'Every table with its entries.',
     icon: <StorageIcon sx={{ fontSize: ICON_SIZE.md }} />,
-    title: 'Tables'
+    title: TAB_LABELS.stringtables
   },
   {
     color: COLORS.accent,
-    description: 'User commands per player slot.',
+    description: 'Player input per slot: buttons, view angles, movement.',
     icon: <KeyboardIcon sx={{ fontSize: ICON_SIZE.md }} />,
-    title: 'Input'
+    title: TAB_LABELS.usercommands
   },
   {
     color: cyan.A400,
     description: 'What changed at the current tick.',
     icon: <CompareArrowsIcon sx={{ fontSize: ICON_SIZE.md }} />,
-    title: 'Diff'
+    title: TAB_LABELS.diff
   },
   {
     color: COLORS.jsonBoolean,
     description: 'Tick rate, map and game build.',
     icon: <InfoIcon sx={{ fontSize: ICON_SIZE.md }} />,
-    title: 'Info'
+    title: TAB_LABELS.info
   }
 ];
 

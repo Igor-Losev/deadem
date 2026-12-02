@@ -4,6 +4,7 @@ import { memo, useState } from 'react';
 import EmptyState from './../EmptyState';
 import ListRow from './../ListRow';
 
+import { TAB_LABELS } from './../../tabLabels';
 import { TEXT_COLORS } from './../../theme';
 
 import EntryDetailModal from './../StringTables/EntryDetailModal';
@@ -114,7 +115,7 @@ function StringTableDiff({ diff, filter }) {
   const [selected, setSelected] = useState(null);
 
   if (diff.fullSnapshot) {
-    return <EmptyState icon={InboxOutlinedIcon} text='Full snapshot — too big to diff. See the Tables tab for the full state.' />;
+    return <EmptyState icon={InboxOutlinedIcon} text={`Full snapshot — too big to diff. See the ${TAB_LABELS.stringtables} tab for the full state.`} />;
   }
 
   if (diff.overflow) {
