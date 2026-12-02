@@ -1,3 +1,5 @@
+/** @import StringTable from '../data/tables/string/StringTable.js' */
+
 import Assert from '../core/Assert.js';
 import Logger from '../core/Logger.js';
 
@@ -136,38 +138,23 @@ class StringTableHandler {
     }
 
     /**
-     * Reads the string tables of a `DEM_FULL_PACKET` snapshot. Does not change the tables.
+     * Builds events that replace the current tables with a captured snapshot. Does not change the tables.
      *
      * @public
-     * @param {*} snapshotData
+     * @param {Array<StringTable>} tables
      * @returns {Array<StringTableMutationEvent>}
      */
-    extractSnapshot(snapshotData) {
-        /** @type {Array<StringTableMutationEvent>} */
-        const events = [ ];
+    extractSnapshot(tables) {
+        Assert.isTrue(Array.isArray(tables), 'Invalid tables: expected an array');
 
-        for (let i = 0; i < snapshotData.tables.length; i++) {
-            const tableData = snapshotData.tables[i];
+        const events = this.extractClear();
 
-            const type = this._registry !== null
-                ? this._registry.resolveStringTableTypeByName(tableData.tableName)
-                : null;
+        for (let i = 0; i < tables.length; i++) {
+            const source = tables[i];
+            const type = this._resolveOrSynthesize(source.type.name);
+            const { table, entries } = this._codec.decodeRawTable(source, type);
 
-            const existingTable = type !== null
-                ? this._container.getByName(type.name)
-                : null;
-
-            if (existingTable === null) {
-                this._logger.warn(`Unable to find a table [ ${tableData.tableName} ]`);
-
-                continue;
-            }
-
-            events.push(new StringTableMutationEvent(
-                StringTableOperation.UPDATE,
-                existingTable,
-                this._codec.decodeItems(tableData.items, existingTable)
-            ));
+            events.push(new StringTableMutationEvent(StringTableOperation.CREATE, table, entries));
         }
 
         return events;

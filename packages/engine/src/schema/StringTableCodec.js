@@ -16,7 +16,8 @@ import SchemaRegistry from './SchemaRegistry.js';
  *
  *  - `CSVCMsg_CreateStringTable`
  *  - `CSVCMsg_UpdateStringTable`
- *  - `CDemoStringTables'
+ *  - `CDemoStringTables`
+ *  - raw {@link StringTable}
  *
  * based on {@link SchemaRegistry}.
  */
@@ -116,31 +117,36 @@ class StringTableCodec {
      */
     decodeDemoTable(tableData, tableId, type, flags = tableData.tableFlags, instructions = null) {
         const table = this._createTable(tableId, type, flags, instructions);
-        const entries = this.decodeItems(tableData.items, table);
+        const entries = this._decodeItems(tableData.items, table);
 
         return { table, entries };
     }
 
     /**
-     * Decodes `CDemoStringTables.table_t.items` into entries bound to an existing table.
+     * Materializes a raw table into a new typed table and its decoded entries.
      *
      * @public
-     * @param {Array<*>} items
-     * @param {StringTable} table
-     * @returns {Array<StringTableEntry>}
+     * @param {StringTable} source
+     * @param {StringTableType} type
+     * @returns {{ table: StringTable, entries: Array<StringTableEntry> }}
      */
-    decodeItems(items, table) {
-        Assert.isTrue(table instanceof StringTable, 'Invalid table: expected an instance of StringTable');
+    decodeRawTable(source, type) {
+        Assert.isTrue(source instanceof StringTable, 'Invalid source: expected an instance of StringTable');
 
-        const entries = new Array(items.length);
+        const table = this._createTable(source.id, type, source.flags, source.instructions);
+        const sourceEntries = source.getEntries();
+        const entries = new Array(sourceEntries.length);
 
-        for (let i = 0; i < items.length; i++) {
-            const item = items[i];
+        for (let i = 0; i < sourceEntries.length; i++) {
+            const entry = sourceEntries[i];
+            const value = entry.value;
 
-            entries[i] = new StringTableEntry(table, i, item.str, normalizeEntryData(item.data));
+            Assert.isTrue(value === null || value instanceof Uint8Array, `Unable to decode StringTable [ ${table.type.name} ]: entry [ ${entry.id} ] is not raw bytes`);
+
+            entries[i] = new StringTableEntry(table, entry.id, entry.key, value);
         }
 
-        return entries;
+        return { table, entries };
     }
 
     /**
@@ -169,6 +175,24 @@ class StringTableCodec {
         const decoder = this._registry !== null ? this._registry.getStringTableDecoder(type) : null;
 
         return new StringTable(id, type, flags, instructions, decoder);
+    }
+
+    /**
+     * @private
+     * @param {Array<*>} items
+     * @param {StringTable} table
+     * @returns {Array<StringTableEntry>}
+     */
+    _decodeItems(items, table) {
+        const entries = new Array(items.length);
+
+        for (let i = 0; i < items.length; i++) {
+            const item = items[i];
+
+            entries[i] = new StringTableEntry(table, i, item.str, normalizeEntryData(item.data));
+        }
+
+        return entries;
     }
 }
 

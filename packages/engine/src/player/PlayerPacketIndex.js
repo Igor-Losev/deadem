@@ -1,8 +1,11 @@
 /** @import DemoPacketRaw from '../data/DemoPacketRaw.js' */
+/** @import StringTable from '../data/tables/string/StringTable.js' */
 
 import Assert from '../core/Assert.js';
 
 import DemoPacketType from '../data/enums/DemoPacketType.js';
+
+import StringTableAccumulator from '../processing/StringTableAccumulator.js';
 
 import PacketCodec from '../schema/PacketCodec.js';
 
@@ -19,7 +22,7 @@ class PlayerPacketIndex {
     /** @private @type {Array<DemoPacketRaw>} */
     _packets;
 
-    /** @private @type {Map<number, *>} */
+    /** @private @type {Map<number, Array<StringTable>>} */
     _stringTableSnapshots = new Map();
 
     /** @private */
@@ -116,11 +119,11 @@ class PlayerPacketIndex {
     }
 
     /**
-     * Returns the packets and string table snapshots to replay up to the specified tick.
+     * Returns the packets and string table snapshot to replay up to the specified tick.
      *
      * @public
      * @param {number} tick
-     * @returns {{bootstrap: Array<number>, snapshots: Array<*>, from: number, to: number}}
+     * @returns {{bootstrap: Array<number>, stringTables: Array<StringTable>|null, from: number, to: number}}
      */
     getSeekPlan(tick) {
         Assert.isTrue(Number.isInteger(tick), 'tick must be an integer');
@@ -131,16 +134,13 @@ class PlayerPacketIndex {
         const from = keyframeIndex !== undefined ? keyframeIndex : 0;
         const to = afterTickPosition !== -1 ? this._tickOffsets[afterTickPosition] : this._packets.length;
 
-        const keyframePosition = this._keyframes.indexOf(keyframeIndex);
-
-        const snapshots = this._keyframes
-            .slice(0, keyframePosition + 1)
-            .map(index => this._stringTableSnapshots.get(index))
-            .filter(snapshot => snapshot !== undefined);
+        const stringTables = keyframeIndex !== undefined
+            ? (this._stringTableSnapshots.get(keyframeIndex) ?? null)
+            : null;
 
         return {
             bootstrap: this._bootstrap.slice(),
-            snapshots,
+            stringTables,
             from,
             to
         };
@@ -202,8 +202,10 @@ class PlayerPacketIndex {
      * @protected
      */
     _build() {
-        const uniqueTicks = [];
-        const tickOffsets = [];
+        const accumulator = new StringTableAccumulator(this._codec);
+
+        const uniqueTicks = [ ];
+        const tickOffsets = [ ];
 
         let lastTick = null;
 
@@ -217,12 +219,9 @@ class PlayerPacketIndex {
 
             if (packet.is(DemoPacketType.DEM_FULL_PACKET)) {
                 this._keyframes.push(i);
-
-                const fullPacket = this._codec.decodeDemoPacketRaw(packet);
-
-                if (fullPacket !== null && fullPacket.is(DemoPacketType.DEM_FULL_PACKET)) {
-                    this._stringTableSnapshots.set(i, fullPacket.data.stringTables);
-                }
+                this._stringTableSnapshots.set(i, accumulator.getSnapshot());
+            } else {
+                accumulator.process(packet);
             }
 
             if (tick !== lastTick) {
@@ -231,6 +230,8 @@ class PlayerPacketIndex {
                 lastTick = tick;
             }
         }
+
+        accumulator.reset();
 
         tickOffsets.push(this._packets.length);
 
