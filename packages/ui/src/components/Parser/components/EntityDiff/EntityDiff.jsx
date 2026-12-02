@@ -46,11 +46,11 @@ export function formatValue(value) {
 
 export default function EntityDiff({ diff }) {
   if (diff.fullSnapshot) {
-    return <EmptyState icon={<InboxOutlinedIcon color='disabled' />} text='Full snapshot — too big to diff. See the Entities tab for the full state.' />;
+    return <EmptyState icon={InboxOutlinedIcon} text='Full snapshot — too big to diff. See the Entities tab for the full state.' />;
   }
 
   if (diff.events.length === 0) {
-    return <EmptyState icon={<InboxOutlinedIcon color='disabled' />} text='No entity changes at this tick' />;
+    return <EmptyState icon={InboxOutlinedIcon} text='No entity changes at this tick' />;
   }
 
   const events = [ ...diff.events ].sort((a, b) => OPERATION_ORDER[a.operation] - OPERATION_ORDER[b.operation]);

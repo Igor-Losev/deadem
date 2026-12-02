@@ -1,6 +1,8 @@
 import { Close as CloseIcon, ContentCopy as ContentCopyIcon, Search as SearchIcon, SortByAlpha as SortByAlphaIcon } from '@mui/icons-material';
-import { Box, Divider, IconButton, InputAdornment, TextField, Tooltip, Typography } from '@mui/material';
+import { Box, Divider, InputAdornment, TextField, Typography } from '@mui/material';
 import { useMemo, useState } from 'react';
+
+import ActionButton from './../ActionButton';
 
 import { COLORS, FONT_MONO, FONT_SIZE, TEXT_COLORS, TYPE_BADGE_STYLE } from './../../theme';
 import { jsonReplacer } from './../../utils';
@@ -108,16 +110,13 @@ export default function EntityDetails({ entity, typedFields, copied, onCopy, onH
           <Typography color='text.tertiary' fontSize={FONT_SIZE.sm}>
             {trimmedFilter ? `${fields.length.toLocaleString('en-US')} / ${typedFields.length.toLocaleString('en-US')} fields` : `${fields.length.toLocaleString('en-US')} fields`}
           </Typography>
-          <Tooltip title={sortAlpha ? 'Natural order' : 'Sort alphabetically'} arrow>
-            <IconButton onClick={() => setSortAlpha((value) => !value)} size='small'>
-              <SortByAlphaIcon sx={{ color: sortAlpha ? COLORS.accent : 'text.disabled', fontSize: '1rem' }} />
-            </IconButton>
-          </Tooltip>
-          <Tooltip title={copied ? 'Copied!' : 'Copy JSON'} arrow>
-            <IconButton onClick={onCopy} size='small'>
-              <ContentCopyIcon sx={{ fontSize: '1rem' }} />
-            </IconButton>
-          </Tooltip>
+          <ActionButton
+            active={sortAlpha}
+            icon={SortByAlphaIcon}
+            onClick={() => setSortAlpha((value) => !value)}
+            title={sortAlpha ? 'Natural order' : 'Sort alphabetically'}
+          />
+          <ActionButton icon={ContentCopyIcon} onClick={onCopy} title={copied ? 'Copied!' : 'Copy JSON'} />
         </Box>
       </Box>
 

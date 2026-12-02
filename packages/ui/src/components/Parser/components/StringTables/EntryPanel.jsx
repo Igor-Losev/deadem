@@ -207,7 +207,7 @@ export default function EntryPanel({ contentVersion, table }) {
 
       {total === 0 ? (
         <EmptyState
-          icon={<SearchOffIcon sx={{ fontSize: '1.5rem', color: 'text.disabled' }} />}
+          icon={SearchOffIcon}
           text={entries.length === 0 ? 'No entries' : 'No entries match your filter'}
         />
       ) : (

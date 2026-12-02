@@ -1,0 +1,16 @@
+import { IconButton, Tooltip } from '@mui/material';
+
+import { COLORS, ICON_SIZE } from './../theme';
+
+const BUTTON_SX = { color: 'text.secondary', '&:hover': { color: 'text.primary' } };
+const ACTIVE_BUTTON_SX = { color: COLORS.accent };
+
+export default function ActionButton({ active = false, icon: Icon, onClick, title }) {
+  return (
+    <Tooltip arrow title={title}>
+      <IconButton aria-label={title} onClick={onClick} size='small' sx={active ? ACTIVE_BUTTON_SX : BUTTON_SX}>
+        <Icon sx={{ fontSize: ICON_SIZE.sm }} />
+      </IconButton>
+    </Tooltip>
+  );
+}

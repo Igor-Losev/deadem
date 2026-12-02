@@ -56,7 +56,7 @@ export default function DiffExplorer({ entityDiff, stringTableDiff }) {
   const diff = isEntities ? entityDiff : stringTableDiff;
 
   if (entityDiff.tick < 0 && stringTableDiff.tick < 0) {
-    return <EmptyState icon={<InboxOutlinedIcon color='disabled' />} text='Step or seek to capture changes for the current tick' />;
+    return <EmptyState icon={InboxOutlinedIcon} text='Step or seek to capture changes for the current tick' />;
   }
 
   const operationLabels = isEntities ? ENTITY_OPERATION_LABELS : TABLE_OPERATION_LABELS;

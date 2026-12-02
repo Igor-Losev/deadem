@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import DetailModal from './../DetailModal/DetailModal';
 import EmptyState from './../EmptyState';
 
-import { COLORS, FONT_MONO, FONT_SIZE, TEXT_COLORS } from '../../theme';
+import { COLORS, FONT_MONO, FONT_SIZE, ICON_SIZE, TEXT_COLORS } from '../../theme';
 import { HighlightedJson, compare, jsonReplacer } from '../../utils';
 
 const COLUMNS = [
@@ -180,7 +180,7 @@ export default function PacketExplorer({ history }) {
               })}
               <TableCell align='center'>
                 <IconButton onClick={() => setPacket(demoPacket)} sx={{ padding: '3px' }}>
-                  <ManageSearchIcon fontSize='small' />
+                  <ManageSearchIcon sx={{ fontSize: ICON_SIZE.md }} />
                 </IconButton>
               </TableCell>
             </TableRow>
@@ -188,7 +188,7 @@ export default function PacketExplorer({ history }) {
         ) : (
           <TableRow>
             <TableCell colSpan={COLUMNS.length + 1}>
-              <EmptyState icon={<InboxOutlinedIcon color='disabled' />} text='No data' />
+              <EmptyState icon={InboxOutlinedIcon} text='No data' />
             </TableCell>
           </TableRow>
         )}

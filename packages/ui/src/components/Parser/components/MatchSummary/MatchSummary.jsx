@@ -78,7 +78,7 @@ function MatchSummary({ active, demo, library, seeking, tickStore, contentVersio
   };
 
   if (!players.length) {
-    return <EmptyState icon={<PeopleOutlineIcon color='disabled' />} text='No player data available' />;
+    return <EmptyState icon={PeopleOutlineIcon} text='No player data available' />;
   }
 
   let previousTeam = null;

@@ -1,10 +1,11 @@
 import { ContentCopy as ContentCopyIcon, Keyboard as KeyboardIcon, TouchApp as TouchAppIcon } from '@mui/icons-material';
-import { Box, Divider, IconButton, Tooltip, Typography } from '@mui/material';
+import { Box, Divider, Typography } from '@mui/material';
 import { useCallback, useMemo, useState } from 'react';
 
 import { FONT_SIZE } from './../../theme';
 import { jsonReplacer, toPlainObject } from './../../utils';
 
+import ActionButton from './../ActionButton';
 import EmptyState from './../EmptyState';
 
 import SlotList from './SlotList';
@@ -51,7 +52,7 @@ export default function UserCommands({ contentVersion, demo }) {
     return (
       <Box color='text.primary' display='flex' minHeight={0}>
         <EmptyState
-          icon={<KeyboardIcon sx={{ fontSize: '1.5rem', color: 'text.disabled' }} />}
+          icon={KeyboardIcon}
           text='No user commands at this tick'
         />
       </Box>
@@ -71,11 +72,7 @@ export default function UserCommands({ contentVersion, demo }) {
               <Typography fontSize={FONT_SIZE.md} fontWeight={600}>
                 {selected.name ?? `Slot ${selected.slot}`}
               </Typography>
-              <Tooltip title={copied ? 'Copied!' : 'Copy JSON'} arrow>
-                <IconButton onClick={handleCopyClicked} size='small'>
-                  <ContentCopyIcon sx={{ fontSize: '1rem' }} />
-                </IconButton>
-              </Tooltip>
+              <ActionButton icon={ContentCopyIcon} onClick={handleCopyClicked} title={copied ? 'Copied!' : 'Copy JSON'} />
             </Box>
 
             <Divider />
@@ -84,7 +81,7 @@ export default function UserCommands({ contentVersion, demo }) {
           </>
         ) : (
           <EmptyState
-            icon={<TouchAppIcon sx={{ fontSize: '1.5rem', color: 'text.disabled' }} />}
+            icon={TouchAppIcon}
             text='Select a player to view the current input state'
           />
         )}

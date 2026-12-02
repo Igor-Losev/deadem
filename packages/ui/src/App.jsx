@@ -7,11 +7,12 @@ import Library from './components/Library/Library';
 import Navigation from './components/Navigation/Navigation';
 import Parser from './components/Parser/Parser';
 
+import { COLORS, ICON_SIZE } from './components/Parser/theme';
 import { getLibraryByKey, loadLibraryModule } from './libraries';
 
 import packageJson from './../package.json';
 
-const TAB_SX = { fontSize: '1rem', minHeight: '50px', '& .MuiTab-iconWrapper': { fontSize: '1.4rem' } };
+const TAB_SX = { fontSize: '1rem', minHeight: '50px', '& .MuiTab-iconWrapper': { fontSize: ICON_SIZE.lg } };
 
 function App() {
   const [tabIndex, setTabIndex] = useState(0);
@@ -54,7 +55,7 @@ function App() {
     >
       <Box component='header' display='flex' alignItems='center' sx={{ minHeight: '56px' }}>
         <Box alignItems='center' display='flex' flex={1} gap={1} justifyContent='flex-start'>
-          <TroubleshootIcon sx={{ color: '#b388ff', fontSize: '1.5rem' }} />
+          <TroubleshootIcon sx={{ color: COLORS.accent, fontSize: ICON_SIZE.lg }} />
           <Typography
             aria-label='Deadem Explorer - Deadlock, Dota 2 and Counter-Strike 2 Demo Parser Libraries'
             component='h1'

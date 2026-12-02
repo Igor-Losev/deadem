@@ -9,9 +9,9 @@ import {
 import { Box, IconButton, Tooltip, Typography } from '@mui/material';
 import { memo } from 'react';
 
-import { FONT_SIZE } from '../../theme';
+import { FONT_SIZE, ICON_SIZE } from '../../theme';
 
-const CONTROL_ICON_SIZE = '32px';
+const CONTROL_ICON_SX = { fontSize: ICON_SIZE.xl };
 
 const Controls = memo(function Controls({
   disabled,
@@ -29,39 +29,39 @@ const Controls = memo(function Controls({
     <Box alignItems='center' display='flex' gap={0.5}>
       <Tooltip arrow title='Skip to Start'>
         <IconButton disabled={!loaded || seeking} onClick={onSeekToStart}>
-          <SkipPreviousIcon sx={{ height: CONTROL_ICON_SIZE, width: CONTROL_ICON_SIZE }} />
+          <SkipPreviousIcon sx={CONTROL_ICON_SX} />
         </IconButton>
       </Tooltip>
 
       <Tooltip arrow title='Previous Tick'>
         <IconButton disabled={disabled} onClick={onPrevTick}>
-          <ChevronLeftIcon sx={{ height: CONTROL_ICON_SIZE, width: CONTROL_ICON_SIZE }} />
+          <ChevronLeftIcon sx={CONTROL_ICON_SX} />
         </IconButton>
       </Tooltip>
 
       {playing ? (
         <Tooltip arrow title='Pause'>
           <IconButton onClick={onPauseClick}>
-            <PauseIcon sx={{ height: CONTROL_ICON_SIZE, width: CONTROL_ICON_SIZE }} />
+            <PauseIcon sx={CONTROL_ICON_SX} />
           </IconButton>
         </Tooltip>
       ) : (
         <Tooltip arrow title='Play'>
           <IconButton disabled={disabled} onClick={onPlayClick}>
-            <PlayCircleIcon sx={{ height: CONTROL_ICON_SIZE, width: CONTROL_ICON_SIZE }} />
+            <PlayCircleIcon sx={CONTROL_ICON_SX} />
           </IconButton>
         </Tooltip>
       )}
 
       <Tooltip arrow title='Next Tick'>
         <IconButton disabled={disabled} onClick={onNextTick}>
-          <ChevronRightIcon sx={{ height: CONTROL_ICON_SIZE, width: CONTROL_ICON_SIZE }} />
+          <ChevronRightIcon sx={CONTROL_ICON_SX} />
         </IconButton>
       </Tooltip>
 
       <Tooltip arrow title='Skip to End'>
         <IconButton disabled={!loaded || seeking} onClick={onSeekToEnd}>
-          <SkipNextIcon sx={{ height: CONTROL_ICON_SIZE, width: CONTROL_ICON_SIZE }} />
+          <SkipNextIcon sx={CONTROL_ICON_SX} />
         </IconButton>
       </Tooltip>
     </Box>
@@ -72,7 +72,7 @@ const PlaybackSpeed = memo(function PlaybackSpeed({ disabled, onRateChange, rate
   return (
     <Tooltip arrow title='Playback Speed'>
       <IconButton disabled={disabled} onClick={onRateChange} sx={{ marginLeft: '4px' }}>
-        <Typography sx={{ fontSize: FONT_SIZE.md, fontWeight: 600, height: CONTROL_ICON_SIZE, lineHeight: CONTROL_ICON_SIZE, width: CONTROL_ICON_SIZE }}>
+        <Typography sx={{ fontSize: FONT_SIZE.md, fontWeight: 600, height: ICON_SIZE.xl, lineHeight: ICON_SIZE.xl, width: ICON_SIZE.xl }}>
           {rate}x
         </Typography>
       </IconButton>

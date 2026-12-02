@@ -30,7 +30,7 @@ function ChevronIcon({ open }) {
       <path
         d='M6 3.5L10.5 8 6 12.5'
         fill='none'
-        stroke='rgba(255,255,255,0.4)'
+        stroke={TEXT_COLORS.tertiary}
         strokeLinecap='round'
         strokeLinejoin='round'
         strokeWidth='1.5'

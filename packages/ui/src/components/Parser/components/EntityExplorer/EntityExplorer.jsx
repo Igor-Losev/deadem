@@ -89,7 +89,7 @@ export default function EntityExplorer({ demo, contentVersion }) {
     return (
       <Box color='text.primary' display='flex' minHeight={0}>
         <EmptyState
-          icon={<CategoryIcon sx={{ fontSize: '1.5rem', color: 'text.disabled' }} />}
+          icon={CategoryIcon}
           text='No entities available'
         />
       </Box>
@@ -146,7 +146,7 @@ export default function EntityExplorer({ demo, contentVersion }) {
             />
           ) : (
             <EmptyState
-              icon={<SearchOffIcon sx={{ fontSize: '1.5rem', color: 'text.disabled' }} />}
+              icon={SearchOffIcon}
               text='No classes match your filter'
             />
           )}
@@ -166,7 +166,7 @@ export default function EntityExplorer({ demo, contentVersion }) {
           />
         ) : (
           <EmptyState
-            icon={<DataObjectIcon sx={{ fontSize: '1.5rem', color: 'text.disabled' }} />}
+            icon={DataObjectIcon}
             text='Select an entity to view properties'
           />
         )}

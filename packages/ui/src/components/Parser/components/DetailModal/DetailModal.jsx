@@ -1,6 +1,8 @@
 import { Close as CloseIcon, ContentCopy as ContentCopyIcon } from '@mui/icons-material';
-import { Box, Chip, IconButton, Modal, Tooltip, Typography } from '@mui/material';
+import { Box, Chip, Modal, Typography } from '@mui/material';
 import { useCallback, useState } from 'react';
+
+import ActionButton from './../ActionButton';
 
 import { COLORS, FONT_SIZE } from './../../theme';
 
@@ -73,24 +75,8 @@ export default function DetailModal({ chipLabel, children, copyText, onClose, su
             </Typography>
           </Box>
           <Box display='flex' alignItems='center' gap={0.25}>
-            {canCopy && (
-              <Tooltip title={copied ? 'Copied!' : 'Copy'} arrow>
-                <IconButton
-                  onClick={handleCopyClicked}
-                  size='small'
-                  sx={{ color: 'text.disabled', '&:hover': { color: 'text.primary' } }}
-                >
-                  <ContentCopyIcon sx={{ fontSize: FONT_SIZE.lg }} />
-                </IconButton>
-              </Tooltip>
-            )}
-            <IconButton
-              onClick={onClose}
-              size='small'
-              sx={{ color: 'text.disabled', '&:hover': { color: 'text.primary' } }}
-            >
-              <CloseIcon sx={{ fontSize: '0.95rem' }} />
-            </IconButton>
+            {canCopy && <ActionButton icon={ContentCopyIcon} onClick={handleCopyClicked} title={copied ? 'Copied!' : 'Copy'} />}
+            <ActionButton icon={CloseIcon} onClick={onClose} title='Close' />
           </Box>
         </Box>
 

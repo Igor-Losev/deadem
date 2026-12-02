@@ -27,12 +27,12 @@ import UserCommands from './components/UserCommands/UserCommands';
 
 import usePlayer from './hooks/usePlayer';
 
-import { FONT_SIZE } from './theme';
+import { FONT_SIZE, ICON_SIZE } from './theme';
 
 const BOTTOM_BAR_HEIGHT = 60;
 const CS2_GAME_INFO_HEIGHT = 32;
 
-const TAB_STYLE = { fontSize: FONT_SIZE.md, minHeight: '50px' };
+const TAB_STYLE = { fontSize: FONT_SIZE.md, minHeight: '50px', '& .MuiTab-iconWrapper': { fontSize: ICON_SIZE.md } };
 
 const TABS = [
   {

@@ -20,7 +20,7 @@ export default function StringTables({ contentVersion, demo }) {
     return (
       <Box color='text.primary' display='flex' minHeight={0}>
         <EmptyState
-          icon={<StorageIcon sx={{ fontSize: '1.5rem', color: 'text.disabled' }} />}
+          icon={StorageIcon}
           text='No string tables available'
         />
       </Box>
@@ -42,7 +42,7 @@ export default function StringTables({ contentVersion, demo }) {
           <EntryPanel key={selectedTable.id} contentVersion={contentVersion} table={selectedTable} />
         ) : (
           <EmptyState
-            icon={<TableRowsIcon sx={{ fontSize: '1.5rem', color: 'text.disabled' }} />}
+            icon={TableRowsIcon}
             text='Select a table to view its entries'
           />
         )}

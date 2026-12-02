@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 import Dancer from '../Dancer/Dancer';
 
-import { FONT_SIZE } from '../Parser/theme';
+import { FONT_SIZE, ICON_SIZE } from '../Parser/theme';
 
 const REPO_URL = 'https://github.com/Igor-Losev/deadem';
 const RELEASES_URL = `${REPO_URL}/releases`;
@@ -54,7 +54,7 @@ export default function HeaderActions({ version }) {
         }}
         target='_blank'
       >
-        <GitHubIcon sx={{ fontSize: '1.4rem' }} />
+        <GitHubIcon sx={{ fontSize: ICON_SIZE.lg }} />
       </IconButton>
     </Box>
   );

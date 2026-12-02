@@ -4,6 +4,8 @@ import { useMemo, useState } from 'react';
 
 import DemoFile from '@deademx/examples-common/data/DemoFile.js';
 
+import { ICON_SIZE } from '../Parser/theme';
+
 const FILES = DemoFile.getAll().reverse();
 
 function getDemoFileUrl(file) {
@@ -165,7 +167,7 @@ export default function Library() {
                     size='small'
                     target='_blank'
                   >
-                    <DownloadIcon fontSize='small' />
+                    <DownloadIcon sx={{ fontSize: ICON_SIZE.md }} />
                   </IconButton>
                 </Tooltip>
               </TableCell>

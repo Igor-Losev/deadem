@@ -32,7 +32,7 @@ export default function EntryDetailModal({ entry, onClose, tableCode }) {
     >
       {isEmpty ? (
         <Box display='flex' height='100%'>
-          <EmptyState icon={<InboxOutlinedIcon color='disabled' />} text='No value' />
+          <EmptyState icon={InboxOutlinedIcon} text='No value' />
         </Box>
       ) : isBytes ? (
         <>

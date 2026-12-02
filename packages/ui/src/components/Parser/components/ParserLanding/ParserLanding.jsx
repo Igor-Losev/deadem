@@ -14,7 +14,7 @@ import {
 } from '@mui/icons-material';
 import { Box, Divider, Link, Paper, Typography } from '@mui/material';
 
-import { COLORS, FONT_MONO, FONT_SIZE } from '../../theme';
+import { COLORS, FONT_MONO, FONT_SIZE, ICON_SIZE } from '../../theme';
 
 const PROJECT_DOCUMENTATION_URL = 'https://github.com/Igor-Losev/deadem/blob/main/README.md';
 const PROJECT_ISSUES_URL = 'https://github.com/Igor-Losev/deadem/issues';
@@ -25,49 +25,49 @@ const FEATURES = [
   {
     color: COLORS.accent,
     description: 'Play, pause, seek and step by tick.',
-    icon: <PlayCircleIcon sx={{ fontSize: '1.15rem' }} />,
+    icon: <PlayCircleIcon sx={{ fontSize: ICON_SIZE.md }} />,
     title: 'Player'
   },
   {
     color: '#00e5ff',
     description: 'Kills, deaths, assists and more.',
-    icon: <GroupsIcon sx={{ fontSize: '1.15rem' }} />,
+    icon: <GroupsIcon sx={{ fontSize: ICON_SIZE.md }} />,
     title: 'Summary'
   },
   {
     color: COLORS.jsonBoolean,
     description: 'The last 100 demo packets as JSON.',
-    icon: <EmailIcon sx={{ fontSize: '1.15rem' }} />,
+    icon: <EmailIcon sx={{ fontSize: ICON_SIZE.md }} />,
     title: 'Packets'
   },
   {
     color: COLORS.jsonNumber,
     description: 'Entities by class, with fields.',
-    icon: <CategoryIcon sx={{ fontSize: '1.15rem' }} />,
+    icon: <CategoryIcon sx={{ fontSize: ICON_SIZE.md }} />,
     title: 'Entities'
   },
   {
     color: COLORS.jsonString,
     description: 'String tables and their entries.',
-    icon: <StorageIcon sx={{ fontSize: '1.15rem' }} />,
+    icon: <StorageIcon sx={{ fontSize: ICON_SIZE.md }} />,
     title: 'Tables'
   },
   {
     color: COLORS.accent,
     description: 'User commands per player slot.',
-    icon: <KeyboardIcon sx={{ fontSize: '1.15rem' }} />,
+    icon: <KeyboardIcon sx={{ fontSize: ICON_SIZE.md }} />,
     title: 'Input'
   },
   {
     color: '#00e5ff',
     description: 'What changed at the current tick.',
-    icon: <CompareArrowsIcon sx={{ fontSize: '1.15rem' }} />,
+    icon: <CompareArrowsIcon sx={{ fontSize: ICON_SIZE.md }} />,
     title: 'Diff'
   },
   {
     color: COLORS.jsonBoolean,
     description: 'Tick rate, map and game build.',
-    icon: <InfoIcon sx={{ fontSize: '1.15rem' }} />,
+    icon: <InfoIcon sx={{ fontSize: ICON_SIZE.md }} />,
     title: 'Info'
   }
 ];
@@ -202,7 +202,7 @@ export default function ParserLanding({ library }) {
     <Box display='flex' justifyContent='center' minHeight={0} mb={2}>
       <Paper elevation={0} sx={{ borderRadius: 2, maxWidth: 680, overflow: 'auto', p: 4 }}>
         <Box display='flex' alignItems='center' gap={1} mb={2}>
-          <RocketLaunchIcon sx={{ color: COLORS.accent, fontSize: '1.25rem' }} />
+          <RocketLaunchIcon sx={{ color: COLORS.accent, fontSize: ICON_SIZE.md }} />
           <Typography component='h2' variant='subtitle1' fontWeight={600} color='text.primary'>
             {library?.title ?? 'Deadem Explorer'}
           </Typography>
@@ -287,7 +287,7 @@ export default function ParserLanding({ library }) {
                 target='_blank'
                 underline='none'
               >
-                <ResourceIcon sx={{ fontSize: '1rem' }} />
+                <ResourceIcon sx={{ fontSize: ICON_SIZE.sm }} />
                 {link.label}
               </Link>
             );

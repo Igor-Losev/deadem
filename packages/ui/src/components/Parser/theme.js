@@ -13,6 +13,13 @@ export const TEXT_COLORS = {
   tertiary: 'rgba(255, 255, 255, 0.5)'
 };
 
+export const ICON_SIZE = {
+  sm: '1rem',
+  md: '1.25rem',
+  lg: '1.5rem',
+  xl: '2rem'
+};
+
 export const FONT_MONO = '\'SF Mono\', \'Fira Code\', \'Fira Mono\', Menlo, Consolas, monospace';
 
 export const FONT_SIZE = {

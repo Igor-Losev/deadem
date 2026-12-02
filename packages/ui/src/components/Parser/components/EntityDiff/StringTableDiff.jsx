@@ -88,11 +88,11 @@ export default function StringTableDiff({ diff }) {
   const [selected, setSelected] = useState(null);
 
   if (diff.fullSnapshot) {
-    return <EmptyState icon={<InboxOutlinedIcon color='disabled' />} text='Full snapshot — too big to diff. See the Tables tab for the full state.' />;
+    return <EmptyState icon={InboxOutlinedIcon} text='Full snapshot — too big to diff. See the Tables tab for the full state.' />;
   }
 
   if (diff.events.length === 0) {
-    return <EmptyState icon={<InboxOutlinedIcon color='disabled' />} text='No string table changes at this tick' />;
+    return <EmptyState icon={InboxOutlinedIcon} text='No string table changes at this tick' />;
   }
 
   return (
