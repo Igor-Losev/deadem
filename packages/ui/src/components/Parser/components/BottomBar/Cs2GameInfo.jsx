@@ -1,6 +1,8 @@
 import { Box, Typography } from '@mui/material';
+import { useMemo } from 'react';
 
 import { FONT_SIZE, TEAM_COLORS } from '../../theme';
+import { useCurrentTick } from '../../tickStore';
 
 const TEAM_T = 2;
 const TEAM_CT = 3;
@@ -67,9 +69,11 @@ function TeamLabel({ color, mirrored = false, name, score }) {
   );
 }
 
-export default function Cs2GameInfo({ demo, fileHeader }) {
+export default function Cs2GameInfo({ demo, fileHeader, tickStore }) {
+  const tick = useCurrentTick(tickStore);
+
   const mapName = fileHeader?.mapName ?? null;
-  const teams = readTeams(demo);
+  const teams = useMemo(() => readTeams(demo), [demo, tick]);
 
   if (teams === null) {
     return null;

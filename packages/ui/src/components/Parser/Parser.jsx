@@ -5,9 +5,10 @@ import {
   Groups as GroupsIcon,
   Info as InfoIcon,
   Keyboard as KeyboardIcon,
+  PauseCircleOutline as PauseCircleOutlineIcon,
   Storage as StorageIcon
 } from '@mui/icons-material';
-import { Alert, Box, Chip, Paper, Snackbar } from '@mui/material';
+import { Alert, Box, Chip, Paper, Snackbar, Tooltip } from '@mui/material';
 import { useCallback, useMemo, useRef, useState } from 'react';
 
 import Navigation from './../Navigation/Navigation';
@@ -27,12 +28,19 @@ import UserCommands from './components/UserCommands/UserCommands';
 
 import usePlayer from './hooks/usePlayer';
 
-import { FONT_SIZE, ICON_SIZE } from './theme';
+import { COLORS, FONT_SIZE, ICON_SIZE } from './theme';
 
 const BOTTOM_BAR_HEIGHT = 60;
 const CS2_GAME_INFO_HEIGHT = 32;
 
 const FILE_CHIP_SX = { fontSize: FONT_SIZE.md, maxWidth: 320 };
+const PAUSED_UPDATES_CHIP_SX = {
+  backgroundColor: COLORS.accentBackground,
+  color: COLORS.accent,
+  fontSize: FONT_SIZE.sm,
+  fontWeight: 600,
+  '& .MuiChip-icon': { color: COLORS.accent, fontSize: ICON_SIZE.sm }
+};
 const TAB_STYLE = { fontSize: FONT_SIZE.md, minHeight: '50px', '& .MuiTab-iconWrapper': { fontSize: ICON_SIZE.md } };
 
 const TABS = [
@@ -44,26 +52,31 @@ const TABS = [
   {
     key: 'packets',
     overflow: null,
+    updatesWhenPaused: true,
     props: { icon: <EmailIcon />, label: 'Packets', sx: TAB_STYLE }
   },
   {
     key: 'entities',
     overflow: null,
+    updatesWhenPaused: true,
     props: { icon: <CategoryIcon />, label: 'Entities', sx: TAB_STYLE }
   },
   {
     key: 'stringtables',
     overflow: null,
+    updatesWhenPaused: true,
     props: { icon: <StorageIcon />, label: 'Tables', sx: TAB_STYLE }
   },
   {
     key: 'usercommands',
     overflow: null,
+    updatesWhenPaused: true,
     props: { icon: <KeyboardIcon />, label: 'Input', sx: TAB_STYLE }
   },
   {
     key: 'diff',
     overflow: null,
+    updatesWhenPaused: true,
     props: { icon: <CompareArrowsIcon />, label: 'Diff', sx: TAB_STYLE }
   },
   {
@@ -140,8 +153,8 @@ export default function Parser({ isVisible = true, library, onLibraryChange }) {
   }), [contentVersion]);
 
   const gameInfo = useMemo(
-    () => isCs2 ? <Cs2GameInfo demo={demo} fileHeader={fileHeader} /> : null,
-    [isCs2, demo, fileHeader, contentVersion]
+    () => isCs2 ? <Cs2GameInfo demo={demo} fileHeader={fileHeader} tickStore={tickStore} /> : null,
+    [isCs2, demo, fileHeader, tickStore]
   );
 
   const handleReset = () => {
@@ -175,6 +188,11 @@ export default function Parser({ isVisible = true, library, onLibraryChange }) {
               actions={
                 <Box alignItems='center' display='flex' gap={1} pr={1}>
                   {summaryActive && <FreezeToggle frozen={frozen} onToggle={handleFreezeToggled} />}
+                  {playing && tabs[activeTab].updatesWhenPaused && (
+                    <Tooltip arrow title='This tab refreshes on pause, step and seek. Summary updates live.'>
+                      <Chip icon={<PauseCircleOutlineIcon />} label='Updates on pause' size='small' sx={PAUSED_UPDATES_CHIP_SX} />
+                    </Tooltip>
+                  )}
                   <Chip label={fileName} onDelete={handleReset} sx={FILE_CHIP_SX} variant='outlined' />
                 </Box>
               }
