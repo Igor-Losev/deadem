@@ -57,6 +57,7 @@ const TABS = [
   },
   {
     key: 'entities',
+    capturesDiff: true,
     overflow: null,
     updatesWhenPaused: true,
     props: { icon: <CategoryIcon />, label: 'Entities', sx: TAB_STYLE }
@@ -75,6 +76,7 @@ const TABS = [
   },
   {
     key: 'diff',
+    capturesDiff: true,
     overflow: null,
     updatesWhenPaused: true,
     props: { icon: <CompareArrowsIcon />, label: 'Diff', sx: TAB_STYLE }
@@ -119,7 +121,7 @@ export default function Parser({ isVisible = true, library, onLibraryChange }) {
     handlePlayClicked, handlePauseClicked, handleRateChange,
     handleNextTick, handlePrevTick, handleSeek,
     handleSeekToStart, handleSeekToEnd
-  } = usePlayer(library, isVisible && !(frozen && summaryActive));
+  } = usePlayer(library, isVisible && !(frozen && summaryActive), isVisible && tabs[activeTab].capturesDiff === true);
 
   const bottomBarOffset = BOTTOM_BAR_HEIGHT + (isCs2 ? CS2_GAME_INFO_HEIGHT : 0);
 
