@@ -49,7 +49,7 @@ const MODE_BUTTON_ACTIVE_SX = {
   color: COLORS.accent
 };
 
-export default function DiffExplorer({ entityDiff, stringTableDiff }) {
+export default function DiffExplorer({ entityDiff, onEntityOpen, stringTableDiff }) {
   const [mode, setMode] = useState('entities');
 
   const isEntities = mode === 'entities';
@@ -108,7 +108,7 @@ export default function DiffExplorer({ entityDiff, stringTableDiff }) {
         )}
       </PanelToolbar>
 
-      {isEntities ? <EntityDiff diff={entityDiff} /> : <StringTableDiff diff={stringTableDiff} />}
+      {isEntities ? <EntityDiff diff={entityDiff} onEntityOpen={onEntityOpen} /> : <StringTableDiff diff={stringTableDiff} />}
     </div>
   );
 }

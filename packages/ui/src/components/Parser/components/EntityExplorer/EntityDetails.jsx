@@ -1,6 +1,5 @@
 import { ContentCopy as ContentCopyIcon, SortByAlpha as SortByAlphaIcon } from '@mui/icons-material';
 import { Box, Typography } from '@mui/material';
-import { alpha } from '@mui/material/styles';
 import { useMemo, useState } from 'react';
 
 import ActionButton from './../ActionButton';
@@ -8,18 +7,10 @@ import FilterField from './../FilterField';
 import ListRow from './../ListRow';
 import PanelToolbar from './../PanelToolbar';
 
-import { COLORS, FONT_MONO, FONT_SIZE, TEXT_COLORS, TYPE_BADGE_STYLE } from './../../theme';
+import { COLORS, ENTITY_LINK_STYLE, FONT_MONO, FONT_SIZE, TEXT_COLORS, TYPE_BADGE_STYLE } from './../../theme';
 import { jsonReplacer } from './../../utils';
 
 import { isHandleField } from './entities';
-
-const HANDLE_LINK_STYLE = {
-  color: COLORS.jsonNumber,
-  cursor: 'pointer',
-  fontVariantNumeric: 'tabular-nums',
-  textDecoration: `underline dashed ${alpha(COLORS.jsonNumber, 0.45)}`,
-  textUnderlineOffset: 3
-};
 
 const ROW_STYLE = {
   alignItems: 'baseline',
@@ -154,8 +145,8 @@ export default function EntityDetails({ entity, typedFields, copied, onCopy, onH
               {isHandleField(field) ? (
                 <span
                   onClick={() => onHandleClick(field.value)}
-                  style={HANDLE_LINK_STYLE}
-                  title='Filter by this handle'
+                  style={ENTITY_LINK_STYLE}
+                  title='Open entity'
                 >
                   {String(field.value)}
                 </span>

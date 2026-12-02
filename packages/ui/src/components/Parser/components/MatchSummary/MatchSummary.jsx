@@ -5,7 +5,7 @@ import { memo, useMemo, useState } from 'react';
 
 import EmptyState from './../EmptyState';
 
-import { BORDER_COLORS, ROW_COLORS, TEAM_COLORS } from './../../theme';
+import { BORDER_COLORS, ENTITY_LINK_STYLE, ROW_COLORS, TEAM_COLORS, TEXT_COLORS } from './../../theme';
 import { compare } from './../../utils';
 
 import { useCurrentTick } from './../../tickStore';
@@ -19,6 +19,8 @@ const TEAM_ROW_COLORS = Object.fromEntries(Object.entries(TEAM_COLORS).map(([ te
   border: alpha(color, 0.4),
   hover: alpha(color, 0.15)
 } ]));
+
+const PLAYER_LINK_STYLE = { ...ENTITY_LINK_STYLE, color: 'inherit', textDecorationColor: TEXT_COLORS.tertiary };
 
 const FALLBACK_COLOR = { bg: 'transparent', border: BORDER_COLORS.strong, hover: ROW_COLORS.hover };
 
@@ -51,7 +53,7 @@ function getAdapter(library) {
   }
 }
 
-function MatchSummary({ active, demo, library, seeking, tickStore, contentVersion }) {
+function MatchSummary({ active, demo, library, onEntityOpen, seeking, tickStore, contentVersion }) {
   const [orderBy, setOrderBy] = useState('Team');
   const [order, setOrder] = useState('asc');
 
@@ -131,7 +133,9 @@ function MatchSummary({ active, demo, library, seeking, tickStore, contentVersio
                     width: column.width
                   }}
                 >
-                  {column.selector(player)}
+                  {column.header === 'Player' && player.handle !== undefined
+                    ? <span onClick={() => onEntityOpen(player.handle)} style={PLAYER_LINK_STYLE} title='Open entity'>{column.selector(player)}</span>
+                    : column.selector(player)}
                 </TableCell>
               ))}
             </TableRow>

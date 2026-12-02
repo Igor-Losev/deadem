@@ -84,3 +84,11 @@ export const COUNT_BADGE_STYLE = {
 };
 
 export const TYPE_BADGE_STYLE = { ...COUNT_BADGE_STYLE, backgroundColor: SURFACE_COLORS.element, color: COLORS.jsonString };
+
+export const ENTITY_LINK_STYLE = {
+  color: COLORS.jsonNumber,
+  cursor: 'pointer',
+  fontVariantNumeric: 'tabular-nums',
+  textDecoration: `underline dashed ${alpha(COLORS.jsonNumber, 0.45)}`,
+  textUnderlineOffset: 3
+};

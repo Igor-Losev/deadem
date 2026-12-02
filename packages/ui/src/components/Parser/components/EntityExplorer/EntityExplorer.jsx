@@ -4,7 +4,7 @@ import {
   SearchOff as SearchOffIcon
 } from '@mui/icons-material';
 import { Box, Divider } from '@mui/material';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import EmptyState from './../EmptyState';
 import FilterField from './../FilterField';
@@ -13,14 +13,16 @@ import PanelToolbar from './../PanelToolbar';
 import EntityDetails from './EntityDetails';
 import EntityTree from './EntityTree';
 
-import { buildTypedFields, groupEntities, matchesNumericFilter, stringifyEntity } from './entities';
+import { buildTypedFields, getEntityId, groupEntities, matchesNumericFilter, stringifyEntity } from './entities';
 
 const TREE_MAX_WIDTH_PX = 540;
 
-export default function EntityExplorer({ demo, contentVersion }) {
+export default function EntityExplorer({ demo, contentVersion, openRequest }) {
   const [selectedEntityId, setSelectedEntityId] = useState(null);
   const [copied, setCopied] = useState(false);
   const [filter, setFilter] = useState('');
+
+  const handledOpenRequestRef = useRef(openRequest);
 
   const entityContainers = useMemo(
     () => groupEntities(demo ? demo.getEntities() : []),
@@ -44,6 +46,27 @@ export default function EntityExplorer({ demo, contentVersion }) {
     setSelectedEntityId(entityId);
     setCopied(false);
   };
+
+  const openEntity = (handle) => {
+    const entity = demo?.getEntityByHandle(handle) ?? null;
+
+    if (entity === null) {
+      return;
+    }
+
+    setFilter(String(handle));
+    setSelectedEntityId(getEntityId(entity));
+    setCopied(false);
+  };
+
+  useEffect(() => {
+    if (openRequest === null || openRequest === handledOpenRequestRef.current) {
+      return;
+    }
+
+    handledOpenRequestRef.current = openRequest;
+    openEntity(openRequest.handle);
+  }, [openRequest]);
 
   const handleCopyClicked = useCallback(() => {
     if (selectedEntity === null) {
@@ -128,7 +151,7 @@ export default function EntityExplorer({ demo, contentVersion }) {
             typedFields={typedFields}
             copied={copied}
             onCopy={handleCopyClicked}
-            onHandleClick={(handle) => setFilter(String(handle))}
+            onHandleClick={openEntity}
           />
         ) : (
           <EmptyState

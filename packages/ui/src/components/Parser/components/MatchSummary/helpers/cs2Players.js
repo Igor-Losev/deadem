@@ -64,7 +64,7 @@ function resolveActiveWeapon(demo, controller) {
 }
 
 function readPlayer(demo, entity) {
-  const player = { weapon: resolveActiveWeapon(demo, entity) };
+  const player = { handle: entity.handle, weapon: resolveActiveWeapon(demo, entity) };
 
   for (const field of PLAYER_FIELDS) {
     player[field] = entity.getField(field);

@@ -25,7 +25,7 @@ export const DEADLOCK_COLUMNS = [
 ];
 
 function readPlayer(entity) {
-  const player = { };
+  const player = { handle: entity.handle };
 
   for (const [ key, name ] of Object.entries(PLAYER_FIELDS)) {
     player[key] = entity.getField(name);

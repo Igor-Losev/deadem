@@ -222,6 +222,7 @@ export default function usePlayer(library, updatesEnabled = true) {
           buffer.events.push({
             className: entity.class.name,
             fields,
+            handle: entity.handle,
             index: entity.index,
             operation: operation.code,
             serial: entity.serial

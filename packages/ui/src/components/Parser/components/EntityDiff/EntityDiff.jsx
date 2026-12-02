@@ -2,7 +2,7 @@ import { InboxOutlined as InboxOutlinedIcon } from '@mui/icons-material';
 
 import EmptyState from './../EmptyState';
 
-import { TYPE_BADGE_STYLE } from './../../theme';
+import { ENTITY_LINK_STYLE, TYPE_BADGE_STYLE } from './../../theme';
 import { jsonReplacer } from './../../utils';
 
 import {
@@ -44,7 +44,7 @@ export function formatValue(value) {
   return String(value);
 }
 
-export default function EntityDiff({ diff }) {
+export default function EntityDiff({ diff, onEntityOpen }) {
   if (diff.fullSnapshot) {
     return <EmptyState icon={InboxOutlinedIcon} text='Full snapshot — too big to diff. See the Entities tab for the full state.' />;
   }
@@ -62,7 +62,11 @@ export default function EntityDiff({ diff }) {
           <div style={HEAD_STYLE}>
             <span style={CHIP_STYLE[event.operation] || CHIP_STYLE.UPDATE}>{event.operation}</span>
             <span style={CLASS_STYLE}>{event.className}</span>
-            <span style={INDEX_STYLE}>index={event.index}</span>
+            <span style={INDEX_STYLE}>
+              index={event.operation === 'DELETE'
+                ? event.index
+                : <span onClick={() => onEntityOpen(event.handle)} style={ENTITY_LINK_STYLE} title='Open entity'>{event.index}</span>}
+            </span>
           </div>
 
           {event.fields.map((field) => (

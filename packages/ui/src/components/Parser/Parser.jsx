@@ -8,7 +8,7 @@ import {
   Storage as StorageIcon
 } from '@mui/icons-material';
 import { Alert, Box, Chip, Paper, Snackbar } from '@mui/material';
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 import Navigation from './../Navigation/Navigation';
 
@@ -90,6 +90,7 @@ function TabPanel({ active, children }) {
 export default function Parser({ isVisible = true, library, onLibraryChange }) {
   const [tabIndex, setTabIndex] = useState(0);
   const [frozen, setFrozen] = useState(false);
+  const [entityOpenRequest, setEntityOpenRequest] = useState(null);
 
   const isCs2 = library?.gameCode === 'cs2';
 
@@ -116,6 +117,11 @@ export default function Parser({ isVisible = true, library, onLibraryChange }) {
   const handleTabChanged = (event, newValue) => setTabIndex(newValue);
 
   const handleFreezeToggled = () => setFrozen((value) => !value);
+
+  const handleEntityOpened = useCallback((handle) => {
+    setEntityOpenRequest({ handle });
+    setTabIndex(tabs.findIndex((tab) => tab.key === 'entities'));
+  }, [tabs]);
 
   const history = useMemo(() => [...historyRef.current], [contentVersion]);
 
@@ -185,7 +191,7 @@ export default function Parser({ isVisible = true, library, onLibraryChange }) {
                 if (tab.key === 'summary') {
                   return (
                     <Box key={tab.key} display={active ? 'contents' : 'none'}>
-                      <MatchSummary active={active} demo={demo} library={library} seeking={seeking} tickStore={tickStore} contentVersion={contentVersion} />
+                      <MatchSummary active={active} demo={demo} library={library} onEntityOpen={handleEntityOpened} seeking={seeking} tickStore={tickStore} contentVersion={contentVersion} />
                     </Box>
                   );
                 }
@@ -193,10 +199,10 @@ export default function Parser({ isVisible = true, library, onLibraryChange }) {
                 return (
                   <TabPanel key={tab.key} active={active}>
                     {tab.key === 'packets' && <PacketExplorer history={history} />}
-                    {tab.key === 'entities' && <EntityExplorer demo={demo} contentVersion={contentVersion} />}
+                    {tab.key === 'entities' && <EntityExplorer demo={demo} contentVersion={contentVersion} openRequest={entityOpenRequest} />}
                     {tab.key === 'stringtables' && <StringTables contentVersion={contentVersion} demo={demo} />}
                     {tab.key === 'usercommands' && <UserCommands contentVersion={contentVersion} demo={demo} />}
-                    {tab.key === 'diff' && <DiffExplorer entityDiff={entityDiff} stringTableDiff={stringTableDiff} />}
+                    {tab.key === 'diff' && <DiffExplorer entityDiff={entityDiff} onEntityOpen={handleEntityOpened} stringTableDiff={stringTableDiff} />}
                     {tab.key === 'info' && <InfoExplorer demo={demo} fileHeader={fileHeader} />}
                   </TabPanel>
                 );
