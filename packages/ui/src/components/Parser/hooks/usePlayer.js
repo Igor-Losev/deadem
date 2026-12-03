@@ -13,6 +13,7 @@ import downloadBlob from './downloadBlob';
 
 import { createDiffBuffer, registerDiffInterceptors } from './diffInterceptors';
 
+const DEMO_EXTENSION = '.dem';
 const INITIAL_TICKS = { first: -1, last: -1 };
 const INITIAL_PLAYER_ERROR = null;
 const READING = { loadedBytes: 0, stage: 'read', totalBytes: 0 };
@@ -262,14 +263,21 @@ export default function usePlayer(library, onLibraryChange, updatesEnabled = tru
     }
   };
 
-  const handleFileChanged = (event) => {
-    const file = event.target.files[0];
-
-    if (!file) {
+  const handleFileOpened = (file) => {
+    if (!file.name.toLowerCase().endsWith(DEMO_EXTENSION)) {
+      reportPlayerError(`Only ${DEMO_EXTENSION} files can be opened, unpack archives first`);
       return;
     }
 
     openDemo(file.name, async () => file);
+  };
+
+  const handleFileChanged = (event) => {
+    const file = event.target.files[0];
+
+    if (file) {
+      handleFileOpened(file);
+    }
   };
 
   const handleLibrarySelected = (selectedLibrary) => openDemo(fileName, async () => undetectedBlob, selectedLibrary);
@@ -407,7 +415,7 @@ export default function usePlayer(library, onLibraryChange, updatesEnabled = tru
     demo, fileName, fileHeader, loading, undetectedBlob, playing, rate, seeking, ticks, tickStore: tickStoreRef.current, contentVersion, playerError,
     fileInputRef, historyRef, entityDiffRef, stringTableDiffRef, userCommandDiffRef,
     clearPlayerError, refreshContent,
-    handleFileChanged, handleLibrarySelected, handleUrlOpened, handleResetClicked,
+    handleFileChanged, handleFileOpened, handleLibrarySelected, handleUrlOpened, handleResetClicked,
     handlePlayClicked, handlePauseClicked, handleRateChange,
     handleNextTick, handlePrevTick, handleSeek,
     handleSeekToStart, handleSeekToEnd

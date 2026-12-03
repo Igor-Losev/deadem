@@ -3,6 +3,7 @@ import TroubleshootIcon from '@mui/icons-material/Troubleshoot';
 import { Box, Container, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 
+import DropOverlay from './components/DropOverlay/DropOverlay';
 import HeaderActions from './components/Header/HeaderActions';
 import Library from './components/Library/Library';
 import Navigation from './components/Navigation/Navigation';
@@ -21,8 +22,8 @@ function App() {
 
   const handleTabChanged = (event, newValue) => setTabIndex(newValue);
 
-  const handleDemoOpened = (url, name) => {
-    setOpenRequest({ name, url });
+  const handleOpenRequested = (request) => {
+    setOpenRequest(request);
     setTabIndex(0);
   };
 
@@ -38,7 +39,7 @@ function App() {
     },
     {
       key: 'library',
-      component: <Library onDemoOpen={handleDemoOpened} />,
+      component: <Library onDemoOpen={(url, name) => handleOpenRequested({ name, url })} />,
       props: { icon: <FolderIcon />, label: 'Library', sx: TAB_SX }
     }
   ];
@@ -96,6 +97,8 @@ function App() {
           </Box>
         ))}
       </Box>
+
+      <DropOverlay onFileDrop={(file) => handleOpenRequested({ file })} />
     </Container>
   );
 }

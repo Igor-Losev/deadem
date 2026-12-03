@@ -6,7 +6,7 @@ import InfoIcon from '@mui/icons-material/Info';
 import KeyboardIcon from '@mui/icons-material/Keyboard';
 import PauseCircleOutlineIcon from '@mui/icons-material/PauseCircleOutline';
 import StorageIcon from '@mui/icons-material/Storage';
-import { Alert, Box, Chip, Paper, Snackbar, Tooltip } from '@mui/material';
+import { Alert, Box, Chip, Paper, Snackbar, Tooltip, Typography } from '@mui/material';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import Navigation from './../Navigation/Navigation';
@@ -122,7 +122,7 @@ export default function Parser({ isVisible = true, openRequest = null }) {
     demo, fileName, fileHeader, loading, undetectedBlob, playing, rate, seeking, ticks, tickStore, contentVersion, playerError,
     fileInputRef, historyRef, entityDiffRef, stringTableDiffRef, userCommandDiffRef,
     clearPlayerError, refreshContent,
-    handleFileChanged, handleLibrarySelected, handleUrlOpened, handleResetClicked,
+    handleFileChanged, handleFileOpened, handleLibrarySelected, handleUrlOpened, handleResetClicked,
     handlePlayClicked, handlePauseClicked, handleRateChange,
     handleNextTick, handlePrevTick, handleSeek,
     handleSeekToStart, handleSeekToEnd
@@ -139,8 +139,13 @@ export default function Parser({ isVisible = true, openRequest = null }) {
 
     handledOpenRequestRef.current = openRequest;
     setTabIndex(0);
-    handleUrlOpened(openRequest.url, openRequest.name);
-  }, [ openRequest, handleUrlOpened ]);
+
+    if (openRequest.file) {
+      handleFileOpened(openRequest.file);
+    } else {
+      handleUrlOpened(openRequest.url, openRequest.name);
+    }
+  }, [ openRequest, handleFileOpened, handleUrlOpened ]);
 
   const bottomBarOffset = BOTTOM_BAR_HEIGHT + (isCs2 ? CS2_GAME_INFO_HEIGHT : 0);
 
@@ -302,8 +307,9 @@ export default function Parser({ isVisible = true, openRequest = null }) {
         </>
       ) : (
         <>
-          <Box display='flex' justifyContent='center' mb={2}>
+          <Box alignItems='center' display='flex' flexDirection='column' gap={1} mb={2}>
             <UploadForm onFileChange={handleFileChanged} ref={fileInputRef} />
+            <Typography color='text.secondary' variant='body2'>or drop a .dem file anywhere on the page</Typography>
           </Box>
 
           <ParserLanding />
