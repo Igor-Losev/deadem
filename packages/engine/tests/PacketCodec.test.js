@@ -108,6 +108,12 @@ describe('PacketCodec', () => {
 
             expect(/** @type {*} */ (demoPacket).data).toEqual({ data: payload });
         });
+
+        test('It should reject a compressed packet whose uncompressed length exceeds the limit', () => {
+            const raw = new DemoPacketRaw(5, new VarInt32(FILE_INFO | DemoPacketRaw.COMPRESSED_FLAG), DemoSource.REPLAY, new VarInt32(4), new VarInt32(5), new Uint8Array([ 0xFF, 0xFF, 0xFF, 0xFF, 0x07 ]));
+
+            expect(() => codec.decodeDemoPacketRaw(raw)).toThrow('too big');
+        });
     });
 
     describe('encodeDemoPacket()', () => {
