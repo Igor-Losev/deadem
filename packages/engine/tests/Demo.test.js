@@ -10,6 +10,7 @@ import Demo from '../src/data/Demo.js';
 import DemoPacket from '../src/data/DemoPacket.js';
 import InterceptorRegistry from '../src/data/InterceptorRegistry.js';
 import MessagePacket from '../src/data/MessagePacket.js';
+import Server from '../src/data/Server.js';
 
 import Entity from '../src/data/entity/Entity.js';
 
@@ -210,5 +211,37 @@ describe('Demo', () => {
         session.reset();
 
         expect(session.demo.serverTick).toBe(null);
+    });
+
+    test('It should reject invalid Server dimensions and truncated entity packets', () => {
+        expect(() => new Server(0, 16, 0.015625)).toThrow('Invalid maxClasses');
+        expect(() => new Server(100, -1, 0.015625)).toThrow('Invalid maxClients');
+        expect(() => new Server(100, 16, 0)).toThrow('Invalid tickInterval');
+        expect(() => new Server(100, 16, Number.NaN)).toThrow('Invalid tickInterval');
+
+        const registry = new SchemaRegistry(createDescriptors({
+            CDemoPacket: [ [ 'data', 3, 'bytes' ] ],
+            CSVCMsg_PacketEntities: [
+                [ 'updated_entries', 2, 'int32' ],
+                [ 'entity_data', 5, 'bytes' ]
+            ]
+        }));
+
+        registry.registerDemoType(DemoPacketType.DEM_PACKET);
+        registry.registerMessageType(MessagePacketType.SVC_PACKET_ENTITIES);
+
+        const codec = new PacketCodec(registry);
+        const session = new DemoSession(registry, ParserConfiguration.DEFAULT, new ParserDiagnostics(registry, Logger.NOOP), new InterceptorRegistry(false));
+
+        session.demo.registerServer(new Server(100, 16, 0.015625));
+
+        const raw = codec.encodeDemoPacket(new DemoPacket(0, DemoPacketType.DEM_PACKET, 1, {
+            messagePackets: [
+                new MessagePacket(MessagePacketType.SVC_PACKET_ENTITIES, { entityData: new Uint8Array(0), updatedEntries: 2_000_000_000 })
+            ],
+            stringTables: null
+        }));
+
+        expect(() => session.process(raw)).toThrow('Unexpected end of entityData');
     });
 });
