@@ -16,6 +16,7 @@ function syncTicks(ticks, count, tick) {
 
 /**
  * Posts a track, the ticks of one counter, every time the counter changes.
+ * A player stays in the starting team, because CS2 teams switch sides.
  */
 async function postTracks(blob, library) {
   const { InterceptorStage, Logger, MessagePacketType, Parser, ParserConfiguration } = await loadLibraryModule(library);
@@ -26,30 +27,27 @@ async function postTracks(blob, library) {
   });
   const parser = new Parser(configuration, Logger.NOOP);
   const demo = parser.getDemo();
-  const tracks = new Map();
+  const tracksByType = {};
 
-  parser.registerPostInterceptor(InterceptorStage.ENTITY_PACKET, ({ tick }, messagePacket, mutationEvents) => {
-    if (mutationEvents.length === 0) {
-      return;
-    }
+  parser.registerPostInterceptor(InterceptorStage.DEMO_PACKET, ({ tick }) => {
+    for (const { count, key, team, type } of game.getCounters(demo)) {
+      const tracks = tracksByType[type] ??= new Map();
 
-    for (const { count, key, name, team, type } of game.getCounters(demo)) {
-      const id = `${type}:${key}`;
-
-      if (!tracks.has(id)) {
-        tracks.set(id, { team, ticks: new Array(count).fill(null) });
+      if (!tracks.has(key)) {
+        tracks.set(key, { team, ticks: new Array(count).fill(null) });
       }
 
-      const track = tracks.get(id);
+      const track = tracks.get(key);
 
-      if (track.ticks.length === count && track.team === team) {
+      if (track.ticks.length === count) {
         continue;
       }
 
       syncTicks(track.ticks, count, tick);
-      track.team = team;
 
-      self.postMessage({ id, key, name, team, ticks: track.ticks.filter((eventTick) => eventTick !== null), type });
+      const { name = '' } = game.getPlayers(demo).find((player) => player.key === key);
+
+      self.postMessage({ id: `${type}:${key}`, key, name, team: track.team, ticks: track.ticks.filter((eventTick) => eventTick !== null), type });
     }
   });
 

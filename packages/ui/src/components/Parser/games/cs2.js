@@ -55,6 +55,12 @@ function readPlayer(demo, entity) {
   return player;
 }
 
+function getIsPlaying(entity) {
+  const team = entity.getField(PLAYER_FIELDS.team);
+
+  return (team === TEAM_T || team === TEAM_CT) && Boolean(entity.getField(PLAYER_FIELDS.name));
+}
+
 function getPlayers(demo) {
   if (!demo) {
     return [];
@@ -63,21 +69,25 @@ function getPlayers(demo) {
   const players = [];
 
   for (const entity of demo.getEntitiesByClassNameIterator(PLAYER_CLASS)) {
-    const name = entity.getField('m_iszPlayerName');
-    const team = entity.getField('m_iTeamNum');
-
-    if (!name || (team !== TEAM_T && team !== TEAM_CT)) {
-      continue;
+    if (getIsPlaying(entity)) {
+      players.push(readPlayer(demo, entity));
     }
-
-    players.push(readPlayer(demo, entity));
   }
 
   return players;
 }
 
+function getCounters(demo) {
+  return [ ...demo.getEntitiesByClassNameIterator(PLAYER_CLASS) ].filter(getIsPlaying).flatMap((entity) => getPlayerCounters(entity, {
+    deaths: PLAYER_FIELDS.deaths,
+    key: entity.handle,
+    kills: PLAYER_FIELDS.kills,
+    team: entity.getField(PLAYER_FIELDS.team)
+  }));
+}
+
 export default {
   eventClasses: [ PLAYER_CLASS ],
-  getCounters: (demo) => getPlayerCounters(getPlayers(demo)),
+  getCounters,
   getPlayers
 };

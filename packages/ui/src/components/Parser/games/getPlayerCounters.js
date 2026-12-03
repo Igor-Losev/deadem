@@ -1,6 +1,6 @@
-export default function getPlayerCounters(players) {
-  return players.flatMap(({ deaths = 0, key, kills = 0, name = '', team }) => [
-    { count: deaths, key, name, team, type: 'death' },
-    { count: kills, key, name, team, type: 'kill' }
-  ]);
+export default function getPlayerCounters(entity, { deaths, key, kills, team }) {
+  return [
+    { count: entity.getField(deaths) ?? 0, key, team, type: 'death' },
+    { count: entity.getField(kills) ?? 0, key, team, type: 'kill' }
+  ];
 }

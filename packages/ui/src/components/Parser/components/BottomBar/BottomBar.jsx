@@ -2,12 +2,13 @@ import { Box, Container, Paper } from '@mui/material';
 import { memo, useMemo, useState } from 'react';
 
 import Controls, { PlaybackSpeed } from './Controls';
-import PlayerFilter, { ALL_PLAYERS } from './PlayerFilter';
+import EventFilter from './EventFilter';
+import getSelectedTracks from './getSelectedTracks';
+import { TEAMS } from './PlayerFilter';
 import SeekBar from './SeekBar';
 import TickJumper from './TickJumper';
 import TimeDisplay from './TimeDisplay';
 
-import { EVENT_TYPES } from '../../eventTypes';
 import useTimeline from '../../hooks/useTimeline';
 import { BORDER_RADIUS_PX } from '../../theme';
 
@@ -34,13 +35,18 @@ function BottomBar({
   ticks = DEFAULT_TICKS
 }) {
   const timeline = useTimeline(blob, library);
-  const [playerKey, setPlayerKey] = useState(ALL_PLAYERS);
+  const [hiddenTypes, setHiddenTypes] = useState([]);
+  const [selection, setSelection] = useState(TEAMS[0]);
 
   const tracks = useMemo(() => Object.values(timeline), [timeline]);
   const visibleTracks = useMemo(
-    () => tracks.filter(({ key, type }) => playerKey === ALL_PLAYERS ? !EVENT_TYPES[type].playerOnly : key === playerKey),
-    [playerKey, tracks]
+    () => getSelectedTracks(tracks, selection).filter(({ type }) => !hiddenTypes.includes(type)),
+    [hiddenTypes, selection, tracks]
   );
+
+  const handleTypeToggled = (type) => {
+    setHiddenTypes((current) => current.includes(type) ? current.filter((hidden) => hidden !== type) : [ ...current, type ]);
+  };
 
   const loaded = ticks.last > ticks.first;
   const disabled = !loaded || playing || seeking;
@@ -82,7 +88,13 @@ function BottomBar({
           }}
         >
           <Box alignItems='center' display='flex' flex={1} gap={1} justifyContent='space-between' sx={{ mr: 1 }}>
-            <PlayerFilter onChange={setPlayerKey} playerKey={playerKey} tracks={tracks} />
+            <EventFilter
+              hiddenTypes={hiddenTypes}
+              onSelectionChange={setSelection}
+              onTypeToggle={handleTypeToggled}
+              selection={selection}
+              tracks={tracks}
+            />
 
             <Box alignItems='baseline' display='flex'>
               <TickJumper

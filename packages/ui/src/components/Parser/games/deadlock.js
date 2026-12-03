@@ -38,8 +38,17 @@ function getPlayers(demo) {
   return players;
 }
 
+function getCounters(demo) {
+  return [ ...demo.getEntitiesByClassNameIterator(PLAYER_CLASS) ].flatMap((entity) => getPlayerCounters(entity, {
+    deaths: PLAYER_FIELDS.deaths,
+    key: entity.handle,
+    kills: PLAYER_FIELDS.kills,
+    team: entity.getField(PLAYER_FIELDS.team)
+  }));
+}
+
 export default {
   eventClasses: [ PLAYER_CLASS ],
-  getCounters: (demo) => getPlayerCounters(getPlayers(demo)),
+  getCounters,
   getPlayers
 };

@@ -7,6 +7,21 @@ const DIRE_TEAM = 3;
 const TEAM_SIZE = 5;
 const NULL_HANDLE = 0xFFFFFF;
 
+const COUNTER_FIELDS = Array.from({ length: TEAM_SIZE * 2 }, (_, key) => ({
+  deaths: getArrayFieldName('m_vecPlayerTeamData', key, 'm_iDeaths'),
+  key,
+  kills: getArrayFieldName('m_vecPlayerTeamData', key, 'm_iKills'),
+  team: getTeam(key)
+}));
+
+function getArrayFieldName(field, index, key) {
+  return `${field}.${index.toString().padStart(4, '0')}.${key}`;
+}
+
+function getTeam(key) {
+  return key < TEAM_SIZE ? RADIANT_TEAM : DIRE_TEAM;
+}
+
 function findScoreboardEntity(demo) {
   if (!demo) {
     return null;
@@ -18,9 +33,7 @@ function findScoreboardEntity(demo) {
 }
 
 function readArrayField(entity, field, index) {
-  const prefix = `${field}.${index.toString().padStart(4, '0')}.`;
-
-  return (key, fallback) => entity.getField(`${prefix}${key}`) ?? fallback;
+  return (key, fallback) => entity.getField(getArrayFieldName(field, index, key)) ?? fallback;
 }
 
 /**
@@ -42,7 +55,7 @@ function readTeamRows(demo, entity) {
 
   for (let index = 0; index < length; index += 1) {
     const read = readArrayField(entity, 'm_vecPlayerTeamData', index);
-    const team = index < TEAM_SIZE ? RADIANT_TEAM : DIRE_TEAM;
+    const team = getTeam(index);
     const hero = demo.getEntityByHandle(read('m_hSelectedHero', NULL_HANDLE));
 
     rows.push({
@@ -119,8 +132,14 @@ function getPlayers(demo) {
   });
 }
 
+function getCounters(demo) {
+  const entity = findScoreboardEntity(demo);
+
+  return entity === null ? [] : COUNTER_FIELDS.flatMap((fields) => getPlayerCounters(entity, fields));
+}
+
 export default {
   eventClasses: [ PLAYER_CLASS ],
-  getCounters: (demo) => getPlayerCounters(getPlayers(demo)),
+  getCounters,
   getPlayers
 };
