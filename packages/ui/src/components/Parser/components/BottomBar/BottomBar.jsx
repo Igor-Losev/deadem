@@ -11,9 +11,11 @@ import { BORDER_RADIUS_PX } from '../../theme';
 const DEFAULT_TICKS = { first: -1, last: -1 };
 
 function BottomBar({
+  blob,
   demo,
   gameInfo = null,
   height,
+  library,
   onNextTick,
   onPauseClick,
   onPlayClick,
@@ -49,6 +51,8 @@ function BottomBar({
         {gameInfo}
 
         <SeekBar
+          blob={blob}
+          library={library}
           ticks={ticks}
           tickStore={tickStore}
           tickInterval={tickInterval}

@@ -5,10 +5,11 @@ import { REFRESH_INTERVAL_SEEK_BAR_MS } from '../../config';
 import { BORDER_COLORS, BORDER_RADIUS_PX, FONT_SIZE, SURFACE_COLORS, TEXT_COLORS } from '../../theme';
 
 import { formatTime } from './formatTime';
+import KillMarks from './KillMarks';
 
 const CONTAINER_SX = { position: 'relative', px: 2 };
 
-export default function SeekBar({ ticks, tickStore, tickInterval, disabled, onSeek, playing }) {
+export default function SeekBar({ blob, library, ticks, tickStore, tickInterval, disabled, onSeek, playing }) {
   const containerRef = useRef(null);
   const lastProgressUpdateRef = useRef(0);
 
@@ -115,6 +116,8 @@ export default function SeekBar({ ticks, tickStore, tickInterval, disabled, onSe
         value={sliderValue}
         sx={sliderSx}
       />
+
+      {blob !== null && <KillMarks blob={blob} library={library} ticks={ticks} />}
 
       {hoverTick !== null && (
         <Box

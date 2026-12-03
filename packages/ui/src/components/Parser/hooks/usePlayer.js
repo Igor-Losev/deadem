@@ -53,6 +53,7 @@ export default function usePlayer(library, onLibraryChange, updatesEnabled = tru
   const [ contentVersion, setContentVersion ] = useState(0);
   const [ playerError, setPlayerError ] = useState(INITIAL_PLAYER_ERROR);
   const [ loading, setLoading ] = useState(null);
+  const [ loadedBlob, setLoadedBlob ] = useState(null);
   const [ undetectedBlob, setUndetectedBlob ] = useState(null);
 
   const playerRef = useRef(null);
@@ -92,6 +93,7 @@ export default function usePlayer(library, onLibraryChange, updatesEnabled = tru
     setContentVersion(0);
     setPlayerError(INITIAL_PLAYER_ERROR);
     setLoading(null);
+    setLoadedBlob(null);
     setUndetectedBlob(null);
 
     if (fileInputRef.current) {
@@ -248,6 +250,7 @@ export default function usePlayer(library, onLibraryChange, updatesEnabled = tru
 
       setTicks({ first: newPlayer.getFirstTick(), last: newPlayer.getLastTick() });
       setContentVersion((version) => version + 1);
+      setLoadedBlob(blob);
       setLoading(null);
     } catch (err) {
       if (loadRequestIdRef.current !== requestId) {
@@ -412,7 +415,7 @@ export default function usePlayer(library, onLibraryChange, updatesEnabled = tru
   const demo = player?.getDemo() ?? null;
 
   return {
-    demo, fileName, fileHeader, loading, undetectedBlob, playing, rate, seeking, ticks, tickStore: tickStoreRef.current, contentVersion, playerError,
+    demo, fileName, fileHeader, loading, loadedBlob, undetectedBlob, playing, rate, seeking, ticks, tickStore: tickStoreRef.current, contentVersion, playerError,
     fileInputRef, historyRef, entityDiffRef, stringTableDiffRef, userCommandDiffRef,
     clearPlayerError, refreshContent,
     handleFileChanged, handleFileOpened, handleLibrarySelected, handleUrlOpened, handleResetClicked,

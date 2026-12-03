@@ -1,5 +1,7 @@
 import { amber, blueGrey, cyan, deepOrange, green, orange, red } from '@mui/material/colors';
 
+export const DEADLOCK_PLAYER_CLASS = 'CCitadelPlayerController';
+
 const PLAYER_FIELDS = {
   m_iDeaths: 'm_PlayerDataGlobal.m_iDeaths',
   m_iGoldNetWorth: 'm_PlayerDataGlobal.m_iGoldNetWorth',
@@ -41,7 +43,7 @@ export function getDeadlockPlayers(demo) {
 
   const players = [];
 
-  for (const entity of demo.getEntitiesByClassNameIterator('CCitadelPlayerController')) {
+  for (const entity of demo.getEntitiesByClassNameIterator(DEADLOCK_PLAYER_CLASS)) {
     players.push(readPlayer(entity));
   }
 
@@ -52,6 +54,10 @@ export function getDeadlockTeam(player) {
   return player?.m_iTeamNum ?? null;
 }
 
-export function getDeadlockPlayerKey(player, fallback) {
-  return player.m_iszPlayerName || fallback;
+export function getDeadlockPlayerKey(player) {
+  return player.handle;
+}
+
+export function getDeadlockKills(player) {
+  return player.m_iPlayerKills ?? 0;
 }

@@ -34,6 +34,9 @@ export default defineConfig(({ command, mode }) => {
                     changeOrigin: true
                 }
             }
+        },
+        worker: {
+            format: 'es'
         }
     };
 });

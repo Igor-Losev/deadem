@@ -10,9 +10,7 @@ import { compare } from './../../utils';
 
 import { useCurrentTick } from './../../tickStore';
 
-import { CS2_COLUMNS, getCs2PlayerKey, getCs2Players, getCs2Team } from './helpers/cs2Players';
-import { DEADLOCK_COLUMNS, getDeadlockPlayerKey, getDeadlockPlayers, getDeadlockTeam } from './helpers/deadlockPlayers';
-import { DOTA_COLUMNS, getDotaPlayerKey, getDotaPlayers, getDotaTeam } from './helpers/dotaPlayers';
+import getGameAdapter from './helpers/gameAdapters';
 
 const TEAM_ROW_COLORS = Object.fromEntries(Object.entries(TEAM_COLORS).map(([ team, color ]) => [ team, {
   bg: alpha(color, 0.08),
@@ -24,42 +22,13 @@ const PLAYER_LINK_STYLE = { ...ENTITY_LINK_STYLE, color: 'inherit', textDecorati
 
 const FALLBACK_COLOR = { bg: 'transparent', border: BORDER_COLORS.strong, hover: ROW_COLORS.hover };
 
-const DOTA_ADAPTER = {
-  columns: DOTA_COLUMNS,
-  getPlayers: getDotaPlayers,
-  getTeam: getDotaTeam,
-  getKey: getDotaPlayerKey
-};
-
-const DEADLOCK_ADAPTER = {
-  columns: DEADLOCK_COLUMNS,
-  getPlayers: getDeadlockPlayers,
-  getTeam: getDeadlockTeam,
-  getKey: getDeadlockPlayerKey
-};
-
-const CS2_ADAPTER = {
-  columns: CS2_COLUMNS,
-  getPlayers: getCs2Players,
-  getTeam: getCs2Team,
-  getKey: getCs2PlayerKey
-};
-
-function getAdapter(library) {
-  switch (library?.gameCode) {
-    case 'dota2': return DOTA_ADAPTER;
-    case 'cs2': return CS2_ADAPTER;
-    default: return DEADLOCK_ADAPTER;
-  }
-}
-
 function MatchSummary({ active, demo, library, onEntityOpen, seeking, tickStore, contentVersion }) {
   const [orderBy, setOrderBy] = useState('Team');
   const [order, setOrder] = useState('asc');
 
   const tick = useCurrentTick(tickStore, active && !seeking);
 
-  const adapter = useMemo(() => getAdapter(library), [library]);
+  const adapter = useMemo(() => getGameAdapter(library), [library]);
   const players = useMemo(() => adapter.getPlayers(demo), [adapter, demo, tick, contentVersion]);
 
   const sortedPlayers = useMemo(() => {
@@ -116,7 +85,7 @@ function MatchSummary({ active, demo, library, onEntityOpen, seeking, tickStore,
 
           return (
             <TableRow
-              key={adapter.getKey(player, index)}
+              key={adapter.getKey(player)}
               sx={{
                 bgcolor: color.bg,
                 borderTop: isNewTeam && index > 0 ? `2px solid ${color.border}` : undefined,

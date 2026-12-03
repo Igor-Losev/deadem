@@ -8,7 +8,7 @@ const loadedLibraryPromises = new Map();
  */
 export default function loadLibraryModule(library) {
   if (typeof window === 'undefined') {
-    throw new Error('Window is unavailable');
+    return importInWorker(library);
   }
 
   const existingLibrary = window.deadem?.[library.key];
@@ -28,6 +28,16 @@ export default function loadLibraryModule(library) {
   loadedLibraryPromises.set(library.key, promise);
 
   return promise;
+}
+
+/**
+ * @param {object} library
+ * @returns {Promise<object>}
+ */
+async function importInWorker(library) {
+  await import(/* @vite-ignore */ getLibraryScriptUrl(library));
+
+  return globalThis.deadem[library.key];
 }
 
 /**

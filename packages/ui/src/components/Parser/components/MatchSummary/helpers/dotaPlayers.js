@@ -1,5 +1,7 @@
 import { amber, blue, blueGrey, cyan, deepOrange, green, orange, purple, red } from '@mui/material/colors';
 
+export const DOTA_PLAYER_CLASS = 'CDOTA_PlayerResource';
+
 const RADIANT_TEAM = 2;
 const DIRE_TEAM = 3;
 const TEAM_SIZE = 5;
@@ -24,7 +26,7 @@ function findScoreboardEntity(demo) {
     return null;
   }
 
-  for (const entity of demo.getEntitiesByClassNameIterator('CDOTA_PlayerResource')) {
+  for (const entity of demo.getEntitiesByClassNameIterator(DOTA_PLAYER_CLASS)) {
     if (entity.hasField('m_vecPlayerTeamData') && entity.hasField('m_vecPlayerData')) {
       return entity;
     }
@@ -126,6 +128,10 @@ export function getDotaTeam(player) {
   return player?.team ?? null;
 }
 
-export function getDotaPlayerKey(player, fallback) {
-  return player.playerName || fallback;
+export function getDotaPlayerKey(player) {
+  return player.index;
+}
+
+export function getDotaKills(player) {
+  return player.kills;
 }

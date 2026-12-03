@@ -119,7 +119,7 @@ export default function Parser({ isVisible = true, openRequest = null }) {
   const summaryActive = tabs[activeTab].key === 'summary';
 
   const {
-    demo, fileName, fileHeader, loading, undetectedBlob, playing, rate, seeking, ticks, tickStore, contentVersion, playerError,
+    demo, fileName, fileHeader, loading, loadedBlob, undetectedBlob, playing, rate, seeking, ticks, tickStore, contentVersion, playerError,
     fileInputRef, historyRef, entityDiffRef, stringTableDiffRef, userCommandDiffRef,
     clearPlayerError, refreshContent,
     handleFileChanged, handleFileOpened, handleLibrarySelected, handleUrlOpened, handleResetClicked,
@@ -286,9 +286,11 @@ export default function Parser({ isVisible = true, openRequest = null }) {
             </Box>
 
             <BottomBar
+              blob={loadedBlob}
               demo={demo}
               gameInfo={gameInfo}
               height={BOTTOM_BAR_HEIGHT}
+              library={library}
               onNextTick={handleNextTick}
               onPauseClick={handlePauseClicked}
               onPlayClick={handlePlayClicked}

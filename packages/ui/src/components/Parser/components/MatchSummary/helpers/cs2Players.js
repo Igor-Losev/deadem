@@ -1,5 +1,7 @@
 import { amber, blueGrey, deepOrange, green, orange, purple, red } from '@mui/material/colors';
 
+export const CS2_PLAYER_CLASS = 'CCSPlayerController';
+
 const TEAM_T = 2;
 const TEAM_CT = 3;
 
@@ -80,7 +82,7 @@ export function getCs2Players(demo) {
 
   const players = [];
 
-  for (const entity of demo.getEntitiesByClassNameIterator('CCSPlayerController')) {
+  for (const entity of demo.getEntitiesByClassNameIterator(CS2_PLAYER_CLASS)) {
     const name = entity.getField('m_iszPlayerName');
     const team = entity.getField('m_iTeamNum');
 
@@ -98,6 +100,10 @@ export function getCs2Team(player) {
   return player?.m_iTeamNum ?? null;
 }
 
-export function getCs2PlayerKey(player, fallback) {
-  return player.m_iszPlayerName || fallback;
+export function getCs2PlayerKey(player) {
+  return player.handle;
+}
+
+export function getCs2Kills(player) {
+  return STAT('m_iKills')(player);
 }
