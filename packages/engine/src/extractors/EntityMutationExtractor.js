@@ -56,6 +56,10 @@ class EntityMutationExtractor {
             values[i] = serializer.getDecoderForFieldPathId(id)(this._bitReader);
         }
 
+        if (this._bitReader.getUnreadCount() < 0) {
+            throw new Error('Entity field values overran buffer');
+        }
+
         return new EntityMutationBatch(ids, values);
     }
 
@@ -72,6 +76,10 @@ class EntityMutationExtractor {
 
         for (let i = 0; i < ids.length; i++) {
             entity.updateByFieldPathId(ids[i], serializer.getDecoderForFieldPathId(ids[i])(this._bitReader));
+        }
+
+        if (this._bitReader.getUnreadCount() < 0) {
+            throw new Error('Entity field values overran buffer');
         }
     }
 
@@ -91,6 +99,10 @@ class EntityMutationExtractor {
             const decoder = serializer.getDecoderForFieldPathId(ids[i]);
 
             decoder(this._bitReader);
+        }
+
+        if (this._bitReader.getUnreadCount() < 0) {
+            throw new Error('Entity field values overran buffer');
         }
     }
 }

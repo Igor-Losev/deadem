@@ -2,10 +2,11 @@
 
 import FieldPathOperation from '../data/enums/FieldPathOperation.js';
 
-import HuffmanTree from '../data/fields/path/HuffmanTree.js';
 import FieldPathBuilder from '../data/fields/path/FieldPathBuilder.js';
+import HuffmanTree from '../data/fields/path/HuffmanTree.js';
 
 const HUFFMAN_TREE_DEPTH = HuffmanTree.DEPTH;
+const MAXIMUM_FIELD_PATHS = 65536;
 const OPERATIONS = HuffmanTree.OPERATIONS;
 const BITS_TABLE = HuffmanTree.PRECALCULATED_TABLE.bits;
 const OPS_TABLE = HuffmanTree.PRECALCULATED_TABLE.operations;
@@ -51,6 +52,11 @@ class FieldPathExtractor {
             const code = bitReader.readBitsAsUInt(bits);
 
             const bitsUsed = BITS_TABLE[code];
+
+            if (bitsUsed > bits) {
+                throw new Error(`Truncated field path Huffman code: needed [ ${bitsUsed} ] bit(s), only [ ${bits} ] left`);
+            }
+
             const operation = OPERATIONS[OPS_TABLE[code]];
 
             bitReader.moveBack(bits - bitsUsed);
@@ -59,9 +65,17 @@ class FieldPathExtractor {
                 break;
             }
 
+            if (count >= MAXIMUM_FIELD_PATHS) {
+                throw new Error(`Entity field path count exceeds maximum [ ${MAXIMUM_FIELD_PATHS} ]`);
+            }
+
             /** @type {Function} */ (operation.executor)(bitReader, builder);
 
             ids[count++] = builder.build().id;
+        }
+
+        if (bitReader.getUnreadCount() < 0) {
+            throw new Error('Field path payload overran buffer');
         }
 
         ids.length = count;
