@@ -4,14 +4,14 @@ import { useState } from 'react';
 
 import useCutter from '../../hooks/useCutter';
 import saveFile from '../../saveFile';
-import { COLORS, FONT_SIZE, ICON_SIZE, LINK_BUTTON_SX, POPUP_SX } from '../../theme';
+import { BAR_PANEL_SX, COLORS, FONT_SIZE, ICON_SIZE, LINK_BUTTON_SX, POPUP_SX } from '../../theme';
 
 import { getClipRange } from './clip';
 import { formatTime } from './formatTime';
 import TeamDot from './TeamDot';
 import { getTeamPlayers, TEAMS } from './teams';
 
-const PANEL_SX = { ...POPUP_SX, bottom: 'calc(100% + 8px)', position: 'absolute', right: 0, width: 320 };
+const PANEL_SX = { ...POPUP_SX, ...BAR_PANEL_SX, right: '-1px' };
 const NOTE_SX = { display: 'flex', gap: 1 };
 const RANGE_SX = { display: 'grid', gap: 1.5, gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' };
 const LABEL_SX = { display: 'flex', justifyContent: 'space-between', mb: 0.5 };

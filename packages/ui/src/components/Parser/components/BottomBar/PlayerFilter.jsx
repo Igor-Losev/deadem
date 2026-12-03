@@ -1,33 +1,60 @@
-import { Box, ListItemButton, Typography } from '@mui/material';
+import { Box, SvgIcon } from '@mui/material';
 
-import { BORDER_RADIUS_PX, FONT_SIZE } from '../../theme';
+import Navigation from '../../../Navigation/Navigation';
+import { EVENT_TYPES } from '../../eventTypes';
+import { FONT_SIZE, ICON_SIZE, TEXT_COLORS } from '../../theme';
+import ListRow from '../ListRow';
 
+import getSelectedTracks from './getSelectedTracks';
 import TeamDot from './TeamDot';
 import { getTeamPlayers, TEAMS } from './teams';
 
-const TEAMS_SX = { display: 'grid', gap: 1, gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' };
-const PLAYER_SX = { borderRadius: `${BORDER_RADIUS_PX.small}px`, pl: 3, pr: 1 };
-const TEAM_SX = { ...PLAYER_SX, pl: 1 };
+const TAB_SX = { fontSize: FONT_SIZE.md, minHeight: 40, py: 0 };
+const TABS_PROPS = { sx: { minHeight: 40 }, variant: 'fullWidth' };
+const LIST_SX = { borderBottom: 1, borderColor: 'divider', py: 0.5 };
+const ROW_STYLE = { alignItems: 'center', display: 'flex', fontSize: FONT_SIZE.md, lineHeight: '24px', padding: '3px 16px' };
+const HEADER_STYLE = { ...ROW_STYLE, color: TEXT_COLORS.tertiary };
+const NAME_STYLE = { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
+const COUNT_STYLE = { display: 'flex', fontVariantNumeric: 'tabular-nums', justifyContent: 'flex-end', width: 40 };
 
-export default function PlayerFilter({ onChange, selection, tracks }) {
-  const getIsSelected = ({ key, team }) => key === selection.key && team === selection.team;
+function countEvents(tracks, type) {
+  return tracks.reduce((count, track) => track.type === type ? count + track.ticks.length : count, 0);
+}
+
+export default function PlayerFilter({ onChange, selection, tracks, types }) {
+  const teamIndex = TEAMS.findIndex(({ team }) => team === selection.team);
+  const team = TEAMS[teamIndex];
+
+  const tabs = TEAMS.map((item) => ({
+    key: `events-team-${item.team}`,
+    props: { label: <span><TeamDot team={item.team} />{item.name}</span>, sx: TAB_SX }
+  }));
 
   return (
-    <Box sx={TEAMS_SX}>
-      {TEAMS.map((team) => (
-        <div key={team.team}>
-          <ListItemButton dense onClick={() => onChange(team)} selected={getIsSelected(team)} sx={TEAM_SX}>
-            <TeamDot team={team.team} />
-            <Typography fontSize={FONT_SIZE.md} fontWeight={600}>{team.name}</Typography>
-          </ListItemButton>
+    <>
+      <Navigation active={teamIndex} onChange={(event, index) => onChange(TEAMS[index])} tabs={tabs} tabsProps={TABS_PROPS} />
 
-          {getTeamPlayers(tracks, team.team).map((player) => (
-            <ListItemButton dense key={player.key} onClick={() => onChange(player)} selected={getIsSelected(player)} sx={PLAYER_SX}>
-              <Typography fontSize={FONT_SIZE.md} noWrap>{player.name}</Typography>
-            </ListItemButton>
+      <Box sx={LIST_SX}>
+        <div style={HEADER_STYLE}>
+          <span style={NAME_STYLE}>Player</span>
+          {types.map((type) => (
+            <span key={type} style={COUNT_STYLE} title={EVENT_TYPES[type].title}>
+              <SvgIcon sx={{ color: EVENT_TYPES[type].color, fontSize: ICON_SIZE.sm }}><path d={EVENT_TYPES[type].icon} /></SvgIcon>
+            </span>
           ))}
         </div>
-      ))}
-    </Box>
+
+        {[ team, ...getTeamPlayers(tracks, team.team) ].map((option) => {
+          const name = option === team ? 'All players' : option.name;
+
+          return (
+            <ListRow key={option.key ?? 'team'} onClick={() => onChange(option)} selected={option.key === selection.key} style={ROW_STYLE}>
+              <span style={NAME_STYLE} title={name}>{name}</span>
+              {types.map((type) => <span key={type} style={COUNT_STYLE}>{countEvents(getSelectedTracks(tracks, option), type)}</span>)}
+            </ListRow>
+          );
+        })}
+      </Box>
+    </>
   );
 }

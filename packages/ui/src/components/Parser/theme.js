@@ -113,6 +113,8 @@ export const TOOLBAR_BUTTON_SX = {
   '&:hover': { backgroundColor: ROW_COLORS.hover, borderColor: BORDER_COLORS.strong, color: 'text.primary' }
 };
 
+export const BAR_PANEL_SX = { backgroundColor: SURFACE_COLORS.raised, bottom: 'calc(100% + 8px)', position: 'absolute', width: 320 };
+
 export const LINK_BUTTON_SX = {
   background: 'none',
   border: 0,

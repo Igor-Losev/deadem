@@ -47,7 +47,8 @@ const HINT_SX = {
   pointerEvents: 'none',
   position: 'absolute',
   top: -28,
-  whiteSpace: 'nowrap'
+  whiteSpace: 'nowrap',
+  zIndex: 1
 };
 
 export default function SeekBar({ clip, ticks, tickStore, tickInterval, tracks, disabled, onSeek, playing }) {
