@@ -16,7 +16,7 @@ import getGame from '../../games/getGame';
 import useTimeline from '../../hooks/useTimeline';
 import { BORDER_RADIUS_PX, TOOLBAR_BUTTON_SX } from '../../theme';
 
-const CONTROLS_SX = { alignItems: 'center', display: 'flex', gap: 2, overflowX: 'auto', px: 1 };
+const CONTROLS_SX = { alignItems: 'center', display: 'flex', gap: 2, overflowX: 'auto', px: 2 };
 const SIDE_SX = { alignItems: 'center', display: 'flex', flex: 1, gap: 2, justifyContent: 'space-between' };
 const DEFAULT_TICKS = { first: -1, last: -1 };
 
@@ -139,7 +139,7 @@ function BottomBar({
           <Box sx={SIDE_SX}>
             <TimeDisplay tickStore={tickStore} tickInterval={tickInterval} loaded={loaded} last={ticks.last} />
 
-            <Box display='flex' gap={0.5}>
+            <Box display='flex' gap={1}>
               <PlaybackSpeed disabled={!loaded || seeking} onRateChange={onRateChange} rate={rate} />
               <Button color='inherit' disabled={!loaded || tickInterval === null} onClick={handleClipToggled} startIcon={<ContentCutIcon />} sx={TOOLBAR_BUTTON_SX}>
                 Clip

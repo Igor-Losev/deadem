@@ -102,13 +102,15 @@ export const POPUP_SX = {
 export const POPUP_TITLE_SX = { color: 'text.primary', fontSize: FONT_SIZE.lg, fontWeight: 600 };
 
 export const TOOLBAR_BUTTON_SX = {
+  backgroundColor: SURFACE_COLORS.header,
+  border: `1px solid ${BORDER_COLORS.subtle}`,
   color: 'text.secondary',
   fontSize: FONT_SIZE.md,
   height: 32,
   minWidth: 0,
   px: 1.25,
   textTransform: 'none',
-  '&:hover': { color: 'text.primary' }
+  '&:hover': { backgroundColor: ROW_COLORS.hover, borderColor: BORDER_COLORS.strong, color: 'text.primary' }
 };
 
 export const LINK_BUTTON_SX = {
