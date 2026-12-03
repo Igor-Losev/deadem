@@ -83,7 +83,7 @@ function MatchSummary({ active, demo, library, onEntityOpen, seeking, tickStore,
   };
 
   if (!players.length) {
-    return <EmptyState icon={PeopleOutlineIcon} text='No player data available' />;
+    return <EmptyState icon={PeopleOutlineIcon} text='No players at this tick. Press Play or move the timeline forward.' />;
   }
 
   let previousTeam = null;

@@ -33,7 +33,7 @@ function getChangedFieldNames(entityDiff, entity) {
   return names;
 }
 
-export default function EntityExplorer({ demo, contentVersion, entityDiff, openRequest }) {
+export default function EntityExplorer({ demo, contentVersion, entityDiff, onEntityOpen, openRequest }) {
   const [selectedEntityId, setSelectedEntityId] = useState(null);
   const [copied, setCopied] = useState(false);
   const [filter, setFilter] = useState('');
@@ -50,7 +50,7 @@ export default function EntityExplorer({ demo, contentVersion, entityDiff, openR
     : null;
 
   const typedFields = useMemo(
-    () => selectedEntity === null ? [] : buildTypedFields(selectedEntity),
+    () => selectedEntity === null ? [] : buildTypedFields(demo, selectedEntity),
     [selectedEntity, contentVersion]
   );
 
@@ -133,7 +133,7 @@ export default function EntityExplorer({ demo, contentVersion, entityDiff, openR
       <Box color='text.primary' display='flex' minHeight={0}>
         <EmptyState
           icon={CategoryIcon}
-          text='No entities available'
+          text='No entities at this tick. Press Play or move the timeline forward.'
         />
       </Box>
     );
@@ -173,7 +173,7 @@ export default function EntityExplorer({ demo, contentVersion, entityDiff, openR
             typedFields={typedFields}
             copied={copied}
             onCopy={handleCopyClicked}
-            onHandleClick={openEntity}
+            onHandleClick={onEntityOpen}
           />
         ) : (
           <EmptyState

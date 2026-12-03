@@ -12,8 +12,6 @@ import PanelToolbar from './../PanelToolbar';
 import { COLORS, ENTITY_LINK_STYLE, FONT_MONO, FONT_SIZE, TEXT_COLORS, TYPE_BADGE_STYLE } from './../../theme';
 import { jsonReplacer } from './../../utils';
 
-import { isHandleField } from './entities';
-
 const ROW_STYLE = {
   alignItems: 'baseline',
   display: 'flex',
@@ -156,7 +154,7 @@ export default function EntityDetails({ changedFieldNames, entity, typedFields, 
         {fields.map((field) => {
           const changed = changedFieldNames.has(field.key);
 
-          const value = isHandleField(field) ? (
+          const value = field.linked ? (
             <span
               onClick={() => onHandleClick(field.value)}
               style={ENTITY_LINK_STYLE}

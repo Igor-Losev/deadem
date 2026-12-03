@@ -44,14 +44,13 @@ function ModeLabel({ diff, label }) {
   );
 }
 
-export default function DiffExplorer({ demo, entityDiff, onEntityOpen, stringTableDiff, userCommandDiff }) {
-  const [modeIndex, setModeIndex] = useState(0);
+export default function DiffExplorer({ activeMode, demo, entityDiff, onEntityOpen, onModeChange, stringTableDiff, userCommandDiff }) {
   const [filter, setFilter] = useState('');
 
   const deferredFilter = useDeferredValue(filter);
 
-  if (entityDiff.tick < 0 && stringTableDiff.tick < 0) {
-    return <EmptyState icon={InboxOutlinedIcon} text='Step or seek to capture changes for the current tick' />;
+  if (entityDiff.tick < 0) {
+    return <EmptyState icon={InboxOutlinedIcon} text='No changes at this tick. Press Play or move the timeline forward.' />;
   }
 
   const modes = [
@@ -63,7 +62,7 @@ export default function DiffExplorer({ demo, entityDiff, onEntityOpen, stringTab
     modes.push({ diff: userCommandDiff, key: 'usercommands' });
   }
 
-  const activeIndex = Math.min(modeIndex, modes.length - 1);
+  const activeIndex = Math.max(0, modes.findIndex((entry) => entry.key === activeMode));
   const { diff, key } = modes[activeIndex];
   const mode = MODES[key];
 
@@ -79,7 +78,7 @@ export default function DiffExplorer({ demo, entityDiff, onEntityOpen, stringTab
       <Navigation
         actions={diff.tick >= 0 ? <Box sx={TICK_BOX_SX}><span style={TICK_STYLE}>{tickLabel}</span></Box> : null}
         active={activeIndex}
-        onChange={(event, value) => setModeIndex(value)}
+        onChange={(event, value) => onModeChange(modes[value].key)}
         tabs={modeTabs}
         tabsProps={MODE_TABS_PROPS}
       />

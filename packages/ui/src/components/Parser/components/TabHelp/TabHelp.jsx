@@ -81,9 +81,8 @@ function getNoteText(tabKey, tabKeys, code, packets, tab, stateTabs) {
     case 'diff':
       return (
         <>
-          What the last step or seek changed: {tab('entities')} from {packets('svc_PacketEntities')}, {tab('stringtables')} from {packets('svc_UpdateStringTable')}
+          What changed at the current tick: {tab('entities')} from {packets('svc_PacketEntities')}, {tab('stringtables')} from {packets('svc_UpdateStringTable')}
           {hasUserCommands && <>, {tab('usercommands')} from {packets('svc_UserCmds')}</>}.
-          Changes are captured only while Diff or Entities is open.
         </>
       );
     default:

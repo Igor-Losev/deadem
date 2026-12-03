@@ -11,7 +11,7 @@ export function matchesNumericFilter(entity, digits) {
 
 const NULL_HANDLE = 0xFFFFFF;
 
-export function isHandleField(field) {
+function isHandleField(field) {
   if (typeof field.value !== 'number' || field.value === NULL_HANDLE || field.type === null) {
     return false;
   }
@@ -46,7 +46,7 @@ export function stringifyEntity(entity) {
   return JSON.stringify(entity.unpackFlattened(), jsonReplacer, 2);
 }
 
-export function buildTypedFields(entity) {
+export function buildTypedFields(demo, entity) {
   const typeMap = buildTypeMap(entity.class);
   const fields = entity.unpackFlattened();
   const entries = [];
@@ -54,11 +54,11 @@ export function buildTypedFields(entity) {
   for (const key of Object.keys(fields)) {
     const normalized = normalizeFieldKey(key);
 
-    entries.push({
-      key,
-      type: typeMap.get(normalized) ?? null,
-      value: fields[key]
-    });
+    const field = { key, type: typeMap.get(normalized) ?? null, value: fields[key] };
+
+    field.linked = isHandleField(field) && demo.getEntityByHandle(field.value) !== null;
+
+    entries.push(field);
   }
 
   return entries;

@@ -22,6 +22,7 @@ const COLUMNS = [
   { header: 'Type', value: (packet) => packet.type.code, selector: (packet) => packet.type.code }
 ];
 
+const BYTES_PREVIEW_LENGTH = 256;
 const COLLAPSED_TYPE_COUNT = 3;
 
 const ROW_SX = { cursor: 'pointer', '&.expanded > td': { borderBottom: 'unset' } };
@@ -44,7 +45,15 @@ function matchesFilter(packet, lowerFilter) {
   return messages.some((message) => message.type.code.toLowerCase().includes(lowerFilter));
 }
 
-function stringifyPacket(packet) {
+function previewReplacer(key, value) {
+  if (value instanceof Uint8Array && value.length > BYTES_PREVIEW_LENGTH) {
+    return `${jsonReplacer(key, value.subarray(0, BYTES_PREVIEW_LENGTH))} … (${value.length.toLocaleString('en-US')} bytes)`;
+  }
+
+  return jsonReplacer(key, value);
+}
+
+function stringifyPacket(packet, replacer) {
   let data;
 
   if (packet.type.heavy) {
@@ -69,7 +78,7 @@ function stringifyPacket(packet) {
     tick: packet.tick,
     type: packet.type.code,
     data
-  }, jsonReplacer, 2);
+  }, replacer, 2);
 }
 
 function getMessageTypeSummary(packet) {
@@ -122,7 +131,7 @@ function getBreakdownGridSx(typeCount) {
   };
 }
 
-function MessageGrid({ onTabOpen, summary }) {
+function MessageGrid({ hasDiff, onDiffOpen, onTabOpen, summary }) {
   return (
     <Box sx={getBreakdownGridSx(summary.length)}>
       {summary.map((row) => {
@@ -133,8 +142,14 @@ function MessageGrid({ onTabOpen, summary }) {
             <Typography sx={BREAKDOWN_COUNT_SX}>{row.count.toLocaleString('en-US')}</Typography>
             <Typography sx={BREAKDOWN_CODE_SX} title={row.code}>{row.code}</Typography>
             {target !== null && (
-              <Box component='button' onClick={() => onTabOpen(target)} sx={TARGET_LINK_SX} title={`The engine builds ${TAB_LABELS[target]} from this message`} type='button'>
-                → {TAB_LABELS[target]}
+              <Box
+                component='button'
+                onClick={() => hasDiff ? onDiffOpen(target) : onTabOpen(target)}
+                sx={TARGET_LINK_SX}
+                title={hasDiff ? `Show what changed in ${TAB_LABELS[target]} at this tick` : `The engine builds ${TAB_LABELS[target]} from this message`}
+                type='button'
+              >
+                → {TAB_LABELS[hasDiff ? 'diff' : target]}
               </Box>
             )}
           </Box>
@@ -173,7 +188,7 @@ function MessagesCell({ expanded, lowerFilter, summary }) {
   );
 }
 
-const PacketTable = memo(function PacketTable({ expandedSequences, lowerFilter, onOpen, onSort, onTabOpen, onToggle, order, orderBy, packets }) {
+const PacketTable = memo(function PacketTable({ diffTick, expandedSequences, lowerFilter, onDiffOpen, onOpen, onSort, onTabOpen, onToggle, order, orderBy, packets }) {
   return (
     <Table size='small' stickyHeader>
       <TableHead>
@@ -226,7 +241,7 @@ const PacketTable = memo(function PacketTable({ expandedSequences, lowerFilter, 
                 {expanded && (
                   <TableRow>
                     <TableCell colSpan={COLUMNS.length + 2} sx={BREAKDOWN_CELL_SX}>
-                      <MessageGrid onTabOpen={onTabOpen} summary={summary} />
+                      <MessageGrid hasDiff={demoPacket.tick === diffTick} onDiffOpen={onDiffOpen} onTabOpen={onTabOpen} summary={summary} />
                     </TableCell>
                   </TableRow>
                 )}
@@ -247,7 +262,7 @@ const PacketTable = memo(function PacketTable({ expandedSequences, lowerFilter, 
   );
 });
 
-export default function PacketExplorer({ exampleMessageType, filterRequest, history, onTabOpen }) {
+export default function PacketExplorer({ diffTick, exampleMessageType, filterRequest, history, onDiffOpen, onTabOpen }) {
   const [packet, setPacket] = useState(null);
   const [orderBy, setOrderBy] = useState('Tick');
   const [order, setOrder] = useState('desc');
@@ -273,7 +288,8 @@ export default function PacketExplorer({ exampleMessageType, filterRequest, hist
     });
   }, [history, orderBy, order, lowerFilter]);
 
-  const stringifiedPacket = useMemo(() => packet === null ? '' : stringifyPacket(packet), [packet]);
+  const packetJson = useMemo(() => packet === null ? '' : stringifyPacket(packet, jsonReplacer), [packet]);
+  const packetPreview = useMemo(() => packet === null ? '' : stringifyPacket(packet, previewReplacer), [packet]);
 
   const handleModalClosed = () => setPacket(null);
 
@@ -309,8 +325,10 @@ export default function PacketExplorer({ exampleMessageType, filterRequest, hist
 
       <Box flex={1} minHeight={0} overflow='auto'>
         <PacketTable
+          diffTick={diffTick}
           expandedSequences={expandedSequences}
           lowerFilter={lowerFilter}
+          onDiffOpen={onDiffOpen}
           onOpen={setPacket}
           onSort={handleSort}
           onTabOpen={onTabOpen}
@@ -323,7 +341,7 @@ export default function PacketExplorer({ exampleMessageType, filterRequest, hist
 
       {packet && (
         <DetailModal
-          copyText={stringifiedPacket}
+          copyText={packetJson}
           details={[ [ 'tick', packet.tick ], [ 'seq', packet.sequence ] ]}
           onClose={handleModalClosed}
           title={packet.type.code}
@@ -333,10 +351,12 @@ export default function PacketExplorer({ exampleMessageType, filterRequest, hist
               color: TEXT_COLORS.primary,
               fontSize: FONT_SIZE.sm,
               lineHeight: 1.65,
-              margin: 0
+              margin: 0,
+              overflowWrap: 'anywhere',
+              whiteSpace: 'pre-wrap'
             }}
           >
-            {stringifiedPacket && <HighlightedJson json={stringifiedPacket} />}
+            <HighlightedJson json={packetPreview} />
           </pre>
         </DetailModal>
       )}

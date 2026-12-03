@@ -3,6 +3,7 @@ import { amber, blue, blueGrey, cyan, deepOrange, green, orange, purple, red } f
 const RADIANT_TEAM = 2;
 const DIRE_TEAM = 3;
 const TEAM_SIZE = 5;
+const NULL_HANDLE = 0xFFFFFF;
 
 export const DOTA_COLUMNS = [
   { header: 'Player', value: (player) => player.playerName ?? '', selector: (player) => player.playerName },
@@ -38,18 +39,20 @@ function readArrayField(entity, field, index) {
   return (key, fallback) => entity.getField(`${prefix}${key}`) ?? fallback;
 }
 
-function readTeamRows(entity) {
+function readTeamRows(demo, entity) {
   const length = entity.getField('m_vecPlayerTeamData')?.length ?? 0;
   const rows = [];
 
   for (let index = 0; index < length; index += 1) {
     const read = readArrayField(entity, 'm_vecPlayerTeamData', index);
     const team = index < TEAM_SIZE ? RADIANT_TEAM : DIRE_TEAM;
+    const hero = demo.getEntityByHandle(read('m_hSelectedHero', NULL_HANDLE));
 
     rows.push({
       assists: read('m_iAssists', 0),
       bountyRunes: read('m_iBountyRunes', 0),
       deaths: read('m_iDeaths', 0),
+      handle: hero?.handle,
       heroId: read('m_nSelectedHeroID', null),
       index,
       kills: read('m_iKills', 0),
@@ -96,7 +99,7 @@ export function getDotaPlayers(demo) {
     return [];
   }
 
-  const teamRows = readTeamRows(entity);
+  const teamRows = readTeamRows(demo, entity);
   const playerRows = readPlayerRows(entity);
 
   const playerQueues = new Map();

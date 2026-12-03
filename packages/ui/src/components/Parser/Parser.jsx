@@ -60,7 +60,6 @@ const TABS = [
   },
   {
     key: 'entities',
-    capturesDiff: true,
     overflow: null,
     updatesWhenPaused: true,
     props: { icon: <CategoryIcon />, label: TAB_LABELS.entities, sx: TAB_STYLE }
@@ -79,7 +78,6 @@ const TABS = [
   },
   {
     key: 'diff',
-    capturesDiff: true,
     overflow: null,
     updatesWhenPaused: true,
     props: { icon: <CompareArrowsIcon />, label: TAB_LABELS.diff, sx: TAB_STYLE }
@@ -104,6 +102,7 @@ function TabPanel({ active, children }) {
 export default function Parser({ isVisible = true, library, onLibraryChange, openRequest = null }) {
   const [tabIndex, setTabIndex] = useState(0);
   const [frozen, setFrozen] = useState(false);
+  const [diffMode, setDiffMode] = useState('entities');
   const [entityOpenRequest, setEntityOpenRequest] = useState(null);
   const [packetFilterRequest, setPacketFilterRequest] = useState(null);
 
@@ -120,12 +119,12 @@ export default function Parser({ isVisible = true, library, onLibraryChange, ope
   const {
     demo, fileName, fileHeader, loading, playing, rate, seeking, ticks, tickStore, contentVersion, playerError,
     fileInputRef, historyRef, entityDiffRef, stringTableDiffRef, userCommandDiffRef,
-    clearPlayerError,
+    clearPlayerError, refreshContent,
     handleFileChanged, handleUrlOpened, handleResetClicked,
     handlePlayClicked, handlePauseClicked, handleRateChange,
     handleNextTick, handlePrevTick, handleSeek,
     handleSeekToStart, handleSeekToEnd
-  } = usePlayer(library, isVisible && !(frozen && summaryActive), isVisible && tabs[activeTab].capturesDiff === true);
+  } = usePlayer(library, isVisible && !(frozen && summaryActive));
 
   const handledOpenRequestRef = useRef(null);
 
@@ -141,13 +140,23 @@ export default function Parser({ isVisible = true, library, onLibraryChange, ope
 
   const bottomBarOffset = BOTTOM_BAR_HEIGHT + (isCs2 ? CS2_GAME_INFO_HEIGHT : 0);
 
-  const handleTabChanged = (event, newValue) => setTabIndex(newValue);
+  const openTab = useCallback((index) => {
+    refreshContent();
+    setTabIndex(index);
+  }, [refreshContent]);
+
+  const handleTabChanged = (event, newValue) => openTab(newValue);
 
   const handleFreezeToggled = () => setFrozen((value) => !value);
 
   const tabKeys = useMemo(() => tabs.map((tab) => tab.key), [tabs]);
 
-  const handleTabOpened = useCallback((key) => setTabIndex(tabKeys.indexOf(key)), [tabKeys]);
+  const handleTabOpened = useCallback((key) => openTab(tabKeys.indexOf(key)), [openTab, tabKeys]);
+
+  const handleDiffOpened = useCallback((mode) => {
+    setDiffMode(mode);
+    handleTabOpened('diff');
+  }, [handleTabOpened]);
 
   const handleEntityOpened = useCallback((handle) => {
     setEntityOpenRequest({ handle });
@@ -166,6 +175,8 @@ export default function Parser({ isVisible = true, library, onLibraryChange, ope
     counts: { ...entityDiffRef.current.counts },
     events: [...entityDiffRef.current.events]
   }), [contentVersion]);
+
+  const diffTick = entityDiff.tick < 0 || entityDiff.fullSnapshot ? null : entityDiff.tick;
 
   const stringTableDiff = useMemo(() => ({
     ...stringTableDiffRef.current,
@@ -244,11 +255,11 @@ export default function Parser({ isVisible = true, library, onLibraryChange, ope
 
                 return (
                   <TabPanel key={tab.key} active={active}>
-                    {tab.key === 'packets' && <PacketExplorer exampleMessageType={library?.exampleMessageType} filterRequest={packetFilterRequest} history={history} onTabOpen={handleTabOpened} />}
-                    {tab.key === 'entities' && <EntityExplorer demo={demo} contentVersion={contentVersion} entityDiff={entityDiff} openRequest={entityOpenRequest} />}
+                    {tab.key === 'packets' && <PacketExplorer diffTick={diffTick} exampleMessageType={library?.exampleMessageType} filterRequest={packetFilterRequest} history={history} onDiffOpen={handleDiffOpened} onTabOpen={handleTabOpened} />}
+                    {tab.key === 'entities' && <EntityExplorer demo={demo} contentVersion={contentVersion} entityDiff={entityDiff} onEntityOpen={handleEntityOpened} openRequest={entityOpenRequest} />}
                     {tab.key === 'stringtables' && <StringTables contentVersion={contentVersion} demo={demo} />}
                     {tab.key === 'usercommands' && <UserCommands contentVersion={contentVersion} demo={demo} />}
-                    {tab.key === 'diff' && <DiffExplorer demo={demo} entityDiff={entityDiff} onEntityOpen={handleEntityOpened} stringTableDiff={stringTableDiff} userCommandDiff={userCommandDiff} />}
+                    {tab.key === 'diff' && <DiffExplorer activeMode={diffMode} demo={demo} entityDiff={entityDiff} onEntityOpen={handleEntityOpened} onModeChange={setDiffMode} stringTableDiff={stringTableDiff} userCommandDiff={userCommandDiff} />}
                     {tab.key === 'info' && <InfoExplorer demo={demo} fileHeader={fileHeader} fileName={fileName} ticks={ticks} />}
                   </TabPanel>
                 );

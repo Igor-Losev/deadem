@@ -26,7 +26,7 @@ function getIsPlaybackInterruptedError(error) {
   return error instanceof Error && error.name === 'PlaybackInterruptedError';
 }
 
-export default function usePlayer(library, updatesEnabled = true, diffEnabled = false) {
+export default function usePlayer(library, updatesEnabled = true) {
   const fileInputRef = useRef(null);
   const historyRef = useRef([]);
   const entityDiffRef = useRef(null);
@@ -110,6 +110,12 @@ export default function usePlayer(library, updatesEnabled = true, diffEnabled = 
     setContentVersion((version) => version + 1);
   }, []);
 
+  const refreshContent = useCallback(() => {
+    if (!seekingRef.current) {
+      syncTicks();
+    }
+  }, [ syncTicks ]);
+
   useEffect(() => {
     if (updatesEnabled) {
       syncTicks();
@@ -117,7 +123,7 @@ export default function usePlayer(library, updatesEnabled = true, diffEnabled = 
   }, [ updatesEnabled, syncTicks ]);
 
   useEffect(() => {
-    if (player === null || !diffEnabled) {
+    if (player === null) {
       return;
     }
 
@@ -130,7 +136,7 @@ export default function usePlayer(library, updatesEnabled = true, diffEnabled = 
       stringTableDiffRef.current = createDiffBuffer();
       userCommandDiffRef.current = createDiffBuffer();
     };
-  }, [ player, diffEnabled, library?.hasUserCommands ]);
+  }, [ player, library?.hasUserCommands ]);
 
   const clearPlayerError = useCallback(() => setPlayerError(INITIAL_PLAYER_ERROR), []);
 
@@ -223,6 +229,7 @@ export default function usePlayer(library, updatesEnabled = true, diffEnabled = 
       tickStoreRef.current.setCurrent(current);
 
       setTicks({ first: newPlayer.getFirstTick(), last: newPlayer.getLastTick() });
+      setContentVersion((version) => version + 1);
       setLoading(null);
     } catch (err) {
       if (loadRequestIdRef.current !== requestId) {
@@ -385,7 +392,7 @@ export default function usePlayer(library, updatesEnabled = true, diffEnabled = 
   return {
     demo, fileName, fileHeader, loading, playing, rate, seeking, ticks, tickStore: tickStoreRef.current, contentVersion, playerError,
     fileInputRef, historyRef, entityDiffRef, stringTableDiffRef, userCommandDiffRef,
-    clearPlayerError,
+    clearPlayerError, refreshContent,
     handleFileChanged, handleUrlOpened, handleResetClicked,
     handlePlayClicked, handlePauseClicked, handleRateChange,
     handleNextTick, handlePrevTick, handleSeek,

@@ -27,6 +27,7 @@ function countDiffEvent(buffer, operation, unitCount, rowUnitCount) {
     buffer.events = [ ];
   }
 }
+
 export function registerDiffInterceptors(player, runtimeLibrary, hasUserCommands, entityDiffRef, stringTableDiffRef, userCommandDiffRef) {
   const { DemoPacketType, EntityOperation, InterceptorStage, StringTableOperation } = runtimeLibrary;
   const unregisters = [ ];
@@ -41,17 +42,23 @@ export function registerDiffInterceptors(player, runtimeLibrary, hasUserCommands
     unregisters.push(() => player.unregisterPostInterceptor(stage, interceptor));
   };
 
+  registerPre(InterceptorStage.DEMO_PACKET, (demoPacket) => {
+    for (const { current: buffer } of [ entityDiffRef, stringTableDiffRef, userCommandDiffRef ]) {
+      if (demoPacket.tick !== buffer.tick) {
+        startDiffTick(buffer, demoPacket.tick);
+      }
+
+      if (demoPacket.type === DemoPacketType.DEM_FULL_PACKET) {
+        buffer.fullSnapshot = true;
+        buffer.events = [ ];
+      }
+    }
+  });
+
   registerPre(InterceptorStage.ENTITY_PACKET, (demoPacket, messagePacket, events) => {
     const buffer = entityDiffRef.current;
 
-    if (demoPacket.tick !== buffer.tick) {
-      startDiffTick(buffer, demoPacket.tick);
-    }
-
-    if (demoPacket.type === DemoPacketType.DEM_FULL_PACKET) {
-      buffer.fullSnapshot = true;
-      buffer.events = [ ];
-
+    if (buffer.fullSnapshot) {
       return;
     }
 
@@ -95,23 +102,6 @@ export function registerDiffInterceptors(player, runtimeLibrary, hasUserCommands
         operation: operation.code,
         serial: entity.serial
       });
-    }
-  });
-
-  registerPre(InterceptorStage.DEMO_PACKET, (demoPacket) => {
-    const tableBuffer = stringTableDiffRef.current;
-    const commandBuffer = userCommandDiffRef.current;
-
-    if (demoPacket.tick !== tableBuffer.tick) {
-      startDiffTick(tableBuffer, demoPacket.tick);
-      startDiffTick(commandBuffer, demoPacket.tick);
-    }
-
-    if (demoPacket.type === DemoPacketType.DEM_FULL_PACKET) {
-      tableBuffer.fullSnapshot = true;
-      tableBuffer.events = [ ];
-      commandBuffer.fullSnapshot = true;
-      commandBuffer.events = [ ];
     }
   });
 
