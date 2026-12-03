@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import detectLibrary from '../../../detectLibrary';
 import { loadLibraryModule } from '../../../libraries';
 
 import {
@@ -26,7 +27,7 @@ function getIsPlaybackInterruptedError(error) {
   return error instanceof Error && error.name === 'PlaybackInterruptedError';
 }
 
-export default function usePlayer(library, updatesEnabled = true) {
+export default function usePlayer(library, onLibraryChange, updatesEnabled = true) {
   const fileInputRef = useRef(null);
   const historyRef = useRef([]);
   const entityDiffRef = useRef(null);
@@ -51,6 +52,7 @@ export default function usePlayer(library, updatesEnabled = true) {
   const [ contentVersion, setContentVersion ] = useState(0);
   const [ playerError, setPlayerError ] = useState(INITIAL_PLAYER_ERROR);
   const [ loading, setLoading ] = useState(null);
+  const [ undetectedBlob, setUndetectedBlob ] = useState(null);
 
   const playerRef = useRef(null);
   const playingRef = useRef(false);
@@ -89,6 +91,7 @@ export default function usePlayer(library, updatesEnabled = true) {
     setContentVersion(0);
     setPlayerError(INITIAL_PLAYER_ERROR);
     setLoading(null);
+    setUndetectedBlob(null);
 
     if (fileInputRef.current) {
       fileInputRef.current.value = null;
@@ -167,22 +170,17 @@ export default function usePlayer(library, updatesEnabled = true) {
     });
   }, [ reportPlayerError, syncTicks ]);
 
-  const openDemo = async (name, getBlob) => {
+  const openDemo = async (name, getBlob, selectedLibrary = null) => {
     const requestId = loadRequestIdRef.current + 1;
 
     loadRequestIdRef.current = requestId;
-
-    if (!library) {
-      reportPlayerError('Select a game before loading a demo');
-      return;
-    }
 
     resetPlayer();
     setFileName(name);
     setLoading(READING);
 
     try {
-      const [ runtimeLibrary, blob ] = await Promise.all([ loadLibraryModule(library), getBlob() ]);
+      const blob = await getBlob();
 
       if (loadRequestIdRef.current !== requestId) {
         return;
@@ -190,6 +188,24 @@ export default function usePlayer(library, updatesEnabled = true) {
 
       downloadAbortRef.current = null;
       setLoading(READING);
+
+      const demoLibrary = selectedLibrary ?? await detectLibrary(blob);
+
+      if (loadRequestIdRef.current !== requestId) {
+        return;
+      }
+
+      if (demoLibrary === null) {
+        setLoading(null);
+        setUndetectedBlob(blob);
+        return;
+      }
+
+      const runtimeLibrary = await loadLibraryModule(demoLibrary);
+
+      if (loadRequestIdRef.current !== requestId) {
+        return;
+      }
 
       const { DemoPacketType, InterceptorStage, ParserConfiguration, Player, PlaybackInterruptedError } = runtimeLibrary;
       const parserConfiguration = new ParserConfiguration({
@@ -215,6 +231,7 @@ export default function usePlayer(library, updatesEnabled = true) {
 
       runtimeLibraryRef.current = runtimeLibrary;
 
+      onLibraryChange(demoLibrary);
       setPlayer(newPlayer);
 
       await newPlayer.load(blob.stream());
@@ -255,6 +272,8 @@ export default function usePlayer(library, updatesEnabled = true) {
     openDemo(file.name, async () => file);
   };
 
+  const handleLibrarySelected = (selectedLibrary) => openDemo(fileName, async () => undetectedBlob, selectedLibrary);
+
   const handleUrlOpened = (url, name) => {
     openDemo(name, () => {
       const controller = new AbortController();
@@ -274,11 +293,6 @@ export default function usePlayer(library, updatesEnabled = true) {
       });
     });
   };
-
-  useEffect(() => {
-    loadRequestIdRef.current += 1;
-    resetPlayer();
-  }, [ library?.key, resetPlayer ]);
 
   useEffect(() => {
     if (!playing || !player || !updatesEnabled) {
@@ -390,10 +404,10 @@ export default function usePlayer(library, updatesEnabled = true) {
   const demo = player?.getDemo() ?? null;
 
   return {
-    demo, fileName, fileHeader, loading, playing, rate, seeking, ticks, tickStore: tickStoreRef.current, contentVersion, playerError,
+    demo, fileName, fileHeader, loading, undetectedBlob, playing, rate, seeking, ticks, tickStore: tickStoreRef.current, contentVersion, playerError,
     fileInputRef, historyRef, entityDiffRef, stringTableDiffRef, userCommandDiffRef,
     clearPlayerError, refreshContent,
-    handleFileChanged, handleUrlOpened, handleResetClicked,
+    handleFileChanged, handleLibrarySelected, handleUrlOpened, handleResetClicked,
     handlePlayClicked, handlePauseClicked, handleRateChange,
     handleNextTick, handlePrevTick, handleSeek,
     handleSeekToStart, handleSeekToEnd

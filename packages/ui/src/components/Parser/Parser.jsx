@@ -21,6 +21,7 @@ import LoadingCard from './components/LoadingCard/LoadingCard';
 import MatchSummary from './components/MatchSummary/MatchSummary';
 import PacketExplorer from './components/PacketExplorer/PacketExplorer';
 import ParserLanding from './components/ParserLanding/ParserLanding';
+import SelectGameCard from './components/SelectGameCard/SelectGameCard';
 import StringTables from './components/StringTables/StringTables';
 import TabHelp from './components/TabHelp/TabHelp';
 import UploadForm from './components/UploadForm/UploadForm';
@@ -99,9 +100,10 @@ function TabPanel({ active, children }) {
   return <Box display={active ? 'contents' : 'none'}>{frozen.current}</Box>;
 }
 
-export default function Parser({ isVisible = true, library, onLibraryChange, openRequest = null }) {
+export default function Parser({ isVisible = true, openRequest = null }) {
   const [tabIndex, setTabIndex] = useState(0);
   const [frozen, setFrozen] = useState(false);
+  const [library, setLibrary] = useState(null);
   const [diffMode, setDiffMode] = useState('entities');
   const [entityOpenRequest, setEntityOpenRequest] = useState(null);
   const [packetFilterRequest, setPacketFilterRequest] = useState(null);
@@ -117,14 +119,16 @@ export default function Parser({ isVisible = true, library, onLibraryChange, ope
   const summaryActive = tabs[activeTab].key === 'summary';
 
   const {
-    demo, fileName, fileHeader, loading, playing, rate, seeking, ticks, tickStore, contentVersion, playerError,
+    demo, fileName, fileHeader, loading, undetectedBlob, playing, rate, seeking, ticks, tickStore, contentVersion, playerError,
     fileInputRef, historyRef, entityDiffRef, stringTableDiffRef, userCommandDiffRef,
     clearPlayerError, refreshContent,
-    handleFileChanged, handleUrlOpened, handleResetClicked,
+    handleFileChanged, handleLibrarySelected, handleUrlOpened, handleResetClicked,
     handlePlayClicked, handlePauseClicked, handleRateChange,
     handleNextTick, handlePrevTick, handleSeek,
     handleSeekToStart, handleSeekToEnd
-  } = usePlayer(library, isVisible && !(frozen && summaryActive));
+  } = usePlayer(library, setLibrary, isVisible && !(frozen && summaryActive));
+
+  const opening = loading !== null || undetectedBlob !== null;
 
   const handledOpenRequestRef = useRef(null);
 
@@ -221,80 +225,88 @@ export default function Parser({ isVisible = true, library, onLibraryChange, ope
 
       {fileName ? (
         <>
-          <Box component={Paper} display='flex' flexDirection='column' marginBottom={`${bottomBarOffset + 20}px`} minHeight={0}>
-            <Navigation
-              actions={
-                <Box alignItems='center' display='flex' gap={1} pr={1}>
-                  {summaryActive && <FreezeToggle frozen={frozen} onToggle={handleFreezeToggled} />}
-                  {playing && tabs[activeTab].updatesWhenPaused && (
-                    <Tooltip arrow title={`This tab refreshes on pause, step and seek. ${TAB_LABELS.summary} updates live.`}>
-                      <Chip icon={<PauseCircleOutlineIcon />} label='Updates on pause' size='small' sx={PAUSED_UPDATES_CHIP_SX} />
-                    </Tooltip>
-                  )}
-                  <TabHelp onPacketsFilter={handlePacketsFiltered} onTabOpen={handleTabOpened} tabKey={tabs[activeTab].key} tabKeys={tabKeys} />
-                  <Chip label={fileName} onDelete={handleReset} sx={FILE_CHIP_SX} variant='outlined' />
-                </Box>
-              }
-              active={activeTab}
-              onChange={handleTabChanged}
-              tabs={tabs}
-              tabsProps={{ allowScrollButtonsMobile: true, scrollButtons: 'auto', sx: { minHeight: '50px' }, variant: 'scrollable' }}
-            />
-
-            <Box display='flex' flexDirection='column' minHeight={0} overflow={tabs[activeTab].overflow}>
-              {tabs.map((tab, index) => {
-                const active = activeTab === index;
-
-                if (tab.key === 'summary') {
-                  return (
-                    <Box key={tab.key} display={active ? 'contents' : 'none'}>
-                      <MatchSummary active={active} demo={demo} library={library} onEntityOpen={handleEntityOpened} seeking={seeking} tickStore={tickStore} contentVersion={contentVersion} />
-                    </Box>
-                  );
-                }
-
-                return (
-                  <TabPanel key={tab.key} active={active}>
-                    {tab.key === 'packets' && <PacketExplorer diffTick={diffTick} exampleMessageType={library?.exampleMessageType} filterRequest={packetFilterRequest} history={history} onDiffOpen={handleDiffOpened} onTabOpen={handleTabOpened} />}
-                    {tab.key === 'entities' && <EntityExplorer demo={demo} contentVersion={contentVersion} entityDiff={entityDiff} onEntityOpen={handleEntityOpened} openRequest={entityOpenRequest} />}
-                    {tab.key === 'stringtables' && <StringTables contentVersion={contentVersion} demo={demo} />}
-                    {tab.key === 'usercommands' && <UserCommands contentVersion={contentVersion} demo={demo} />}
-                    {tab.key === 'diff' && <DiffExplorer activeMode={diffMode} demo={demo} entityDiff={entityDiff} onEntityOpen={handleEntityOpened} onModeChange={setDiffMode} stringTableDiff={stringTableDiff} userCommandDiff={userCommandDiff} />}
-                    {tab.key === 'info' && <InfoExplorer demo={demo} fileHeader={fileHeader} fileName={fileName} ticks={ticks} />}
-                  </TabPanel>
-                );
-              })}
+          {opening && (
+            <Box alignItems='center' display='flex' flex={1} justifyContent='center'>
+              {loading === null
+                ? <SelectGameCard name={fileName} onCancel={handleReset} onSelect={handleLibrarySelected} />
+                : <LoadingCard loading={loading} name={fileName} onCancel={handleReset} />}
             </Box>
+          )}
+
+          <Box display={opening ? 'none' : 'contents'}>
+            <Box component={Paper} display='flex' flexDirection='column' marginBottom={`${bottomBarOffset + 20}px`} minHeight={0}>
+              <Navigation
+                actions={
+                  <Box alignItems='center' display='flex' gap={1} pr={1}>
+                    {summaryActive && <FreezeToggle frozen={frozen} onToggle={handleFreezeToggled} />}
+                    {playing && tabs[activeTab].updatesWhenPaused && (
+                      <Tooltip arrow title={`This tab refreshes on pause, step and seek. ${TAB_LABELS.summary} updates live.`}>
+                        <Chip icon={<PauseCircleOutlineIcon />} label='Updates on pause' size='small' sx={PAUSED_UPDATES_CHIP_SX} />
+                      </Tooltip>
+                    )}
+                    <TabHelp onPacketsFilter={handlePacketsFiltered} onTabOpen={handleTabOpened} tabKey={tabs[activeTab].key} tabKeys={tabKeys} />
+                    <Chip label={fileName} onDelete={handleReset} sx={FILE_CHIP_SX} variant='outlined' />
+                  </Box>
+                }
+                active={activeTab}
+                onChange={handleTabChanged}
+                tabs={tabs}
+                tabsProps={{ allowScrollButtonsMobile: true, scrollButtons: 'auto', sx: { minHeight: '50px' }, variant: 'scrollable' }}
+              />
+
+              <Box display='flex' flexDirection='column' minHeight={0} overflow={tabs[activeTab].overflow}>
+                {tabs.map((tab, index) => {
+                  const active = activeTab === index;
+
+                  if (tab.key === 'summary') {
+                    return (
+                      <Box key={tab.key} display={active ? 'contents' : 'none'}>
+                        <MatchSummary active={active} demo={demo} library={library} onEntityOpen={handleEntityOpened} seeking={seeking} tickStore={tickStore} contentVersion={contentVersion} />
+                      </Box>
+                    );
+                  }
+
+                  return (
+                    <TabPanel key={tab.key} active={active}>
+                      {tab.key === 'packets' && <PacketExplorer diffTick={diffTick} exampleMessageType={library?.exampleMessageType} filterRequest={packetFilterRequest} history={history} onDiffOpen={handleDiffOpened} onTabOpen={handleTabOpened} />}
+                      {tab.key === 'entities' && <EntityExplorer demo={demo} contentVersion={contentVersion} entityDiff={entityDiff} onEntityOpen={handleEntityOpened} openRequest={entityOpenRequest} />}
+                      {tab.key === 'stringtables' && <StringTables contentVersion={contentVersion} demo={demo} />}
+                      {tab.key === 'usercommands' && <UserCommands contentVersion={contentVersion} demo={demo} />}
+                      {tab.key === 'diff' && <DiffExplorer activeMode={diffMode} demo={demo} entityDiff={entityDiff} onEntityOpen={handleEntityOpened} onModeChange={setDiffMode} stringTableDiff={stringTableDiff} userCommandDiff={userCommandDiff} />}
+                      {tab.key === 'info' && <InfoExplorer demo={demo} fileHeader={fileHeader} fileName={fileName} ticks={ticks} />}
+                    </TabPanel>
+                  );
+                })}
+              </Box>
+            </Box>
+
+            <BottomBar
+              demo={demo}
+              gameInfo={gameInfo}
+              height={BOTTOM_BAR_HEIGHT}
+              onNextTick={handleNextTick}
+              onPauseClick={handlePauseClicked}
+              onPlayClick={handlePlayClicked}
+              onPrevTick={handlePrevTick}
+              onRateChange={handleRateChange}
+              onSeek={handleSeek}
+              onSeekToEnd={handleSeekToEnd}
+              onSeekToStart={handleSeekToStart}
+              playing={playing}
+              rate={rate}
+              seeking={seeking}
+              ticks={ticks}
+              tickStore={tickStore}
+            />
           </Box>
-
-          {loading !== null && <LoadingCard loading={loading} name={fileName} onCancel={handleReset} />}
-
-          <BottomBar
-            demo={demo}
-            gameInfo={gameInfo}
-            height={BOTTOM_BAR_HEIGHT}
-            onNextTick={handleNextTick}
-            onPauseClick={handlePauseClicked}
-            onPlayClick={handlePlayClicked}
-            onPrevTick={handlePrevTick}
-            onRateChange={handleRateChange}
-            onSeek={handleSeek}
-            onSeekToEnd={handleSeekToEnd}
-            onSeekToStart={handleSeekToStart}
-            playing={playing}
-            rate={rate}
-            seeking={seeking}
-            ticks={ticks}
-            tickStore={tickStore}
-          />
         </>
       ) : (
         <>
           <Box display='flex' justifyContent='center' mb={2}>
-            <UploadForm library={library} onFileChange={handleFileChanged} onLibraryChange={onLibraryChange} ref={fileInputRef} />
+            <UploadForm onFileChange={handleFileChanged} ref={fileInputRef} />
           </Box>
 
-          <ParserLanding library={library} />
+          <ParserLanding />
         </>
       )}
     </>

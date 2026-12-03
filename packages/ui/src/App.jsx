@@ -9,7 +9,7 @@ import Navigation from './components/Navigation/Navigation';
 import Parser from './components/Parser/Parser';
 
 import { COLORS, ICON_SIZE } from './components/Parser/theme';
-import { getLibraryByKey, loadLibraryModule } from './libraries';
+import { LIBRARIES, loadLibraryModule } from './libraries';
 
 import packageJson from './../package.json';
 
@@ -17,30 +17,23 @@ const TAB_SX = { fontSize: '1rem', minHeight: '50px', '& .MuiTab-iconWrapper': {
 
 function App() {
   const [tabIndex, setTabIndex] = useState(0);
-  const [libraryKey, setLibraryKey] = useState('');
   const [openRequest, setOpenRequest] = useState(null);
 
-  const activeLibrary = getLibraryByKey(libraryKey);
-
   const handleTabChanged = (event, newValue) => setTabIndex(newValue);
-  const handleLibraryChanged = (event) => setLibraryKey(event.target.value);
 
-  const handleDemoOpened = (gameCode, url, name) => {
-    setLibraryKey(gameCode);
+  const handleDemoOpened = (url, name) => {
     setOpenRequest({ name, url });
     setTabIndex(0);
   };
 
   useEffect(() => {
-    if (activeLibrary) {
-      loadLibraryModule(activeLibrary);
-    }
-  }, [activeLibrary]);
+    LIBRARIES.forEach((library) => loadLibraryModule(library).catch(() => { }));
+  }, []);
 
   const tabs = [
     {
       key: 'parser',
-      component: <Parser isVisible={tabIndex === 0} library={activeLibrary} onLibraryChange={handleLibraryChanged} openRequest={openRequest} />,
+      component: <Parser isVisible={tabIndex === 0} openRequest={openRequest} />,
       props: { icon: <TroubleshootIcon />, label: 'Parser', sx: TAB_SX }
     },
     {

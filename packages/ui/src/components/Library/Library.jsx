@@ -140,7 +140,7 @@ export default function Library({ onDemoOpen }) {
   };
 
   const handleOpenConfirmed = () => {
-    onDemoOpen(pendingFile.game.code, getDemoFilePath(pendingFile), pendingFile.getFileName());
+    onDemoOpen(getDemoFilePath(pendingFile), pendingFile.getFileName());
     setPendingFile(null);
   };
 

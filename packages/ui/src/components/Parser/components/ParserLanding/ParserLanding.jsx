@@ -72,6 +72,12 @@ const FEATURES = [
   }
 ];
 
+const RESOURCE_LINKS = [
+  { icon: ArticleIcon, label: 'Documentation', href: PROJECT_DOCUMENTATION_URL },
+  { icon: BugReportIcon, label: 'Issues', href: PROJECT_ISSUES_URL },
+  { icon: NewReleasesIcon, label: 'Releases', href: PROJECT_RELEASES_URL }
+];
+
 const PACKAGE_LINKS = [
   {
     description: 'Shared Source 2 engine.',
@@ -191,27 +197,21 @@ function PackageLink({ description, href, label }) {
   );
 }
 
-export default function ParserLanding({ library }) {
-  const resourceLinks = [
-    { icon: ArticleIcon, label: 'Documentation', href: library?.documentationUrl ?? PROJECT_DOCUMENTATION_URL },
-    { icon: BugReportIcon, label: 'Issues', href: library?.issuesUrl ?? PROJECT_ISSUES_URL },
-    { icon: NewReleasesIcon, label: 'Releases', href: library?.releasesUrl ?? PROJECT_RELEASES_URL }
-  ];
-
+export default function ParserLanding() {
   return (
     <Box display='flex' justifyContent='center' minHeight={0} mb={2}>
       <Paper elevation={0} sx={{ maxWidth: 680, overflow: 'auto', p: 4 }}>
         <Box display='flex' alignItems='center' gap={1} mb={2}>
           <RocketLaunchIcon sx={{ color: COLORS.accent, fontSize: ICON_SIZE.md }} />
           <Typography component='h2' variant='subtitle1' fontWeight={600} color='text.primary'>
-            {library?.title ?? 'Deadem Explorer'}
+            Deadem Explorer
           </Typography>
         </Box>
 
         <Divider />
 
         <Typography variant='body2' color='text.secondary' mt={2} paragraph>
-          {library?.description ?? PROJECT_DESCRIPTION}
+          {PROJECT_DESCRIPTION}
         </Typography>
         <Typography variant='body2' color='text.secondary' paragraph>
           Open a <code>.dem</code> file above. The file is parsed in the browser and is not uploaded anywhere.
@@ -253,7 +253,7 @@ export default function ParserLanding({ library }) {
 
         <SectionHeading label='Project' />
         <Box display='flex' flexWrap='wrap' gap={1}>
-          {resourceLinks.map((link) => {
+          {RESOURCE_LINKS.map((link) => {
             const ResourceIcon = link.icon;
 
             return (
