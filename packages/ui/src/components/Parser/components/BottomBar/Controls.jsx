@@ -1,16 +1,23 @@
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import PauseIcon from '@mui/icons-material/Pause';
-import PlayCircleIcon from '@mui/icons-material/PlayCircle';
+import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import SkipNextIcon from '@mui/icons-material/SkipNext';
 import SkipPreviousIcon from '@mui/icons-material/SkipPrevious';
-import { Box, IconButton, Menu, MenuItem, Tooltip, Typography } from '@mui/material';
+import { Box, Button, IconButton, Menu, MenuItem, Tooltip } from '@mui/material';
 import { memo, useState } from 'react';
 
 import { PLAYBACK_RATES } from '../../config';
-import { FONT_SIZE, ICON_SIZE } from '../../theme';
+import { FONT_SIZE, ICON_SIZE, TOOLBAR_BUTTON_SX } from '../../theme';
+import ActionButton from '../ActionButton';
 
-const CONTROL_ICON_SX = { fontSize: ICON_SIZE.xl };
+const PLAY_BUTTON_SX = {
+  mx: 0.5,
+  p: '6px',
+  '&, &.Mui-disabled': { backgroundColor: 'secondary.main', color: 'secondary.contrastText' },
+  '&:hover': { backgroundColor: 'secondary.dark' }
+};
+const PLAY_ICON_SX = { fontSize: ICON_SIZE.lg };
 const RATE_ITEM_SX = { fontSize: FONT_SIZE.md, fontVariantNumeric: 'tabular-nums', justifyContent: 'center' };
 const RATE_MENU_ANCHOR_ORIGIN = { horizontal: 'center', vertical: 'top' };
 const RATE_MENU_TRANSFORM_ORIGIN = { horizontal: 'center', vertical: 'bottom' };
@@ -27,45 +34,22 @@ const Controls = memo(function Controls({
   playing,
   seeking
 }) {
+  const PlayIcon = playing ? PauseIcon : PlayArrowIcon;
+  const playTitle = playing ? 'Pause' : 'Play';
+
   return (
     <Box alignItems='center' display='flex' gap={0.5}>
-      <Tooltip arrow title='Skip to Start'>
-        <IconButton disabled={!loaded || seeking} onClick={onSeekToStart}>
-          <SkipPreviousIcon sx={CONTROL_ICON_SX} />
+      <ActionButton disabled={!loaded || seeking} icon={SkipPreviousIcon} iconSize={ICON_SIZE.xl} onClick={onSeekToStart} title='Skip to Start' />
+      <ActionButton disabled={disabled} icon={ChevronLeftIcon} iconSize={ICON_SIZE.xl} onClick={onPrevTick} title='Previous Tick' />
+
+      <Tooltip arrow title={playTitle}>
+        <IconButton aria-label={playTitle} disabled={disabled && !playing} onClick={playing ? onPauseClick : onPlayClick} sx={PLAY_BUTTON_SX}>
+          <PlayIcon sx={PLAY_ICON_SX} />
         </IconButton>
       </Tooltip>
 
-      <Tooltip arrow title='Previous Tick'>
-        <IconButton disabled={disabled} onClick={onPrevTick}>
-          <ChevronLeftIcon sx={CONTROL_ICON_SX} />
-        </IconButton>
-      </Tooltip>
-
-      {playing ? (
-        <Tooltip arrow title='Pause'>
-          <IconButton onClick={onPauseClick}>
-            <PauseIcon sx={CONTROL_ICON_SX} />
-          </IconButton>
-        </Tooltip>
-      ) : (
-        <Tooltip arrow title='Play'>
-          <IconButton disabled={disabled} onClick={onPlayClick}>
-            <PlayCircleIcon sx={CONTROL_ICON_SX} />
-          </IconButton>
-        </Tooltip>
-      )}
-
-      <Tooltip arrow title='Next Tick'>
-        <IconButton disabled={disabled} onClick={onNextTick}>
-          <ChevronRightIcon sx={CONTROL_ICON_SX} />
-        </IconButton>
-      </Tooltip>
-
-      <Tooltip arrow title='Skip to End'>
-        <IconButton disabled={!loaded || seeking} onClick={onSeekToEnd}>
-          <SkipNextIcon sx={CONTROL_ICON_SX} />
-        </IconButton>
-      </Tooltip>
+      <ActionButton disabled={disabled} icon={ChevronRightIcon} iconSize={ICON_SIZE.xl} onClick={onNextTick} title='Next Tick' />
+      <ActionButton disabled={!loaded || seeking} icon={SkipNextIcon} iconSize={ICON_SIZE.xl} onClick={onSeekToEnd} title='Skip to End' />
     </Box>
   );
 });
@@ -84,11 +68,7 @@ const PlaybackSpeed = memo(function PlaybackSpeed({ disabled, onRateChange, rate
   return (
     <>
       <Tooltip arrow title='Playback Speed'>
-        <IconButton disabled={disabled} onClick={handleMenuOpened} sx={{ marginLeft: '4px' }}>
-          <Typography sx={{ fontSize: FONT_SIZE.md, fontWeight: 600, height: ICON_SIZE.xl, lineHeight: ICON_SIZE.xl, width: ICON_SIZE.xl }}>
-            {rate}x
-          </Typography>
-        </IconButton>
+        <Button color='inherit' disabled={disabled} onClick={handleMenuOpened} sx={TOOLBAR_BUTTON_SX}>{rate}x</Button>
       </Tooltip>
 
       <Menu

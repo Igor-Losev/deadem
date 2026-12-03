@@ -40,7 +40,6 @@ export default function TimeDisplay({ tickStore, tickInterval, loaded, last }) {
       <Typography
         color='text.primary'
         fontSize={FONT_SIZE.lg}
-        marginX={1}
         sx={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}
       >
         {currentLabel}

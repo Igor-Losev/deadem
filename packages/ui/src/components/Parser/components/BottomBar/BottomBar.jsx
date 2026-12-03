@@ -14,9 +14,10 @@ import TimeDisplay from './TimeDisplay';
 
 import getGame from '../../games/getGame';
 import useTimeline from '../../hooks/useTimeline';
-import { BORDER_RADIUS_PX, FONT_SIZE } from '../../theme';
+import { BORDER_RADIUS_PX, TOOLBAR_BUTTON_SX } from '../../theme';
 
-const CLIP_BUTTON_SX = { fontSize: FONT_SIZE.md, ml: 'auto', textTransform: 'none' };
+const CONTROLS_SX = { alignItems: 'center', display: 'flex', gap: 2, overflowX: 'auto', px: 1 };
+const SIDE_SX = { alignItems: 'center', display: 'flex', flex: 1, gap: 2, justifyContent: 'space-between' };
 const DEFAULT_TICKS = { first: -1, last: -1 };
 
 function BottomBar({
@@ -70,6 +71,7 @@ function BottomBar({
         component={Paper}
         elevation={0}
         sx={{
+          borderBottom: 0,
           borderBottomLeftRadius: 0,
           borderBottomRightRadius: 0,
           borderTopLeftRadius: `${BORDER_RADIUS_PX.large}px`,
@@ -107,16 +109,8 @@ function BottomBar({
           playing={playing}
         />
 
-        <Box
-          sx={{
-            alignItems: 'center',
-            display: 'flex',
-            height: height || '60px',
-            overflowX: 'auto',
-            px: 2
-          }}
-        >
-          <Box alignItems='center' display='flex' flex={1} gap={1} justifyContent='space-between' sx={{ mr: 1 }}>
+        <Box height={height} sx={CONTROLS_SX}>
+          <Box sx={SIDE_SX}>
             <EventFilter
               hiddenTypes={hiddenTypes}
               onSelectionChange={setSelection}
@@ -124,14 +118,8 @@ function BottomBar({
               selection={selection}
               tracks={tracks}
             />
-
-            <Box alignItems='baseline' display='flex'>
-              <TickJumper
-                ticks={ticks}
-                tickStore={tickStore}
-                loaded={loaded}
-                onSeek={onSeek}
-              />
+            <Box display='flex'>
+              <TickJumper ticks={ticks} tickStore={tickStore} loaded={loaded} onSeek={onSeek} />
             </Box>
           </Box>
 
@@ -148,27 +136,15 @@ function BottomBar({
             seeking={seeking}
           />
 
-          <Box alignItems='center' display='flex' flex={1} gap={1}>
-            <PlaybackSpeed disabled={!loaded || seeking} onRateChange={onRateChange} rate={rate} />
+          <Box sx={SIDE_SX}>
+            <TimeDisplay tickStore={tickStore} tickInterval={tickInterval} loaded={loaded} last={ticks.last} />
 
-            <Box alignItems='baseline' display='flex'>
-              <TimeDisplay
-                tickStore={tickStore}
-                tickInterval={tickInterval}
-                loaded={loaded}
-                last={ticks.last}
-              />
+            <Box display='flex' gap={0.5}>
+              <PlaybackSpeed disabled={!loaded || seeking} onRateChange={onRateChange} rate={rate} />
+              <Button color='inherit' disabled={!loaded || tickInterval === null} onClick={handleClipToggled} startIcon={<ContentCutIcon />} sx={TOOLBAR_BUTTON_SX}>
+                Clip
+              </Button>
             </Box>
-
-            <Button
-              color='inherit'
-              disabled={!loaded || tickInterval === null}
-              onClick={handleClipToggled}
-              startIcon={<ContentCutIcon />}
-              sx={CLIP_BUTTON_SX}
-            >
-              Clip
-            </Button>
           </Box>
         </Box>
       </Box>

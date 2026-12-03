@@ -9,7 +9,7 @@ import { formatTime } from './formatTime';
 import getTickPercent from './getTickPercent';
 import TimelineMarks from './TimelineMarks';
 
-const CONTAINER_SX = { mx: 2, position: 'relative', pt: '20px' };
+const CONTAINER_SX = { mb: '-8px', mx: 2, position: 'relative', pt: '22px' };
 
 const SLIDER_SX = {
   borderRadius: 0,

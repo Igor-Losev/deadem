@@ -32,9 +32,9 @@ import usePlayer from './hooks/usePlayer';
 import { TAB_LABELS } from './tabLabels';
 import { COLORS, FONT_SIZE, ICON_SIZE } from './theme';
 
-const BOTTOM_BAR_HEIGHT = 60;
+const BOTTOM_BAR_HEIGHT = 64;
 const CS2_GAME_INFO_HEIGHT = 32;
-const SEEK_BAR_HEIGHT = 39;
+const SEEK_BAR_HEIGHT = 34;
 
 const FILE_CHIP_SX = { fontSize: FONT_SIZE.md, maxWidth: 320 };
 const PAUSED_UPDATES_CHIP_SX = {
@@ -240,7 +240,7 @@ export default function Parser({ isVisible = true, openRequest = null }) {
           )}
 
           <Box display={opening ? 'none' : 'contents'}>
-            <Box component={Paper} display='flex' flexDirection='column' marginBottom={`${bottomBarOffset + 3}px`} minHeight={0}>
+            <Box component={Paper} display='flex' flexDirection='column' marginBottom={`${bottomBarOffset}px`} minHeight={0}>
               <Navigation
                 actions={
                   <Box alignItems='center' display='flex' gap={1} pr={1}>

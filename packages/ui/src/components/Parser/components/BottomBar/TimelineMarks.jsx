@@ -12,7 +12,7 @@ const MARKS_SX = {
   pointerEvents: 'none',
   position: 'absolute',
   right: 0,
-  top: 4,
+  top: 6,
   '& svg': { cursor: 'pointer', height: 16, marginLeft: '-8px', pointerEvents: 'auto', position: 'absolute', transformOrigin: 'bottom', transition: 'transform 120ms', userSelect: 'none', width: 16 },
   '& svg:has(text)': { zIndex: 1 },
   '& svg:hover': { transform: 'scale(1.25)', zIndex: 2 }

@@ -3,17 +3,17 @@ import { Box, Button, Checkbox, Divider, FormControlLabel, Popover, SvgIcon, Typ
 import { useState } from 'react';
 
 import { EVENT_TYPES } from '../../eventTypes';
-import { FONT_SIZE, ICON_SIZE } from '../../theme';
+import { FONT_SIZE, ICON_SIZE, TOOLBAR_BUTTON_SX } from '../../theme';
 
 import getSelectedTracks from './getSelectedTracks';
 import PlayerFilter from './PlayerFilter';
 
-const TIMELINE_OFFSET = -60;
+const TIMELINE_OFFSET = -58;
 
 const ANCHOR_ORIGIN = { horizontal: 'left', vertical: TIMELINE_OFFSET };
 const TRANSFORM_ORIGIN = { horizontal: 'left', vertical: 'bottom' };
 
-const BUTTON_SX = { fontSize: FONT_SIZE.md, maxWidth: 200, textTransform: 'none' };
+const BUTTON_SX = { ...TOOLBAR_BUTTON_SX, maxWidth: 200 };
 const PANEL_SX = { p: 1, width: 360 };
 const TYPES_SX = { columnGap: 3, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', px: 1 };
 const TYPE_SX = {

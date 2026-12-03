@@ -1,7 +1,7 @@
 import { Box, Button, Popover, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 
-import { FONT_SIZE, POPUP_SX } from '../../theme';
+import { FONT_SIZE, POPUP_SX, TEXT_COLORS } from '../../theme';
 import { useCurrentTick } from '../../tickStore';
 
 const PANEL_SX = { ...POPUP_SX, flexDirection: 'row' };
@@ -32,14 +32,14 @@ export default function TickJumper({ ticks, tickStore, loaded, onSeek }) {
   return (
     <>
       <Typography
-        color='text.secondary'
+        color='text.primary'
         fontSize={FONT_SIZE.lg}
         onClick={loaded ? handleOpen : undefined}
         sx={{
-          fontVariantNumeric: 'tabular-nums',
           cursor: loaded ? 'pointer' : 'default',
-          borderBottom: loaded ? '1px dashed' : 'none',
-          borderColor: 'text.disabled'
+          fontVariantNumeric: 'tabular-nums',
+          textDecoration: loaded ? `underline dashed ${TEXT_COLORS.disabled}` : 'none',
+          textUnderlineOffset: '4px'
         }}
       >
         {loaded ? current : '—'}
@@ -65,7 +65,7 @@ export default function TickJumper({ ticks, tickStore, loaded, onSeek }) {
             slotProps={{ htmlInput: { 'aria-label': 'Tick' } }}
             sx={{ width: 110 }}
           />
-          <Button color='secondary' disableElevation onClick={handleApply} variant='contained'>Go to tick</Button>
+          <Button color='secondary' disableElevation onClick={handleApply} variant='contained'>Go</Button>
         </Box>
       </Popover>
     </>
