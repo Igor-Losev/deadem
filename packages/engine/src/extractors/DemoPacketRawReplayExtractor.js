@@ -2,10 +2,11 @@
 
 import Assert from '../core/Assert.js';
 
-import DemoSource from '../data/enums/DemoSource.js';
-
+import DemoFormat from '../data/DemoFormat.js';
 import DemoPacketRaw from '../data/DemoPacketRaw.js';
 import VarInt32 from '../data/VarInt32.js';
+
+import DemoSource from '../data/enums/DemoSource.js';
 
 /**
  * Extracts {@link DemoPacketRaw} from bytes.
@@ -55,6 +56,10 @@ class DemoPacketRawReplayExtractor {
                 break;
             }
 
+            if (type.value < 0) {
+                throw new Error(`Invalid packet type [ ${type.value} ]`);
+            }
+
             offset += type.size;
 
             const tick = VarInt32.parse(this._tail.subarray(offset));
@@ -73,6 +78,10 @@ class DemoPacketRawReplayExtractor {
                 yield null;
 
                 break;
+            }
+
+            if (frame.value < 0 || frame.value > DemoFormat.MAXIMUM_PACKET_SIZE_BYTES) {
+                throw new Error(`Invalid packet size [ ${frame.value} ] bytes`);
             }
 
             offset += frame.size;
