@@ -105,7 +105,7 @@ const theme = createTheme({
           borderBottom: `1px solid ${BORDER_COLORS.subtle}`,
         },
         head: {
-          backgroundColor: SURFACE_COLORS.raised,
+          backgroundColor: SURFACE_COLORS.tableHeader,
         },
       },
     },

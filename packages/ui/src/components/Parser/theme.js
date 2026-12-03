@@ -26,9 +26,10 @@ export const SURFACE_COLORS = {
   page: '#0f0f1a',
   pageGradient: 'linear-gradient(145deg, #0f0f1a 0%, #1a1a2e 40%, #16213e 100%)',
   panel: 'rgba(36, 36, 58, 0.84)',
-  raised: '#1e1e2e',
+  raised: '#2d2d45',
   sunken: '#151522',
   header: 'rgba(255, 255, 255, 0.025)',
+  tableHeader: '#1e1e2e',
   element: 'rgba(255, 255, 255, 0.08)'
 };
 
@@ -113,7 +114,13 @@ export const TOOLBAR_BUTTON_SX = {
   '&:hover': { backgroundColor: ROW_COLORS.hover, borderColor: BORDER_COLORS.strong, color: 'text.primary' }
 };
 
-export const BAR_PANEL_SX = { backgroundColor: SURFACE_COLORS.raised, bottom: 'calc(100% + 8px)', position: 'absolute', width: 320 };
+export const BAR_PANEL_SX = {
+  backgroundColor: SURFACE_COLORS.raised,
+  bottom: 'calc(100% + 8px)',
+  boxShadow: '0 -8px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05)',
+  position: 'absolute',
+  width: 320
+};
 
 export const LINK_BUTTON_SX = {
   background: 'none',
