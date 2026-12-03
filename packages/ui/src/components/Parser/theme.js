@@ -86,6 +86,20 @@ export const COUNT_BADGE_STYLE = {
 
 export const TYPE_BADGE_STYLE = { ...COUNT_BADGE_STYLE, backgroundColor: SURFACE_COLORS.element, color: COLORS.jsonString };
 
+export const POPUP_SX = {
+  backgroundColor: SURFACE_COLORS.sunken,
+  border: `1px solid ${BORDER_COLORS.strong}`,
+  borderRadius: `${BORDER_RADIUS_PX.large}px`,
+  boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.6)',
+  display: 'flex',
+  flexDirection: 'column',
+  left: '50%',
+  outline: 'none',
+  overflow: 'hidden',
+  top: '50%',
+  transform: 'translate(-50%, -50%)'
+};
+
 export const LINK_BUTTON_SX = {
   background: 'none',
   border: 0,

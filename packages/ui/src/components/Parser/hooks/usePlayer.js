@@ -8,10 +8,13 @@ import {
 } from '../config';
 import { createTickStore } from '../tickStore';
 
+import downloadBlob from './downloadBlob';
+
 import { createDiffBuffer, registerDiffInterceptors } from './diffInterceptors';
 
 const INITIAL_TICKS = { first: -1, last: -1 };
 const INITIAL_PLAYER_ERROR = null;
+const READING = { loadedBytes: 0, stage: 'read', totalBytes: 0 };
 
 function formatPlayerError(operationLabel, error) {
   const details = error instanceof Error ? error.message : null;
@@ -47,12 +50,14 @@ export default function usePlayer(library, updatesEnabled = true, diffEnabled = 
   const [ ticks, setTicks ] = useState(INITIAL_TICKS);
   const [ contentVersion, setContentVersion ] = useState(0);
   const [ playerError, setPlayerError ] = useState(INITIAL_PLAYER_ERROR);
+  const [ loading, setLoading ] = useState(null);
 
   const playerRef = useRef(null);
   const playingRef = useRef(false);
   const seekingRef = useRef(false);
   const rateRef = useRef(1);
   const runtimeErrorsRef = useRef({ PlaybackInterruptedError: null });
+  const downloadAbortRef = useRef(null);
 
   playerRef.current = player;
   playingRef.current = playing;
@@ -65,6 +70,9 @@ export default function usePlayer(library, updatesEnabled = true, diffEnabled = 
     if (currentPlayer) {
       currentPlayer.dispose();
     }
+
+    downloadAbortRef.current?.abort();
+    downloadAbortRef.current = null;
 
     historyRef.current = [];
     runtimeErrorsRef.current = { PlaybackInterruptedError: null };
@@ -80,6 +88,7 @@ export default function usePlayer(library, updatesEnabled = true, diffEnabled = 
     setTicks(INITIAL_TICKS);
     setContentVersion(0);
     setPlayerError(INITIAL_PLAYER_ERROR);
+    setLoading(null);
 
     if (fileInputRef.current) {
       fileInputRef.current.value = null;
@@ -152,15 +161,10 @@ export default function usePlayer(library, updatesEnabled = true, diffEnabled = 
     });
   }, [ reportPlayerError, syncTicks ]);
 
-  const handleFileChanged = async (event) => {
-    const file = event.target.files[0];
+  const openDemo = async (name, getBlob) => {
     const requestId = loadRequestIdRef.current + 1;
 
     loadRequestIdRef.current = requestId;
-
-    if (!file) {
-      return;
-    }
 
     if (!library) {
       reportPlayerError('Select a game before loading a demo');
@@ -168,14 +172,18 @@ export default function usePlayer(library, updatesEnabled = true, diffEnabled = 
     }
 
     resetPlayer();
-    setFileName(file.name);
+    setFileName(name);
+    setLoading(READING);
 
     try {
-      const runtimeLibrary = await loadLibraryModule(library);
+      const [ runtimeLibrary, blob ] = await Promise.all([ loadLibraryModule(library), getBlob() ]);
 
       if (loadRequestIdRef.current !== requestId) {
         return;
       }
+
+      downloadAbortRef.current = null;
+      setLoading(READING);
 
       const { DemoPacketType, InterceptorStage, ParserConfiguration, Player, PlaybackInterruptedError } = runtimeLibrary;
       const parserConfiguration = new ParserConfiguration({
@@ -203,7 +211,7 @@ export default function usePlayer(library, updatesEnabled = true, diffEnabled = 
 
       setPlayer(newPlayer);
 
-      await newPlayer.load(file.stream());
+      await newPlayer.load(blob.stream());
 
       if (loadRequestIdRef.current !== requestId) {
         newPlayer.dispose();
@@ -215,13 +223,49 @@ export default function usePlayer(library, updatesEnabled = true, diffEnabled = 
       tickStoreRef.current.setCurrent(current);
 
       setTicks({ first: newPlayer.getFirstTick(), last: newPlayer.getLastTick() });
+      setLoading(null);
     } catch (err) {
-      if (loadRequestIdRef.current === requestId) {
-        setFileName(null);
+      if (loadRequestIdRef.current !== requestId) {
+        return;
       }
 
+      downloadAbortRef.current?.abort();
+      downloadAbortRef.current = null;
+
+      setFileName(null);
+      setLoading(null);
       reportPlayerError('Load failed', err);
     }
+  };
+
+  const handleFileChanged = (event) => {
+    const file = event.target.files[0];
+
+    if (!file) {
+      return;
+    }
+
+    openDemo(file.name, async () => file);
+  };
+
+  const handleUrlOpened = (url, name) => {
+    openDemo(name, () => {
+      const controller = new AbortController();
+
+      let lastPercent = -1;
+
+      downloadAbortRef.current = controller;
+      setLoading({ loadedBytes: 0, stage: 'download', totalBytes: 0 });
+
+      return downloadBlob(url, controller.signal, (loadedBytes, totalBytes) => {
+        const percent = totalBytes > 0 ? Math.floor(loadedBytes * 100 / totalBytes) : 0;
+
+        if (percent !== lastPercent) {
+          lastPercent = percent;
+          setLoading({ loadedBytes, stage: 'download', totalBytes });
+        }
+      });
+    });
   };
 
   useEffect(() => {
@@ -339,10 +383,10 @@ export default function usePlayer(library, updatesEnabled = true, diffEnabled = 
   const demo = player?.getDemo() ?? null;
 
   return {
-    demo, fileName, fileHeader, playing, rate, seeking, ticks, tickStore: tickStoreRef.current, contentVersion, playerError,
+    demo, fileName, fileHeader, loading, playing, rate, seeking, ticks, tickStore: tickStoreRef.current, contentVersion, playerError,
     fileInputRef, historyRef, entityDiffRef, stringTableDiffRef, userCommandDiffRef,
     clearPlayerError,
-    handleFileChanged, handleResetClicked,
+    handleFileChanged, handleUrlOpened, handleResetClicked,
     handlePlayClicked, handlePauseClicked, handleRateChange,
     handleNextTick, handlePrevTick, handleSeek,
     handleSeekToStart, handleSeekToEnd

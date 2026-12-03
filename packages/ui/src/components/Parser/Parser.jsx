@@ -7,7 +7,7 @@ import KeyboardIcon from '@mui/icons-material/Keyboard';
 import PauseCircleOutlineIcon from '@mui/icons-material/PauseCircleOutline';
 import StorageIcon from '@mui/icons-material/Storage';
 import { Alert, Box, Chip, Paper, Snackbar, Tooltip } from '@mui/material';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import Navigation from './../Navigation/Navigation';
 
@@ -17,6 +17,7 @@ import DiffExplorer from './components/EntityDiff/DiffExplorer';
 import EntityExplorer from './components/EntityExplorer/EntityExplorer';
 import FreezeToggle from './components/FreezeToggle/FreezeToggle';
 import InfoExplorer from './components/InfoExplorer/InfoExplorer';
+import LoadingCard from './components/LoadingCard/LoadingCard';
 import MatchSummary from './components/MatchSummary/MatchSummary';
 import PacketExplorer from './components/PacketExplorer/PacketExplorer';
 import ParserLanding from './components/ParserLanding/ParserLanding';
@@ -100,7 +101,7 @@ function TabPanel({ active, children }) {
   return <Box display={active ? 'contents' : 'none'}>{frozen.current}</Box>;
 }
 
-export default function Parser({ isVisible = true, library, onLibraryChange }) {
+export default function Parser({ isVisible = true, library, onLibraryChange, openRequest = null }) {
   const [tabIndex, setTabIndex] = useState(0);
   const [frozen, setFrozen] = useState(false);
   const [entityOpenRequest, setEntityOpenRequest] = useState(null);
@@ -117,14 +118,26 @@ export default function Parser({ isVisible = true, library, onLibraryChange }) {
   const summaryActive = tabs[activeTab].key === 'summary';
 
   const {
-    demo, fileName, fileHeader, playing, rate, seeking, ticks, tickStore, contentVersion, playerError,
+    demo, fileName, fileHeader, loading, playing, rate, seeking, ticks, tickStore, contentVersion, playerError,
     fileInputRef, historyRef, entityDiffRef, stringTableDiffRef, userCommandDiffRef,
     clearPlayerError,
-    handleFileChanged, handleResetClicked,
+    handleFileChanged, handleUrlOpened, handleResetClicked,
     handlePlayClicked, handlePauseClicked, handleRateChange,
     handleNextTick, handlePrevTick, handleSeek,
     handleSeekToStart, handleSeekToEnd
   } = usePlayer(library, isVisible && !(frozen && summaryActive), isVisible && tabs[activeTab].capturesDiff === true);
+
+  const handledOpenRequestRef = useRef(null);
+
+  useEffect(() => {
+    if (openRequest === null || openRequest === handledOpenRequestRef.current) {
+      return;
+    }
+
+    handledOpenRequestRef.current = openRequest;
+    setTabIndex(0);
+    handleUrlOpened(openRequest.url, openRequest.name);
+  }, [ openRequest, handleUrlOpened ]);
 
   const bottomBarOffset = BOTTOM_BAR_HEIGHT + (isCs2 ? CS2_GAME_INFO_HEIGHT : 0);
 
@@ -242,6 +255,8 @@ export default function Parser({ isVisible = true, library, onLibraryChange }) {
               })}
             </Box>
           </Box>
+
+          {loading !== null && <LoadingCard loading={loading} name={fileName} onCancel={handleReset} />}
 
           <BottomBar
             demo={demo}

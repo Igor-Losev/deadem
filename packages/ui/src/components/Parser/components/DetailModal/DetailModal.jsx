@@ -6,7 +6,7 @@ import { useCallback, useState } from 'react';
 import ActionButton from './../ActionButton';
 import PanelToolbar from './../PanelToolbar';
 
-import { BORDER_COLORS, BORDER_RADIUS_PX, FONT_SIZE, SURFACE_COLORS } from './../../theme';
+import { FONT_SIZE, POPUP_SX } from './../../theme';
 
 export default function DetailModal({ children, copyText, details, onClose, title }) {
   const [copied, setCopied] = useState(false);
@@ -28,23 +28,13 @@ export default function DetailModal({ children, copyText, details, onClose, titl
     <Modal open onClose={onClose}>
       <Box
         sx={{
-          backgroundColor: SURFACE_COLORS.sunken,
-          border: `1px solid ${BORDER_COLORS.strong}`,
-          borderRadius: `${BORDER_RADIUS_PX.large}px`,
-          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.6)',
-          display: 'flex',
-          flexDirection: 'column',
-          left: '50%',
+          ...POPUP_SX,
           maxHeight: '80vh',
           maxWidth: '90vw',
           minHeight: 200,
           minWidth: 320,
-          outline: 'none',
-          overflow: 'hidden',
           position: 'absolute',
           resize: 'both',
-          top: '50%',
-          transform: 'translate(-50%, -50%)',
           width: 720
         }}
       >

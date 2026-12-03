@@ -25,6 +25,10 @@ export default defineConfig(({ command, mode }) => {
         server: {
             open: true,
             proxy: {
+                '/demos': {
+                    target: 'https://deadem.com',
+                    changeOrigin: true
+                },
                 '/tv': {
                     target: 'https://dist1-ord1.steamcontent.com',
                     changeOrigin: true

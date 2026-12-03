@@ -18,11 +18,18 @@ const TAB_SX = { fontSize: '1rem', minHeight: '50px', '& .MuiTab-iconWrapper': {
 function App() {
   const [tabIndex, setTabIndex] = useState(0);
   const [libraryKey, setLibraryKey] = useState('');
+  const [openRequest, setOpenRequest] = useState(null);
 
   const activeLibrary = getLibraryByKey(libraryKey);
 
   const handleTabChanged = (event, newValue) => setTabIndex(newValue);
   const handleLibraryChanged = (event) => setLibraryKey(event.target.value);
+
+  const handleDemoOpened = (gameCode, url, name) => {
+    setLibraryKey(gameCode);
+    setOpenRequest({ name, url });
+    setTabIndex(0);
+  };
 
   useEffect(() => {
     if (activeLibrary) {
@@ -33,12 +40,12 @@ function App() {
   const tabs = [
     {
       key: 'parser',
-      component: <Parser isVisible={tabIndex === 0} library={activeLibrary} onLibraryChange={handleLibraryChanged} />,
+      component: <Parser isVisible={tabIndex === 0} library={activeLibrary} onLibraryChange={handleLibraryChanged} openRequest={openRequest} />,
       props: { icon: <TroubleshootIcon />, label: 'Parser', sx: TAB_SX }
     },
     {
       key: 'library',
-      component: <Library />,
+      component: <Library onDemoOpen={handleDemoOpened} />,
       props: { icon: <FolderIcon />, label: 'Library', sx: TAB_SX }
     }
   ];

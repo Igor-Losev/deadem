@@ -1,15 +1,26 @@
 import DownloadIcon from '@mui/icons-material/Download';
+import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import { Box, IconButton, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TableSortLabel, Tooltip, Typography } from '@mui/material';
 import { useMemo, useState } from 'react';
 
 import DemoFile from '@deademx/examples-common/data/DemoFile.js';
 
+import OpenDemoModal from './OpenDemoModal';
+
 import { ICON_SIZE, ROW_COLORS } from '../Parser/theme';
 
 const FILES = DemoFile.getAll().reverse();
 
+function getDemoFilePath(file) {
+  return `/demos/${file.game.code}/${file.getFileName()}`;
+}
+
 function getDemoFileUrl(file) {
-  return `https://deadem.com/demos/${file.game.code}/${file.getFileName()}`;
+  return `https://deadem.com${getDemoFilePath(file)}`;
+}
+
+function getIsReplay(file) {
+  return file.source.code === 'REPLAY';
 }
 
 function formatSize(bytes) {
@@ -88,12 +99,14 @@ const COLUMNS = [
   { key: 'size', label: 'Size', getValue: (file) => file.meta?.size ?? -1, renderValue: (file) => formatSize(file.meta?.size) }
 ];
 
+const ACTIONS_CELL_SX = { whiteSpace: 'nowrap' };
 const ROW_SX = {
   '&:hover': { backgroundColor: ROW_COLORS.hover }
 };
 
-export default function Library() {
+export default function Library({ onDemoOpen }) {
   const [sortBy, setSortBy] = useState('date');
+  const [pendingFile, setPendingFile] = useState(null);
   const [sortDirection, setSortDirection] = useState('desc');
 
   const files = useMemo(() => {
@@ -126,6 +139,11 @@ export default function Library() {
     setSortDirection(columnKey === 'date' ? 'desc' : 'asc');
   };
 
+  const handleOpenConfirmed = () => {
+    onDemoOpen(pendingFile.game.code, getDemoFilePath(pendingFile), pendingFile.getFileName());
+    setPendingFile(null);
+  };
+
   return (
     <TableContainer component={Paper} elevation={0}>
       <Table stickyHeader size='small'>
@@ -147,7 +165,7 @@ export default function Library() {
                 </TableSortLabel>
               </TableCell>
             ))}
-            <TableCell align='center' sx={{ fontWeight: 'bold', width: 60 }}>Link</TableCell>
+            <TableCell align='center' sx={{ fontWeight: 'bold', width: 88 }}>Actions</TableCell>
           </TableRow>
         </TableHead>
 
@@ -160,7 +178,18 @@ export default function Library() {
                   {column.renderValue ? column.renderValue(file) : column.getValue(file)}
                 </TableCell>
               ))}
-              <TableCell align='center'>
+              <TableCell align='center' sx={ACTIONS_CELL_SX}>
+                <Tooltip title={getIsReplay(file) ? 'Open in Parser' : 'The player opens replays only'} arrow>
+                  <span>
+                    <IconButton
+                      disabled={!getIsReplay(file)}
+                      onClick={() => setPendingFile(file)}
+                      size='small'
+                    >
+                      <PlayArrowIcon sx={{ fontSize: ICON_SIZE.md }} />
+                    </IconButton>
+                  </span>
+                </Tooltip>
                 <Tooltip title='Download .dem file' arrow>
                   <IconButton
                     href={getDemoFileUrl(file)}
@@ -175,6 +204,14 @@ export default function Library() {
           ))}
         </TableBody>
       </Table>
+      {pendingFile !== null && (
+        <OpenDemoModal
+          name={pendingFile.getFileName()}
+          onClose={() => setPendingFile(null)}
+          onConfirm={handleOpenConfirmed}
+          size={formatSize(pendingFile.meta?.size)}
+        />
+      )}
     </TableContainer>
   );
 }
