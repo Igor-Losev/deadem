@@ -9,6 +9,6 @@ export function createClip(tick, ticks, tickInterval, slot) {
   };
 }
 
-export function getClipRange({ from, to }, { last }) {
-  return { from: Math.min(from, to, last), to: Math.min(Math.max(from, to), last) };
+export function getClipRange({ from, to }) {
+  return { from: Math.min(from, to), to: Math.max(from, to) };
 }

@@ -99,7 +99,7 @@ function BottomBar({
         {gameInfo}
 
         <SeekBar
-          clip={clip === null ? null : getClipRange(clip, ticks)}
+          clip={clip === null ? null : getClipRange(clip)}
           tracks={visibleTracks}
           ticks={ticks}
           tickStore={tickStore}
