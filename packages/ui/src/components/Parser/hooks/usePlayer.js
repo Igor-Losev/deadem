@@ -12,6 +12,7 @@ import { createTickStore } from '../tickStore';
 import downloadBlob from './downloadBlob';
 
 import { createDiffBuffer, registerDiffInterceptors } from './diffInterceptors';
+import { playRecordedTicks, seekToRecordedTick } from './recordedTicks';
 
 const DEMO_EXTENSION = '.dem';
 const INITIAL_TICKS = { first: -1, last: -1 };
@@ -162,7 +163,7 @@ export default function usePlayer(library, onLibraryChange, updatesEnabled = tru
 
     setPlaying(true);
 
-    currentPlayer.play(playRate).then(() => {
+    playRecordedTicks(currentPlayer, playRate).then(() => {
       setPlaying(false);
       syncTicks();
     }).catch((err) => {
@@ -388,12 +389,11 @@ export default function usePlayer(library, onLibraryChange, updatesEnabled = tru
 
     const wasPlaying = playingRef.current;
 
-    historyRef.current = [];
     setPlaying(false);
     setSeeking(true);
     tickStoreRef.current.setCurrent(tick);
 
-    currentPlayer.seekToTick(tick).then(() => {
+    seekToRecordedTick(currentPlayer, tick, historyRef).then(() => {
       syncTicks();
 
       if (wasPlaying) {
