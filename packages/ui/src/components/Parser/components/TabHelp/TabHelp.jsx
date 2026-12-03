@@ -1,80 +1,30 @@
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import { Box, Popover, Typography } from '@mui/material';
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
 
 import ActionButton from './../ActionButton';
 
 import { TAB_LABELS } from './../../tabLabels';
 import { FONT_MONO, ICON_SIZE, LINK_BUTTON_SX, POPUP_SX, POPUP_TITLE_SX, TEXT_COLORS } from './../../theme';
 
-const STATE_TAB_KEYS = [ 'entities', 'stringtables', 'usercommands' ];
+import { HELP_TEXTS } from './helpTexts';
 
 const ANCHOR_ORIGIN = { horizontal: 'right', vertical: 'bottom' };
 const TRANSFORM_ORIGIN = { horizontal: 'right', vertical: 'top' };
-const POPOVER_SLOT_PROPS = { paper: { sx: { ...POPUP_SX, gap: 0.5, maxWidth: 'min(440px, calc(100vw - 32px))', mt: 0.5 } } };
+const POPUP_TEXT_SX = {
+  ...POPUP_SX,
+  gap: 1,
+  lineHeight: 1.5,
+  mt: 0.5,
+  width: 'min(480px, calc(100vw - 32px))',
+  '& p, & ul': { m: 0 },
+  '& ul': { pl: 2.5 },
+  '& li + li': { mt: 0.5 },
+  '& strong': { color: 'text.primary', fontWeight: 600 }
+};
+const POPOVER_SLOT_PROPS = { paper: { sx: POPUP_TEXT_SX } };
 const CODE_STYLE = { color: TEXT_COLORS.primary, fontFamily: FONT_MONO };
 const CODE_LINK_SX = { ...LINK_BUTTON_SX, fontFamily: FONT_MONO };
-
-function getNoteText(tabKey, tabKeys, code, packets, tab, stateTabs) {
-  const hasUserCommands = tabKeys.includes('usercommands');
-
-  switch (tabKey) {
-    case 'summary':
-      return (
-        <>
-          A match overview read from {tab('entities')}: names and stats are fields of the player controllers, such as {code('m_iszPlayerName')}.
-          It updates live during playback.
-        </>
-      );
-    case 'info':
-      return (
-        <>
-          Facts about the recording: the file header ({code('DEM_FileHeader')}) and the server settings ({code('svc_ServerInfo')}).
-          Parser State counts what the parser holds now: classes from {code('DEM_ClassInfo')}, serializers from {code('DEM_SendTables')}, plus the live {tab('entities')} and {tab('stringtables')}.
-        </>
-      );
-    case 'packets':
-      return (
-        <>
-          A demo is a sequence of packets. Each {code('DEM_Packet')} holds one recorded tick, a step of the game simulation, as a list of messages.
-          The engine builds lasting state from some of them: {stateTabs}. It does not keep the rest: damage, chat, sounds and so on.
-          Click a row to see what a packet carries.
-        </>
-      );
-    case 'entities':
-      return (
-        <>
-          Entities are the game objects: players, units, projectiles, the game rules. Each one is a set of fields.
-          Every tick carries one {packets('svc_PacketEntities')} message with the changes; each {packets('DEM_FullPacket')} carries a snapshot.
-        </>
-      );
-    case 'stringtables':
-      return (
-        <>
-          Shared lookup tables, such as player info ({code('userinfo')}) and entity baselines ({code('instancebaseline')}).
-          {' '}{code('svc_CreateStringTable')} creates them before the first tick, {packets('svc_UpdateStringTable')} updates them during the match;
-          {' '}{code('DEM_StringTables')} and {packets('DEM_FullPacket')} carry snapshots.
-        </>
-      );
-    case 'usercommands':
-      return (
-        <>
-          What each player did on a tick: buttons, view angles, movement.
-          Commands arrive in {packets('svc_UserCmds')}, mostly as changes to the player&apos;s previous command;
-          full packets may add a complete copy ({code('svc_UserCmdKeyframe')}).
-        </>
-      );
-    case 'diff':
-      return (
-        <>
-          What changed at the current tick: {tab('entities')} from {packets('svc_PacketEntities')}, {tab('stringtables')} from {packets('svc_UpdateStringTable')}
-          {hasUserCommands && <>, {tab('usercommands')} from {packets('svc_UserCmds')}</>}.
-        </>
-      );
-    default:
-      return null;
-  }
-}
 
 export default function TabHelp({ onPacketsFilter, onTabOpen, tabKey, tabKeys }) {
   const [anchor, setAnchor] = useState(null);
@@ -113,18 +63,7 @@ export default function TabHelp({ onPacketsFilter, onTabOpen, tabKey, tabKeys })
     </Box>
   );
 
-  const stateTabs = STATE_TAB_KEYS.filter((key) => tabKeys.includes(key)).map((key, position) => (
-    <Fragment key={key}>
-      {position > 0 && ', '}
-      {tab(key)}
-    </Fragment>
-  ));
-
-  const text = getNoteText(tabKey, tabKeys, code, packets, tab, stateTabs);
-
-  if (text === null) {
-    return null;
-  }
+  const helpText = HELP_TEXTS[tabKey]({ code, hasUserCommands: tabKeys.includes('usercommands'), packets, tab });
 
   return (
     <>
@@ -132,7 +71,7 @@ export default function TabHelp({ onPacketsFilter, onTabOpen, tabKey, tabKeys })
 
       <Popover anchorEl={anchor} anchorOrigin={ANCHOR_ORIGIN} onClose={close} open={anchor !== null} slotProps={POPOVER_SLOT_PROPS} transformOrigin={TRANSFORM_ORIGIN}>
         <Typography sx={POPUP_TITLE_SX}>{TAB_LABELS[tabKey]}</Typography>
-        <div>{text}</div>
+        {helpText}
       </Popover>
     </>
   );
