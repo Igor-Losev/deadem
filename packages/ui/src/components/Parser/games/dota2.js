@@ -6,6 +6,7 @@ const RADIANT_TEAM = 2;
 const DIRE_TEAM = 3;
 const TEAM_SIZE = 5;
 const NULL_HANDLE = 0xFFFFFF;
+const PLAYER_PERSPECTIVE = 3;
 
 const COUNTER_FIELDS = Array.from({ length: TEAM_SIZE * 2 }, (_, key) => ({
   deaths: getArrayFieldName('m_vecPlayerTeamData', key, 'm_iDeaths'),
@@ -69,6 +70,7 @@ function readTeamRows(demo, entity) {
       level: read('m_iLevel', 0),
       name: `Player ${index + 1}`,
       powerRunes: read('m_iPowerRunes', 0),
+      slot: index,
       team,
       teamSlot: read('m_iTeamSlot', index % TEAM_SIZE),
       teamfightParticipation: read('m_flTeamFightParticipation', 0),
@@ -138,8 +140,13 @@ function getCounters(demo) {
   return entity === null ? [] : COUNTER_FIELDS.flatMap((fields) => getPlayerCounters(entity, fields));
 }
 
+function getCameraCommands({ DOTA_SPECTATOR_HERO_INDEX, DOTA_SPECTATOR_MODE }, slot) {
+  return [ DOTA_SPECTATOR_MODE.create(PLAYER_PERSPECTIVE), DOTA_SPECTATOR_HERO_INDEX.create(slot) ];
+}
+
 export default {
   eventClasses: [ PLAYER_CLASS ],
+  getCameraCommands,
   getCounters,
   getPlayers
 };

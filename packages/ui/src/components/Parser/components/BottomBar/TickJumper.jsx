@@ -1,8 +1,10 @@
 import { Box, Button, Popover, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 
-import { FONT_SIZE } from '../../theme';
+import { FONT_SIZE, POPUP_SX } from '../../theme';
 import { useCurrentTick } from '../../tickStore';
+
+const PANEL_SX = { ...POPUP_SX, flexDirection: 'row' };
 
 export default function TickJumper({ ticks, tickStore, loaded, onSeek }) {
   const [anchor, setAnchor] = useState(null);
@@ -53,21 +55,17 @@ export default function TickJumper({ ticks, tickStore, loaded, onSeek }) {
         open={Boolean(anchor)}
         transformOrigin={{ vertical: 'bottom', horizontal: 'center' }}
       >
-        <Box display='flex' alignItems='center' gap={1} p={1}>
+        <Box sx={PANEL_SX}>
           <TextField
             autoFocus
             size='small'
-            label='Tick'
             value={value}
             onChange={(event) => setValue(event.target.value.replace(/[^0-9-]/g, ''))}
             onKeyDown={(event) => { if (event.key === 'Enter') { handleApply(); } }}
+            slotProps={{ htmlInput: { 'aria-label': 'Tick' } }}
             sx={{ width: 110 }}
-            inputProps={{ style: { fontVariantNumeric: 'tabular-nums', fontSize: FONT_SIZE.md } }}
-            InputLabelProps={{ style: { fontSize: FONT_SIZE.md } }}
           />
-          <Button color='secondary' variant='contained' size='small' onClick={handleApply} sx={{ fontSize: FONT_SIZE.sm }}>
-            OK
-          </Button>
+          <Button color='secondary' disableElevation onClick={handleApply} variant='contained'>Go to tick</Button>
         </Box>
       </Popover>
     </>

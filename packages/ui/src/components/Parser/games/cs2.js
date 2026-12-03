@@ -46,7 +46,7 @@ function resolveActiveWeapon(demo, controller) {
 }
 
 function readPlayer(demo, entity) {
-  const player = { handle: entity.handle, key: entity.handle, weapon: resolveActiveWeapon(demo, entity) };
+  const player = { handle: entity.handle, key: entity.handle, slot: entity.index, weapon: resolveActiveWeapon(demo, entity) };
 
   for (const [ key, field ] of Object.entries(PLAYER_FIELDS)) {
     player[key] = entity.getField(field);
@@ -88,6 +88,7 @@ function getCounters(demo) {
 
 export default {
   eventClasses: [ PLAYER_CLASS ],
+  getCameraCommands: ({ SPEC_PLAYER }, slot) => [ SPEC_PLAYER.create(slot) ],
   getCounters,
   getPlayers
 };

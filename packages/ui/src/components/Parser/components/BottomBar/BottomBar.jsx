@@ -1,22 +1,27 @@
-import { Box, Container, Paper } from '@mui/material';
+import ContentCutIcon from '@mui/icons-material/ContentCut';
+import { Box, Button, Container, Paper } from '@mui/material';
 import { memo, useMemo, useState } from 'react';
 
+import { createClip, getClipRange } from './clip';
+import ClipPanel from './ClipPanel';
 import Controls, { PlaybackSpeed } from './Controls';
 import EventFilter from './EventFilter';
 import getSelectedTracks from './getSelectedTracks';
-import { TEAMS } from './PlayerFilter';
 import SeekBar from './SeekBar';
+import { TEAMS } from './teams';
 import TickJumper from './TickJumper';
 import TimeDisplay from './TimeDisplay';
 
 import useTimeline from '../../hooks/useTimeline';
-import { BORDER_RADIUS_PX } from '../../theme';
+import { BORDER_RADIUS_PX, FONT_SIZE } from '../../theme';
 
+const CLIP_BUTTON_SX = { fontSize: FONT_SIZE.md, ml: 'auto', textTransform: 'none' };
 const DEFAULT_TICKS = { first: -1, last: -1 };
 
 function BottomBar({
   blob,
   demo,
+  fileName,
   gameInfo = null,
   height,
   library,
@@ -35,6 +40,7 @@ function BottomBar({
   ticks = DEFAULT_TICKS
 }) {
   const timeline = useTimeline(blob, library);
+  const [clip, setClip] = useState(null);
   const [hiddenTypes, setHiddenTypes] = useState([]);
   const [selection, setSelection] = useState(TEAMS[0]);
 
@@ -52,8 +58,12 @@ function BottomBar({
   const disabled = !loaded || playing || seeking;
   const tickInterval = demo?.server?.tickInterval ?? null;
 
+  const handleClipToggled = () => {
+    setClip(clip === null ? createClip(tickStore.getCurrent(), ticks, tickInterval, selection.slot ?? null) : null);
+  };
+
   return (
-    <Container maxWidth={false} sx={{ bottom: 0, left: 0, position: 'fixed', right: 0 }}>
+    <Container maxWidth={false} sx={{ bottom: 0, left: 0, position: 'fixed', right: 0, zIndex: 'appBar' }}>
       <Box
         component={Paper}
         elevation={0}
@@ -63,12 +73,29 @@ function BottomBar({
           borderTopLeftRadius: `${BORDER_RADIUS_PX.large}px`,
           borderTopRightRadius: `${BORDER_RADIUS_PX.large}px`,
           display: 'flex',
-          flexDirection: 'column'
+          flexDirection: 'column',
+          position: 'relative'
         }}
       >
+        {clip !== null && (
+          <ClipPanel
+            blob={blob}
+            clip={clip}
+            fileName={fileName}
+            library={library}
+            onChange={setClip}
+            onClose={handleClipToggled}
+            tickInterval={tickInterval}
+            ticks={ticks}
+            tickStore={tickStore}
+            tracks={tracks}
+          />
+        )}
+
         {gameInfo}
 
         <SeekBar
+          clip={clip === null ? null : getClipRange(clip, ticks)}
           tracks={visibleTracks}
           ticks={ticks}
           tickStore={tickStore}
@@ -119,7 +146,7 @@ function BottomBar({
             seeking={seeking}
           />
 
-          <Box alignItems='center' display='flex' flex={1} gap={0.5} justifyContent='space-between'>
+          <Box alignItems='center' display='flex' flex={1} gap={1}>
             <PlaybackSpeed disabled={!loaded || seeking} onRateChange={onRateChange} rate={rate} />
 
             <Box alignItems='baseline' display='flex'>
@@ -130,6 +157,16 @@ function BottomBar({
                 last={ticks.last}
               />
             </Box>
+
+            <Button
+              color='inherit'
+              disabled={!loaded || tickInterval === null}
+              onClick={handleClipToggled}
+              startIcon={<ContentCutIcon />}
+              sx={CLIP_BUTTON_SX}
+            >
+              Clip
+            </Button>
           </Box>
         </Box>
       </Box>

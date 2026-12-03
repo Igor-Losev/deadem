@@ -6,6 +6,7 @@ export const COLORS = {
   accentBackground: alpha(deepPurple.A100, 0.12),
   accentStrong: deepPurple.A200,
   changed: amber[300],
+  clip: amber[300],
   entityClass: deepPurple.A100,
   jsonBoolean: deepPurple.A200,
   jsonKey: deepPurple.A100,
@@ -85,6 +86,20 @@ export const COUNT_BADGE_STYLE = {
 };
 
 export const TYPE_BADGE_STYLE = { ...COUNT_BADGE_STYLE, backgroundColor: SURFACE_COLORS.element, color: COLORS.jsonString };
+
+export const POPUP_SX = {
+  backgroundColor: SURFACE_COLORS.raised,
+  color: 'text.secondary',
+  display: 'flex',
+  flexDirection: 'column',
+  fontSize: FONT_SIZE.md,
+  gap: 1.5,
+  p: 2,
+  '& .MuiButton-root': { fontSize: FONT_SIZE.md, height: 32, px: 1.5, textTransform: 'none' },
+  '& .MuiInputBase-root': { fontSize: FONT_SIZE.md, fontVariantNumeric: 'tabular-nums', height: 32 }
+};
+
+export const POPUP_TITLE_SX = { color: 'text.primary', fontSize: FONT_SIZE.lg, fontWeight: 600 };
 
 export const LINK_BUTTON_SX = {
   background: 'none',

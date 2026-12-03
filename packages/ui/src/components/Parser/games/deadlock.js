@@ -15,7 +15,7 @@ const PLAYER_FIELDS = {
 };
 
 function readPlayer(entity) {
-  const player = { handle: entity.handle, key: entity.handle };
+  const player = { handle: entity.handle, key: entity.handle, slot: entity.index };
 
   for (const [ key, field ] of Object.entries(PLAYER_FIELDS)) {
     player[key] = entity.getField(field);
@@ -49,6 +49,7 @@ function getCounters(demo) {
 
 export default {
   eventClasses: [ PLAYER_CLASS ],
+  getCameraCommands: ({ SPEC_PLAYER }, slot) => [ SPEC_PLAYER.create(slot) ],
   getCounters,
   getPlayers
 };

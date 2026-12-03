@@ -290,6 +290,7 @@ export default function Parser({ isVisible = true, openRequest = null }) {
               key={fileName}
               blob={loadedBlob}
               demo={demo}
+              fileName={fileName}
               gameInfo={gameInfo}
               height={BOTTOM_BAR_HEIGHT}
               library={library}

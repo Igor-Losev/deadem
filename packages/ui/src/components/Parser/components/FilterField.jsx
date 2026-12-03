@@ -2,15 +2,8 @@ import CloseIcon from '@mui/icons-material/Close';
 import SearchIcon from '@mui/icons-material/Search';
 import { IconButton, InputAdornment, TextField } from '@mui/material';
 
-import { BORDER_COLORS, FONT_SIZE, ICON_SIZE } from './../theme';
+import { FONT_SIZE, ICON_SIZE } from './../theme';
 
-const FIELD_SX = {
-  '& .MuiOutlinedInput-root': {
-    '& fieldset': { borderColor: 'divider' },
-    '&:hover fieldset': { borderColor: BORDER_COLORS.strong },
-    '&.Mui-focused fieldset': { borderColor: 'primary.main' }
-  }
-};
 const INPUT_SX = { fontSize: FONT_SIZE.md, height: 32 };
 const CLEAR_BUTTON_SX = { color: 'text.tertiary', marginRight: '-8px', padding: '2px', '&:hover': { color: 'text.primary' } };
 
@@ -45,7 +38,6 @@ export default function FilterField({ icon: Icon = SearchIcon, onChange, placeho
           sx: INPUT_SX
         }
       }}
-      sx={FIELD_SX}
       value={value}
     />
   );

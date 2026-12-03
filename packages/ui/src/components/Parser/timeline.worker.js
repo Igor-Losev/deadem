@@ -45,9 +45,9 @@ async function postTracks(blob, library) {
 
       syncTicks(track.ticks, count, tick);
 
-      const { name = '' } = game.getPlayers(demo).find((player) => player.key === key);
+      const { name = '', slot } = game.getPlayers(demo).find((player) => player.key === key);
 
-      self.postMessage({ id: `${type}:${key}`, key, name, team: track.team, ticks: track.ticks.filter((eventTick) => eventTick !== null), type });
+      self.postMessage({ id: `${type}:${key}`, key, name, slot, team: track.team, ticks: track.ticks.filter((eventTick) => eventTick !== null), type });
     }
   });
 

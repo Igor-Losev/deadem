@@ -2,7 +2,7 @@ import { Box, Slider } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
 
 import { REFRESH_INTERVAL_SEEK_BAR_MS } from '../../config';
-import { BORDER_COLORS, BORDER_RADIUS_PX, FONT_SIZE, SURFACE_COLORS, TEXT_COLORS } from '../../theme';
+import { BORDER_COLORS, BORDER_RADIUS_PX, COLORS, FONT_SIZE, SURFACE_COLORS, TEXT_COLORS } from '../../theme';
 
 import { formatTime } from './formatTime';
 import getTickPercent from './getTickPercent';
@@ -21,6 +21,7 @@ const SLIDER_SX = {
     height: 0,
     transition: 'height 0.15s, width 0.15s',
     width: 0,
+    zIndex: 1,
     '&::after': { display: 'none' },
     '&:hover, &.Mui-focusVisible, &.Mui-active': { boxShadow: 'none' }
   },
@@ -29,6 +30,8 @@ const SLIDER_SX = {
     '& .MuiSlider-thumb': { height: 14, width: 14 }
   }
 };
+
+const CLIP_SX = { backgroundColor: COLORS.clip, bottom: 7, height: 5, minWidth: 4, pointerEvents: 'none', position: 'absolute' };
 
 const HINT_SX = {
   backgroundColor: SURFACE_COLORS.raised,
@@ -45,7 +48,7 @@ const HINT_SX = {
   whiteSpace: 'nowrap'
 };
 
-export default function SeekBar({ ticks, tickStore, tickInterval, tracks, disabled, onSeek, playing }) {
+export default function SeekBar({ clip, ticks, tickStore, tickInterval, tracks, disabled, onSeek, playing }) {
   const lastProgressUpdateRef = useRef(0);
 
   const [dragValue, setDragValue] = useState(null);
@@ -109,6 +112,10 @@ export default function SeekBar({ ticks, tickStore, tickInterval, tracks, disabl
         value={dragValue ?? (loaded ? Math.max(current, ticks.first) : 0)}
         sx={SLIDER_SX}
       />
+
+      {clip !== null && (
+        <Box style={{ left: `${getTickPercent(clip.from, ticks)}%`, right: `${100 - getTickPercent(clip.to, ticks)}%` }} sx={CLIP_SX} />
+      )}
 
       {loaded && <TimelineMarks onClick={onSeek} onHover={setHover} ticks={ticks} tracks={tracks} />}
 

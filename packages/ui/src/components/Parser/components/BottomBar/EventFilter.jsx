@@ -14,7 +14,7 @@ const ANCHOR_ORIGIN = { horizontal: 'left', vertical: TIMELINE_OFFSET };
 const TRANSFORM_ORIGIN = { horizontal: 'left', vertical: 'bottom' };
 
 const BUTTON_SX = { fontSize: FONT_SIZE.md, maxWidth: 200, textTransform: 'none' };
-const PANEL_SX = { p: 1.5, width: 360 };
+const PANEL_SX = { p: 1, width: 360 };
 const TYPES_SX = { columnGap: 3, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', px: 1 };
 const TYPE_SX = {
   mr: 0,

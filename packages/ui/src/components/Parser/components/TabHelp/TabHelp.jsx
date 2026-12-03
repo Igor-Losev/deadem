@@ -5,27 +5,13 @@ import { Fragment, useState } from 'react';
 import ActionButton from './../ActionButton';
 
 import { TAB_LABELS } from './../../tabLabels';
-import { BORDER_COLORS, BORDER_RADIUS_PX, FONT_MONO, FONT_SIZE, ICON_SIZE, LINK_BUTTON_SX, SURFACE_COLORS, TEXT_COLORS } from './../../theme';
+import { FONT_MONO, ICON_SIZE, LINK_BUTTON_SX, POPUP_SX, POPUP_TITLE_SX, TEXT_COLORS } from './../../theme';
 
 const STATE_TAB_KEYS = [ 'entities', 'stringtables', 'usercommands' ];
 
 const ANCHOR_ORIGIN = { horizontal: 'right', vertical: 'bottom' };
 const TRANSFORM_ORIGIN = { horizontal: 'right', vertical: 'top' };
-const POPOVER_SLOT_PROPS = {
-  paper: {
-    sx: {
-      backgroundColor: SURFACE_COLORS.raised,
-      border: `1px solid ${BORDER_COLORS.strong}`,
-      borderRadius: `${BORDER_RADIUS_PX.large}px`,
-      maxWidth: 'min(440px, calc(100vw - 32px))',
-      mt: 0.5,
-      px: 2,
-      py: 1.5
-    }
-  }
-};
-const TITLE_SX = { color: 'text.primary', fontSize: FONT_SIZE.md, fontWeight: 600, mb: 0.75 };
-const TEXT_SX = { color: 'text.secondary', fontSize: FONT_SIZE.sm, lineHeight: 1.65 };
+const POPOVER_SLOT_PROPS = { paper: { sx: { ...POPUP_SX, gap: 0.5, maxWidth: 'min(440px, calc(100vw - 32px))', mt: 0.5 } } };
 const CODE_STYLE = { color: TEXT_COLORS.primary, fontFamily: FONT_MONO };
 const CODE_LINK_SX = { ...LINK_BUTTON_SX, fontFamily: FONT_MONO };
 
@@ -145,8 +131,8 @@ export default function TabHelp({ onPacketsFilter, onTabOpen, tabKey, tabKeys })
       <ActionButton active={anchor !== null} icon={HelpOutlineIcon} iconSize={ICON_SIZE.lg} onClick={(event) => setAnchor(event.currentTarget)} title='What is this tab?' />
 
       <Popover anchorEl={anchor} anchorOrigin={ANCHOR_ORIGIN} onClose={close} open={anchor !== null} slotProps={POPOVER_SLOT_PROPS} transformOrigin={TRANSFORM_ORIGIN}>
-        <Typography sx={TITLE_SX}>{TAB_LABELS[tabKey]}</Typography>
-        <Typography component='div' sx={TEXT_SX}>{text}</Typography>
+        <Typography sx={POPUP_TITLE_SX}>{TAB_LABELS[tabKey]}</Typography>
+        <div>{text}</div>
       </Popover>
     </>
   );

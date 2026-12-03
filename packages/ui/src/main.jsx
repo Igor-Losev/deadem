@@ -83,6 +83,15 @@ const theme = createTheme({
         },
       },
     },
+    MuiOutlinedInput: {
+      styleOverrides: {
+        root: {
+          '& .MuiOutlinedInput-notchedOutline': { borderColor: BORDER_COLORS.subtle },
+          '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: BORDER_COLORS.strong },
+          '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: COLORS.accent },
+        },
+      },
+    },
     MuiPopover: {
       styleOverrides: {
         paper: {
