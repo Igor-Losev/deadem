@@ -27,6 +27,7 @@ import ParserDiagnostics from './diagnostics/ParserDiagnostics.js';
 
 import DemoStreamBufferSplitter from './stream/DemoStreamBufferSplitter.js';
 import DemoStreamEventLoopBreaker from './stream/DemoStreamEventLoopBreaker.js';
+import DemoStreamHeaderValidator from './stream/DemoStreamHeaderValidator.js';
 import DemoStreamPacketExtractor from './stream/DemoStreamPacketExtractor.js';
 import DemoStreamPacketProcessor from './stream/DemoStreamPacketProcessor.js';
 
@@ -132,10 +133,14 @@ class Parser {
         /** @type {Array<DemoPacketRaw>} */
         const packets = [ ];
 
-        const chain = [
-            new DemoStreamBufferSplitter(this._configuration, this._diagnostics),
-            new DemoStreamPacketExtractor(this._configuration, this._diagnostics, source)
-        ];
+        /** @type {Array<*>} */
+        const chain = [ new DemoStreamBufferSplitter(this._configuration, this._diagnostics) ];
+
+        if (source === DemoSource.REPLAY) {
+            chain.push(new DemoStreamHeaderValidator(this._configuration));
+        }
+
+        chain.push(new DemoStreamPacketExtractor(this._configuration, this._diagnostics, source));
 
         this._state.started = true;
 
@@ -225,13 +230,17 @@ class Parser {
     async parse(reader, source = DemoSource.REPLAY, objectMode = false) {
         this._prepareRun();
 
+        /** @type {Array<*>} */
         const chain = [ ];
 
         if (!objectMode) {
-            chain.push(
-                new DemoStreamBufferSplitter(this._configuration, this._diagnostics),
-                new DemoStreamPacketExtractor(this._configuration, this._diagnostics, source)
-            );
+            chain.push(new DemoStreamBufferSplitter(this._configuration, this._diagnostics));
+
+            if (source === DemoSource.REPLAY) {
+                chain.push(new DemoStreamHeaderValidator(this._configuration));
+            }
+
+            chain.push(new DemoStreamPacketExtractor(this._configuration, this._diagnostics, source));
         }
 
         chain.push(
