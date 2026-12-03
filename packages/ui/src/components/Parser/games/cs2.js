@@ -1,6 +1,7 @@
 import getPlayerCounters from './getPlayerCounters';
 
 const PLAYER_CLASS = 'CCSPlayerController';
+const RULES_CLASS = 'CCSGameRulesProxy';
 
 const TEAM_T = 2;
 const TEAM_CT = 3;
@@ -77,18 +78,32 @@ function getPlayers(demo) {
   return players;
 }
 
+/**
+ * The next round starts when the score changes.
+ */
+function getRoundCounter(rules) {
+  const ended = rules.getField('m_pGameRules.m_totalRoundsPlayed');
+  const live = rules.getField('m_pGameRules.m_bHasMatchStarted') && !rules.getField('m_pGameRules.m_bWarmupPeriod');
+
+  return { count: ended + (live ? 1 : 0), ended, key: RULES_CLASS, type: 'round' };
+}
+
 function getCounters(demo) {
-  return [ ...demo.getEntitiesByClassNameIterator(PLAYER_CLASS) ].filter(getIsPlaying).flatMap((entity) => getPlayerCounters(entity, {
+  const players = [ ...demo.getEntitiesByClassNameIterator(PLAYER_CLASS) ].filter(getIsPlaying);
+  const rules = [ ...demo.getEntitiesByClassNameIterator(RULES_CLASS) ];
+
+  return players.flatMap((entity) => getPlayerCounters(entity, {
     deaths: PLAYER_FIELDS.deaths,
     key: entity.handle,
     kills: PLAYER_FIELDS.kills,
     team: entity.getField(PLAYER_FIELDS.team)
-  }));
+  })).concat(rules.map(getRoundCounter));
 }
 
 export default {
-  eventClasses: [ PLAYER_CLASS ],
+  eventClasses: [ PLAYER_CLASS, RULES_CLASS ],
   getCameraCommands: ({ SPEC_PLAYER }, slot) => [ SPEC_PLAYER.create(slot) ],
   getCounters,
-  getPlayers
+  getPlayers,
+  hiddenEvents: [ 'kill', 'death' ]
 };

@@ -201,8 +201,8 @@ export default function Parser({ isVisible = true, openRequest = null }) {
   } : null, [contentVersion, library?.hasUserCommands]);
 
   const gameInfo = useMemo(
-    () => isCs2 ? <Cs2GameInfo demo={demo} fileHeader={fileHeader} tickStore={tickStore} /> : null,
-    [isCs2, demo, fileHeader, tickStore]
+    () => isCs2 ? <Cs2GameInfo demo={demo} fileHeader={fileHeader} seeking={seeking} tickStore={tickStore} /> : null,
+    [isCs2, demo, fileHeader, seeking, tickStore]
   );
 
   const handleReset = () => {

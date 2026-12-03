@@ -69,8 +69,8 @@ function TeamLabel({ color, mirrored = false, name, score }) {
   );
 }
 
-export default function Cs2GameInfo({ demo, fileHeader, tickStore }) {
-  const tick = useCurrentTick(tickStore);
+export default function Cs2GameInfo({ demo, fileHeader, seeking, tickStore }) {
+  const tick = useCurrentTick(tickStore, !seeking);
 
   const mapName = fileHeader?.mapName ?? null;
   const teams = useMemo(() => readTeams(demo), [demo, tick]);

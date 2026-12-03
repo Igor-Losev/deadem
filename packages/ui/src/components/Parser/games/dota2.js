@@ -148,5 +148,6 @@ export default {
   eventClasses: [ PLAYER_CLASS ],
   getCameraCommands,
   getCounters,
-  getPlayers
+  getPlayers,
+  hiddenEvents: [ ]
 };

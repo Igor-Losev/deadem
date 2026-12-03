@@ -51,5 +51,6 @@ export default {
   eventClasses: [ PLAYER_CLASS ],
   getCameraCommands: ({ SPEC_PLAYER }, slot) => [ SPEC_PLAYER.create(slot) ],
   getCounters,
-  getPlayers
+  getPlayers,
+  hiddenEvents: [ ]
 };

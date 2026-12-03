@@ -2,6 +2,7 @@ import { Box } from '@mui/material';
 import { memo } from 'react';
 
 import { EVENT_TYPES } from '../../eventTypes';
+import { SURFACE_COLORS } from '../../theme';
 
 import getTickPercent from './getTickPercent';
 
@@ -12,28 +13,42 @@ const MARKS_SX = {
   position: 'absolute',
   right: 0,
   top: 4,
-  '& svg': { cursor: 'pointer', height: 16, marginLeft: '-8px', pointerEvents: 'auto', position: 'absolute', transformOrigin: 'bottom', transition: 'transform 120ms', width: 16 },
-  '& svg:hover': { transform: 'scale(1.25)', zIndex: 1 }
+  '& svg': { cursor: 'pointer', height: 16, marginLeft: '-8px', pointerEvents: 'auto', position: 'absolute', transformOrigin: 'bottom', transition: 'transform 120ms', userSelect: 'none', width: 16 },
+  '& svg:has(text)': { zIndex: 1 },
+  '& svg:hover': { transform: 'scale(1.25)', zIndex: 2 }
 };
+
+function NumberMark({ color, number }) {
+  return (
+    <>
+      <rect fill={color} height='24' rx='6' width='24' />
+      <text fill={SURFACE_COLORS.page} fontSize='15' fontWeight='700' textAnchor='middle' x='12' y='17.5'>{number}</text>
+    </>
+  );
+}
 
 function TimelineMarks({ onClick, onHover, ticks, tracks }) {
   return (
     <Box sx={MARKS_SX}>
-      {tracks.map(({ id, name, ticks: eventTicks, type }) => {
-        const { color, icon, label } = EVENT_TYPES[type];
+      {tracks.map((track) => {
+        const { color, getLabel, icon, numbered } = EVENT_TYPES[track.type];
 
-        return eventTicks.map((tick, index) => (
-          <svg
-            key={`${id}:${index}`}
-            onClick={() => onClick(tick)}
-            onMouseEnter={() => onHover({ label: `${name}: ${label}`, tick })}
-            onMouseLeave={() => onHover(null)}
-            style={{ left: `${getTickPercent(tick, ticks)}%` }}
-            viewBox='0 0 24 24'
-          >
-            <path d={icon} fill={color} />
-          </svg>
-        ));
+        return track.ticks.map((tick, index) => {
+          const number = track.missed + index + 1;
+
+          return (
+            <svg
+              key={`${track.id}:${index}`}
+              onClick={() => onClick(tick)}
+              onMouseEnter={() => onHover({ label: getLabel(track, number), tick })}
+              onMouseLeave={() => onHover(null)}
+              style={{ left: `${getTickPercent(tick, ticks)}%` }}
+              viewBox='0 0 24 24'
+            >
+              {numbered ? <NumberMark color={color} number={number} /> : <path d={icon} fill={color} />}
+            </svg>
+          );
+        });
       })}
     </Box>
   );

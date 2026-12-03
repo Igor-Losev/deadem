@@ -12,6 +12,7 @@ import { TEAMS } from './teams';
 import TickJumper from './TickJumper';
 import TimeDisplay from './TimeDisplay';
 
+import getGame from '../../games/getGame';
 import useTimeline from '../../hooks/useTimeline';
 import { BORDER_RADIUS_PX, FONT_SIZE } from '../../theme';
 
@@ -41,9 +42,10 @@ function BottomBar({
 }) {
   const timeline = useTimeline(blob, library);
   const [clip, setClip] = useState(null);
-  const [hiddenTypes, setHiddenTypes] = useState([]);
+  const [chosenHiddenTypes, setChosenHiddenTypes] = useState(null);
   const [selection, setSelection] = useState(TEAMS[0]);
 
+  const hiddenTypes = chosenHiddenTypes ?? getGame(library).hiddenEvents;
   const tracks = useMemo(() => Object.values(timeline), [timeline]);
   const visibleTracks = useMemo(
     () => getSelectedTracks(tracks, selection).filter(({ type }) => !hiddenTypes.includes(type)),
@@ -51,7 +53,7 @@ function BottomBar({
   );
 
   const handleTypeToggled = (type) => {
-    setHiddenTypes((current) => current.includes(type) ? current.filter((hidden) => hidden !== type) : [ ...current, type ]);
+    setChosenHiddenTypes(hiddenTypes.includes(type) ? hiddenTypes.filter((hidden) => hidden !== type) : [ ...hiddenTypes, type ]);
   };
 
   const loaded = ticks.last > ticks.first;

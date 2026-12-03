@@ -2,6 +2,7 @@ import { Box, Slider } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
 
 import { REFRESH_INTERVAL_SEEK_BAR_MS } from '../../config';
+import { EVENT_TYPES } from '../../eventTypes';
 import { BORDER_COLORS, BORDER_RADIUS_PX, COLORS, FONT_SIZE, SURFACE_COLORS, TEXT_COLORS } from '../../theme';
 
 import { formatTime } from './formatTime';
@@ -15,6 +16,7 @@ const SLIDER_SX = {
   display: 'block',
   height: 3,
   padding: '8px 0',
+  '& .MuiSlider-mark': { backgroundColor: TEXT_COLORS.primary, borderRadius: 0, height: 9, opacity: 1, width: 2 },
   '& .MuiSlider-rail': { opacity: 0.3 },
   '& .MuiSlider-rail, & .MuiSlider-track': { height: 3, transition: 'height 0.15s' },
   '& .MuiSlider-thumb': {
@@ -94,6 +96,7 @@ export default function SeekBar({ clip, ticks, tickStore, tickInterval, tracks, 
     setHover({ tick: Math.round(ticks.first + ratio * (ticks.last - ticks.first)) });
   };
 
+  const boundaries = tracks.filter(({ type }) => EVENT_TYPES[type].numbered).flatMap((track) => track.ticks.map((value) => ({ value })));
   const hint = dragValue === null ? hover : { tick: dragValue };
   const hintPercent = hint === null ? 0 : getTickPercent(hint.tick, ticks);
 
@@ -102,6 +105,7 @@ export default function SeekBar({ clip, ticks, tickStore, tickInterval, tracks, 
       <Slider
         color='secondary'
         disabled={disabled}
+        marks={boundaries}
         min={loaded ? ticks.first : 0}
         max={loaded ? ticks.last : 1}
         onChange={handleChange}
