@@ -264,7 +264,7 @@ const PacketTable = memo(function PacketTable({ diffTick, expandedSequences, low
 
 export default function PacketExplorer({ diffTick, exampleMessageType, filterRequest, history, onDiffOpen, onTabOpen }) {
   const [packet, setPacket] = useState(null);
-  const [orderBy, setOrderBy] = useState('Tick');
+  const [orderBy, setOrderBy] = useState('Sequence');
   const [order, setOrder] = useState('desc');
   const [filter, setFilter] = useState('');
   const [expandedSequences, setExpandedSequences] = useState(() => new Set());

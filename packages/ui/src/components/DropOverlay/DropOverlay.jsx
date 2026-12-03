@@ -9,7 +9,6 @@ const OVERLAY_SX = {
   backgroundColor: alpha(SURFACE_COLORS.page, 0.85),
   display: 'flex',
   inset: 0,
-  p: 3,
   position: 'fixed',
   zIndex: 'drawer'
 };
@@ -17,7 +16,6 @@ const FRAME_SX = {
   alignItems: 'center',
   backgroundColor: COLORS.accentBackground,
   border: `2px dashed ${COLORS.accent}`,
-  borderRadius: '12px',
   color: 'text.primary',
   display: 'flex',
   flex: 1,
