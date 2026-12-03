@@ -1,11 +1,14 @@
 import { Box, Container, Paper } from '@mui/material';
-import { memo } from 'react';
+import { memo, useMemo, useState } from 'react';
 
 import Controls, { PlaybackSpeed } from './Controls';
+import PlayerFilter, { ALL_PLAYERS } from './PlayerFilter';
 import SeekBar from './SeekBar';
 import TickJumper from './TickJumper';
 import TimeDisplay from './TimeDisplay';
 
+import { EVENT_TYPES } from '../../eventTypes';
+import useTimeline from '../../hooks/useTimeline';
 import { BORDER_RADIUS_PX } from '../../theme';
 
 const DEFAULT_TICKS = { first: -1, last: -1 };
@@ -30,6 +33,15 @@ function BottomBar({
   tickStore,
   ticks = DEFAULT_TICKS
 }) {
+  const timeline = useTimeline(blob, library);
+  const [playerKey, setPlayerKey] = useState(ALL_PLAYERS);
+
+  const tracks = useMemo(() => Object.values(timeline), [timeline]);
+  const visibleTracks = useMemo(
+    () => tracks.filter(({ key, type }) => playerKey === ALL_PLAYERS ? !EVENT_TYPES[type].playerOnly : key === playerKey),
+    [playerKey, tracks]
+  );
+
   const loaded = ticks.last > ticks.first;
   const disabled = !loaded || playing || seeking;
   const tickInterval = demo?.server?.tickInterval ?? null;
@@ -51,8 +63,7 @@ function BottomBar({
         {gameInfo}
 
         <SeekBar
-          blob={blob}
-          library={library}
+          tracks={visibleTracks}
           ticks={ticks}
           tickStore={tickStore}
           tickInterval={tickInterval}
@@ -70,13 +81,17 @@ function BottomBar({
             px: 2
           }}
         >
-          <Box alignItems='baseline' display='flex' flex={1} justifyContent='flex-end' sx={{ mr: 1 }}>
-            <TickJumper
-              ticks={ticks}
-              tickStore={tickStore}
-              loaded={loaded}
-              onSeek={onSeek}
-            />
+          <Box alignItems='center' display='flex' flex={1} gap={1} justifyContent='space-between' sx={{ mr: 1 }}>
+            <PlayerFilter onChange={setPlayerKey} playerKey={playerKey} tracks={tracks} />
+
+            <Box alignItems='baseline' display='flex'>
+              <TickJumper
+                ticks={ticks}
+                tickStore={tickStore}
+                loaded={loaded}
+                onSeek={onSeek}
+              />
+            </Box>
           </Box>
 
           <Controls

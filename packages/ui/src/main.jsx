@@ -83,6 +83,13 @@ const theme = createTheme({
         },
       },
     },
+    MuiPopover: {
+      styleOverrides: {
+        paper: {
+          backgroundColor: SURFACE_COLORS.raised,
+        },
+      },
+    },
     MuiTableCell: {
       styleOverrides: {
         root: {

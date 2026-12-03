@@ -10,7 +10,9 @@ import { compare } from './../../utils';
 
 import { useCurrentTick } from './../../tickStore';
 
-import getGameAdapter from './helpers/gameAdapters';
+import getGame from './../../games/getGame';
+
+import getColumns from './getColumns';
 
 const TEAM_ROW_COLORS = Object.fromEntries(Object.entries(TEAM_COLORS).map(([ team, color ]) => [ team, {
   bg: alpha(color, 0.08),
@@ -28,18 +30,19 @@ function MatchSummary({ active, demo, library, onEntityOpen, seeking, tickStore,
 
   const tick = useCurrentTick(tickStore, active && !seeking);
 
-  const adapter = useMemo(() => getGameAdapter(library), [library]);
-  const players = useMemo(() => adapter.getPlayers(demo), [adapter, demo, tick, contentVersion]);
+  const columns = getColumns(library);
+  const game = getGame(library);
+  const players = useMemo(() => game.getPlayers(demo), [game, demo, tick, contentVersion]);
 
   const sortedPlayers = useMemo(() => {
-    const activeColumn = adapter.columns.find((column) => column.header === orderBy) ?? adapter.columns[0];
+    const activeColumn = columns.find((column) => column.header === orderBy) ?? columns[0];
 
     return [...players].sort((left, right) => {
       const comparison = compare(activeColumn.value(left), activeColumn.value(right));
 
       return order === 'asc' ? comparison : -comparison;
     });
-  }, [players, adapter, orderBy, order]);
+  }, [players, columns, orderBy, order]);
 
   const handleSort = (header) => {
     if (orderBy === header) {
@@ -61,7 +64,7 @@ function MatchSummary({ active, demo, library, onEntityOpen, seeking, tickStore,
     <Table size='small' stickyHeader>
       <TableHead>
         <TableRow>
-          {adapter.columns.map((column) => (
+          {columns.map((column) => (
             <TableCell key={column.header} align={column.align} sx={{ fontWeight: 'bold', width: column.width }}>
               <TableSortLabel
                 active={orderBy === column.header}
@@ -77,7 +80,7 @@ function MatchSummary({ active, demo, library, onEntityOpen, seeking, tickStore,
 
       <TableBody>
         {sortedPlayers.map((player, index) => {
-          const team = adapter.getTeam(player);
+          const team = player.team;
           const color = TEAM_ROW_COLORS[team] ?? FALLBACK_COLOR;
           const isNewTeam = team !== previousTeam;
 
@@ -85,14 +88,14 @@ function MatchSummary({ active, demo, library, onEntityOpen, seeking, tickStore,
 
           return (
             <TableRow
-              key={adapter.getKey(player)}
+              key={player.key}
               sx={{
                 bgcolor: color.bg,
                 borderTop: isNewTeam && index > 0 ? `2px solid ${color.border}` : undefined,
                 '&:hover': { bgcolor: color.hover }
               }}
             >
-              {adapter.columns.map((column) => (
+              {columns.map((column) => (
                 <TableCell
                   key={column.header}
                   align={column.align}

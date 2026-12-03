@@ -1,21 +1,55 @@
 import { Box, Slider } from '@mui/material';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { REFRESH_INTERVAL_SEEK_BAR_MS } from '../../config';
 import { BORDER_COLORS, BORDER_RADIUS_PX, FONT_SIZE, SURFACE_COLORS, TEXT_COLORS } from '../../theme';
 
 import { formatTime } from './formatTime';
-import KillMarks from './KillMarks';
+import getTickPercent from './getTickPercent';
+import TimelineMarks from './TimelineMarks';
 
-const CONTAINER_SX = { position: 'relative', px: 2 };
+const CONTAINER_SX = { mx: 2, position: 'relative', pt: '20px' };
 
-export default function SeekBar({ blob, library, ticks, tickStore, tickInterval, disabled, onSeek, playing }) {
-  const containerRef = useRef(null);
+const SLIDER_SX = {
+  borderRadius: 0,
+  display: 'block',
+  height: 3,
+  padding: '8px 0',
+  '& .MuiSlider-rail': { opacity: 0.3 },
+  '& .MuiSlider-rail, & .MuiSlider-track': { height: 3, transition: 'height 0.15s' },
+  '& .MuiSlider-thumb': {
+    height: 0,
+    transition: 'height 0.15s, width 0.15s',
+    width: 0,
+    '&::after': { display: 'none' },
+    '&:hover, &.Mui-focusVisible, &.Mui-active': { boxShadow: 'none' }
+  },
+  '&:hover, &.MuiSlider-dragging': {
+    '& .MuiSlider-rail, & .MuiSlider-track': { height: 5 },
+    '& .MuiSlider-thumb': { height: 14, width: 14 }
+  }
+};
+
+const HINT_SX = {
+  backgroundColor: SURFACE_COLORS.raised,
+  border: `1px solid ${BORDER_COLORS.strong}`,
+  borderRadius: `${BORDER_RADIUS_PX.small}px`,
+  color: TEXT_COLORS.primary,
+  fontSize: FONT_SIZE.sm,
+  fontVariantNumeric: 'tabular-nums',
+  lineHeight: 1,
+  padding: '4px 6px',
+  pointerEvents: 'none',
+  position: 'absolute',
+  top: -28,
+  whiteSpace: 'nowrap'
+};
+
+export default function SeekBar({ ticks, tickStore, tickInterval, tracks, disabled, onSeek, playing }) {
   const lastProgressUpdateRef = useRef(0);
 
   const [dragValue, setDragValue] = useState(null);
-  const [hoverTick, setHoverTick] = useState(null);
-  const [hoverX, setHoverX] = useState(0);
+  const [hover, setHover] = useState(null);
   const [current, setCurrent] = useState(() => tickStore.getCurrent());
 
   const loaded = ticks.last > ticks.first;
@@ -50,61 +84,18 @@ export default function SeekBar({ blob, library, ticks, tickStore, tickInterval,
     }
   };
 
-  const handleMouseMove = useCallback((event) => {
-    const rail = containerRef.current?.querySelector('.MuiSlider-rail');
+  const handleMouseMove = ({ clientX, currentTarget }) => {
+    const { left, width } = currentTarget.getBoundingClientRect();
+    const ratio = Math.min(Math.max((clientX - left) / width, 0), 1);
 
-    if (!rail || !loaded) {
-      return;
-    }
+    setHover({ tick: Math.round(ticks.first + ratio * (ticks.last - ticks.first)) });
+  };
 
-    const rect = rail.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-
-    if (x < 0 || x > rect.width) {
-      setHoverTick(null);
-      return;
-    }
-
-    const ratio = rect.width === 0 ? 0 : x / rect.width;
-    const tick = Math.round(ticks.first + ratio * (ticks.last - ticks.first));
-
-    setHoverTick(tick);
-    setHoverX(event.clientX - containerRef.current.getBoundingClientRect().left);
-  }, [loaded, ticks.first, ticks.last]);
-
-  const handleMouseLeave = useCallback(() => setHoverTick(null), []);
-
-  const sliderValue = dragValue ?? (loaded ? Math.max(current, ticks.first) : 0);
-
-  const sliderSx = useMemo(() => ({
-    borderRadius: 0,
-    cursor: loaded ? 'pointer' : 'default',
-    height: 3,
-    padding: '8px 0',
-    marginBottom: '-8px',
-    transition: 'height 0.15s',
-    '&:hover': { height: loaded ? 5 : 3 },
-    '& .MuiSlider-thumb': {
-      height: 0,
-      width: 0,
-      transition: 'height 0.15s, width 0.15s',
-      '&:hover, &.Mui-focusVisible, &.Mui-active': { boxShadow: 'none' }
-    },
-    '&:hover .MuiSlider-thumb': {
-      height: loaded ? 14 : 0,
-      width: loaded ? 14 : 0
-    },
-    '& .MuiSlider-track': { transition: 'none' },
-    '& .MuiSlider-rail': { opacity: 0.3 }
-  }), [loaded]);
+  const hint = dragValue === null ? hover : { tick: dragValue };
+  const hintPercent = hint === null ? 0 : getTickPercent(hint.tick, ticks);
 
   return (
-    <Box
-      ref={containerRef}
-      onMouseMove={loaded ? handleMouseMove : undefined}
-      onMouseLeave={loaded ? handleMouseLeave : undefined}
-      sx={CONTAINER_SX}
-    >
+    <Box sx={CONTAINER_SX}>
       <Slider
         color='secondary'
         disabled={disabled}
@@ -112,33 +103,18 @@ export default function SeekBar({ blob, library, ticks, tickStore, tickInterval,
         max={loaded ? ticks.last : 1}
         onChange={handleChange}
         onChangeCommitted={handleChangeCommitted}
+        onMouseLeave={() => setHover(null)}
+        onMouseMove={handleMouseMove}
         size='small'
-        value={sliderValue}
-        sx={sliderSx}
+        value={dragValue ?? (loaded ? Math.max(current, ticks.first) : 0)}
+        sx={SLIDER_SX}
       />
 
-      {blob !== null && <KillMarks blob={blob} library={library} ticks={ticks} />}
+      {loaded && <TimelineMarks onClick={onSeek} onHover={setHover} ticks={ticks} tracks={tracks} />}
 
-      {hoverTick !== null && (
-        <Box
-          sx={{
-            position: 'absolute',
-            left: hoverX,
-            top: -28,
-            transform: 'translateX(-50%)',
-            backgroundColor: SURFACE_COLORS.raised,
-            border: `1px solid ${BORDER_COLORS.strong}`,
-            borderRadius: `${BORDER_RADIUS_PX.small}px`,
-            color: TEXT_COLORS.primary,
-            fontSize: FONT_SIZE.sm,
-            fontVariantNumeric: 'tabular-nums',
-            lineHeight: 1,
-            padding: '4px 6px',
-            pointerEvents: 'none',
-            whiteSpace: 'nowrap'
-          }}
-        >
-          {tickInterval !== null ? `${formatTime(hoverTick * tickInterval)} / ` : ''}{hoverTick}
+      {hint !== null && (
+        <Box style={{ left: `${hintPercent}%`, transform: `translateX(-${hintPercent}%)` }} sx={HINT_SX}>
+          {hint.label ? `${hint.label} · ` : ''}{tickInterval !== null ? `${formatTime(hint.tick * tickInterval)} / ` : ''}{hint.tick}
         </Box>
       )}
     </Box>

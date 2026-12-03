@@ -34,6 +34,7 @@ import { COLORS, FONT_SIZE, ICON_SIZE } from './theme';
 
 const BOTTOM_BAR_HEIGHT = 60;
 const CS2_GAME_INFO_HEIGHT = 32;
+const SEEK_BAR_HEIGHT = 39;
 
 const FILE_CHIP_SX = { fontSize: FONT_SIZE.md, maxWidth: 320 };
 const PAUSED_UPDATES_CHIP_SX = {
@@ -147,7 +148,7 @@ export default function Parser({ isVisible = true, openRequest = null }) {
     }
   }, [ openRequest, handleFileOpened, handleUrlOpened ]);
 
-  const bottomBarOffset = BOTTOM_BAR_HEIGHT + (isCs2 ? CS2_GAME_INFO_HEIGHT : 0);
+  const bottomBarOffset = BOTTOM_BAR_HEIGHT + SEEK_BAR_HEIGHT + (isCs2 ? CS2_GAME_INFO_HEIGHT : 0);
 
   const openTab = useCallback((index) => {
     refreshContent();
@@ -239,7 +240,7 @@ export default function Parser({ isVisible = true, openRequest = null }) {
           )}
 
           <Box display={opening ? 'none' : 'contents'}>
-            <Box component={Paper} display='flex' flexDirection='column' marginBottom={`${bottomBarOffset + 20}px`} minHeight={0}>
+            <Box component={Paper} display='flex' flexDirection='column' marginBottom={`${bottomBarOffset + 3}px`} minHeight={0}>
               <Navigation
                 actions={
                   <Box alignItems='center' display='flex' gap={1} pr={1}>
@@ -286,6 +287,7 @@ export default function Parser({ isVisible = true, openRequest = null }) {
             </Box>
 
             <BottomBar
+              key={fileName}
               blob={loadedBlob}
               demo={demo}
               gameInfo={gameInfo}
