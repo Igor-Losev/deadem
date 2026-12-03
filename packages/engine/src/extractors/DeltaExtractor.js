@@ -6,6 +6,8 @@ import Assert from '../core/Assert.js';
 import ProtoDecoder from '../core/proto/ProtoDecoder.js';
 import ProtoWireReader from '../core/proto/ProtoWireReader.js';
 
+const MAXIMUM_REPEATED_LENGTH = 65536;
+
 const TAG_SHIFT = 3;
 const TAG_MASK = 0x07;
 
@@ -64,9 +66,14 @@ class DeltaExtractor {
      * @param {ProtoDecoder} decoder
      * @param {number} length
      * @param {boolean} defaults
+     * @param {number} [depth=0]
      * @returns {ProtoState}
      */
-    _merge(state, decoder, length, defaults) {
+    _merge(state, decoder, length, defaults, depth = 0) {
+        if (depth > ProtoWireReader.RECURSION_LIMIT) {
+            throw new Error(`Unexpected message depth [ ${depth} ]`);
+        }
+
         const reader = this._reader;
 
         const end = reader.offset + length;
@@ -95,9 +102,13 @@ class DeltaExtractor {
                 const nested = decoder.getNestedDecoder(number);
                 const payload = reader.readUVarInt32();
 
+                if (reader.offset + payload > end) {
+                    throw new Error(`Nested field [ ${field.name} ] exceeds parent boundary by [ ${reader.offset + payload - end} ] byte(s)`);
+                }
+
                 state[field.name] = field.repeated
-                    ? this._mergeRepeated(state[field.name], nested, payload, defaults)
-                    : this._merge(state[field.name] || DeltaExtractor._createMessage(nested, defaults), nested, payload, defaults);
+                    ? this._mergeRepeated(state[field.name], nested, payload, defaults, depth + 1)
+                    : this._merge(state[field.name] || DeltaExtractor._createMessage(nested, defaults), nested, payload, defaults, depth + 1);
             } else if (field.repeated || field.scalar === ScalarType.DOUBLE || wire !== field.wireType) {
                 throw new Error(`Unsupported wire type [ ${wire} ] for field [ ${field.name} ]`);
             } else {
@@ -116,9 +127,14 @@ class DeltaExtractor {
      * @param {ProtoDecoder} decoder
      * @param {number} length
      * @param {boolean} defaults
+     * @param {number} depth
      * @returns {Array<ProtoState>}
      */
-    _mergeRepeated(previous, decoder, length, defaults) {
+    _mergeRepeated(previous, decoder, length, defaults, depth) {
+        if (depth > ProtoWireReader.RECURSION_LIMIT) {
+            throw new Error(`Unexpected message depth [ ${depth} ]`);
+        }
+
         const reader = this._reader;
 
         const end = reader.offset + length;
@@ -135,6 +151,10 @@ class DeltaExtractor {
             const wire = tag & TAG_MASK;
 
             if (wire === WIRE_RESET) {
+                if (index > MAXIMUM_REPEATED_LENGTH) {
+                    throw new Error(`Repeated field size [ ${index} ] exceeds maximum [ ${MAXIMUM_REPEATED_LENGTH} ]`);
+                }
+
                 declared = index;
 
                 continue;
@@ -144,9 +164,17 @@ class DeltaExtractor {
                 throw new Error(`Unsupported wire type [ ${wire} ] in a repeated field`);
             }
 
+            if (index >= MAXIMUM_REPEATED_LENGTH) {
+                throw new Error(`Repeated field index [ ${index} ] exceeds maximum [ ${MAXIMUM_REPEATED_LENGTH - 1} ]`);
+            }
+
             const element = reader.readUVarInt32();
 
-            updates[index] = this._merge(previous?.[index] || DeltaExtractor._createMessage(decoder, defaults), decoder, element, defaults);
+            if (reader.offset + element > end) {
+                throw new Error(`Repeated element [ ${index} ] exceeds parent boundary by [ ${reader.offset + element - end} ] byte(s)`);
+            }
+
+            updates[index] = this._merge(previous?.[index] || DeltaExtractor._createMessage(decoder, defaults), decoder, element, defaults, depth + 1);
 
             if (index > highest) {
                 highest = index;
