@@ -1,38 +1,31 @@
 import InsertDriveFileOutlinedIcon from '@mui/icons-material/InsertDriveFileOutlined';
-import { Box, Paper, Typography } from '@mui/material';
+import { Box, Paper } from '@mui/material';
 
-import { BORDER_COLORS, BORDER_RADIUS_PX, ICON_SIZE, POPUP_SX, POPUP_TITLE_SX, SURFACE_COLORS } from './../theme';
+import { ICON_SIZE, POPUP_FOOTER_SX, POPUP_SX } from './../theme';
+
+import PopupHeader from './PopupHeader';
 
 const CARD_SX = { ...POPUP_SX, width: 'min(400px, calc(100vw - 32px))' };
-const FILE_SX = {
-  alignItems: 'center',
-  backgroundColor: SURFACE_COLORS.header,
-  border: `1px solid ${BORDER_COLORS.subtle}`,
-  borderRadius: `${BORDER_RADIUS_PX.large}px`,
-  display: 'flex',
-  gap: 1,
-  px: 1.5,
-  py: 1
-};
-const FILE_NAME_SX = { color: 'text.primary', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
-const ACTIONS_SX = { display: 'flex', gap: 1, justifyContent: 'flex-end' };
+const BODY_SX = { display: 'flex', flexDirection: 'column', gap: 1.5, p: 1.5 };
+const FILE_SX = { alignItems: 'center', display: 'flex', gap: 1 };
+const FILE_NAME_SX = { color: 'text.primary', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
 
-export default function PopupCard({ actions, children, description, fileName, title }) {
+export default function PopupCard({ actions = null, children, fileName, fileSize = null, onCancel, title }) {
   return (
     <Paper elevation={0} sx={CARD_SX}>
-      <div>
-        <Typography component='h2' sx={POPUP_TITLE_SX}>{title}</Typography>
-        {description && <Box mt={0.5}>{description}</Box>}
-      </div>
+      <PopupHeader closeTitle='Cancel' onClose={onCancel} title={title} />
 
-      <Box sx={FILE_SX}>
-        <InsertDriveFileOutlinedIcon sx={{ fontSize: ICON_SIZE.md }} />
-        <Box sx={FILE_NAME_SX} title={fileName}>{fileName}</Box>
+      <Box sx={BODY_SX}>
+        <Box sx={FILE_SX}>
+          <InsertDriveFileOutlinedIcon sx={{ fontSize: ICON_SIZE.md }} />
+          <Box sx={FILE_NAME_SX} title={fileName}>{fileName}</Box>
+          {fileSize}
+        </Box>
+
+        {children}
       </Box>
 
-      {children}
-
-      <Box sx={ACTIONS_SX}>{actions}</Box>
+      {actions !== null && <Box sx={POPUP_FOOTER_SX}>{actions}</Box>}
     </Paper>
   );
 }

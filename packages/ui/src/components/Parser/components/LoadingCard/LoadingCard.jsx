@@ -1,4 +1,4 @@
-import { Box, Button, LinearProgress } from '@mui/material';
+import { Box, LinearProgress } from '@mui/material';
 
 import PopupCard from './../PopupCard';
 
@@ -23,7 +23,7 @@ export default function LoadingCard({ loading, name, onCancel }) {
   const percent = totalBytes > 0 ? Math.floor(loadedBytes * 100 / totalBytes) : null;
 
   return (
-    <PopupCard actions={<Button color='inherit' onClick={onCancel}>Cancel</Button>} fileName={name} title={title}>
+    <PopupCard fileName={name} onCancel={onCancel} title={title}>
       <div>
         <LinearProgress color='secondary' sx={BAR_SX} value={percent ?? 0} variant={percent === null ? 'indeterminate' : 'determinate'} />
 

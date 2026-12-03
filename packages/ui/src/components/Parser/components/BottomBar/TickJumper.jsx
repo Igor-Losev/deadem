@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { FONT_SIZE, POPUP_SX, TEXT_COLORS } from '../../theme';
 import { useCurrentTick } from '../../tickStore';
 
-const PANEL_SX = { ...POPUP_SX, flexDirection: 'row' };
+const PANEL_SX = { ...POPUP_SX, flexDirection: 'row', gap: 1, p: 1.5 };
 
 export default function TickJumper({ ticks, tickStore, loaded, onSeek }) {
   const [anchor, setAnchor] = useState(null);

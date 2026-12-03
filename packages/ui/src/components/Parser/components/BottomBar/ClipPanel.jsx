@@ -1,25 +1,21 @@
-import CloseIcon from '@mui/icons-material/Close';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { Box, Button, InputAdornment, MenuItem, Paper, TextField } from '@mui/material';
 import { useState } from 'react';
 
 import useCutter from '../../hooks/useCutter';
 import saveFile from '../../saveFile';
-import { BAR_PANEL_SX, COLORS, COUNT_BADGE_STYLE, FONT_SIZE, ICON_SIZE, POPUP_SX, POPUP_TITLE_SX, TOOLBAR_BUTTON_SX } from '../../theme';
-import ActionButton from '../ActionButton';
+import { BAR_PANEL_SX, COLORS, FONT_SIZE, ICON_SIZE, POPUP_FOOTER_SX, POPUP_SX, TOOLBAR_BUTTON_SX } from '../../theme';
+import PopupHeader from '../PopupHeader';
 
 import { formatTime } from './formatTime';
 import TeamDot from './TeamDot';
 import { getTeamPlayers, TEAMS } from './teams';
 
-const PANEL_SX = { ...POPUP_SX, ...BAR_PANEL_SX, gap: 0, p: 0, right: '-1px' };
-const HEADER_SX = { alignItems: 'center', borderBottom: 1, borderColor: 'divider', display: 'flex', gap: 1, minHeight: 41, pl: 1.5, pr: 0.75 };
-const CLOSE_SX = { ml: 'auto' };
+const PANEL_SX = { ...POPUP_SX, ...BAR_PANEL_SX, right: '-1px' };
 const FIELDS_SX = { alignItems: 'center', display: 'grid', gap: 1, gridTemplateColumns: 'auto minmax(0, 1fr) auto', p: 1.5 };
 const CAMERA_SX = { gridColumn: 'span 2' };
 const NOTE_SX = { display: 'flex', gap: 1, gridColumn: '1 / -1', mt: 0.5 };
 const ERROR_SX = { color: 'error.main', gridColumn: '1 / -1' };
-const FOOTER_SX = { borderTop: 1, borderColor: 'divider', p: 1.5 };
 const TIME_SX = { color: 'text.tertiary', fontSize: FONT_SIZE.md };
 
 function TickField({ label, lastTick, onChange, tickInterval, tickStore, value }) {
@@ -92,11 +88,7 @@ export default function ClipPanel({ blob, clip, fileName, library, onChange, onC
 
   return (
     <Paper elevation={0} sx={PANEL_SX}>
-      <Box sx={HEADER_SX}>
-        <Box component='span' sx={POPUP_TITLE_SX}>Clip</Box>
-        <span style={COUNT_BADGE_STYLE}>Experimental</span>
-        <Box sx={CLOSE_SX}><ActionButton icon={CloseIcon} onClick={onClose} title='Close' /></Box>
-      </Box>
+      <PopupHeader badge='Experimental' onClose={onClose} title='Clip' />
 
       <Box sx={FIELDS_SX}>
         <TickField
@@ -125,8 +117,8 @@ export default function ClipPanel({ blob, clip, fileName, library, onChange, onC
         {error !== null && <Box sx={ERROR_SX}>{error}</Box>}
       </Box>
 
-      <Box sx={FOOTER_SX}>
-        <Button color='secondary' disableElevation disabled={from >= to || cutting} fullWidth onClick={handleDownload} variant='contained'>
+      <Box sx={POPUP_FOOTER_SX}>
+        <Button color='secondary' disableElevation disabled={from >= to || cutting} onClick={handleDownload} variant='contained'>
           {cutting ? 'Cutting…' : downloadLabel}
         </Button>
       </Box>

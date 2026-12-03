@@ -10,14 +10,10 @@ export default function OpenDemoModal({ name, onClose, onConfirm, size }) {
     <Modal onClose={onClose} open sx={MODAL_SX}>
       <Box aria-label='Open in Parser' role='dialog' sx={DIALOG_SX}>
         <PopupCard
-          actions={
-            <>
-              <Button color='inherit' onClick={onClose}>Cancel</Button>
-              <Button autoFocus color='secondary' disableElevation onClick={onConfirm} variant='contained'>Download and open</Button>
-            </>
-          }
-          description={`${size} will be downloaded.`}
+          actions={<Button autoFocus color='secondary' disableElevation onClick={onConfirm} variant='contained'>Download and open</Button>}
           fileName={name}
+          fileSize={size}
+          onCancel={onClose}
           title='Open in Parser'
         />
       </Box>

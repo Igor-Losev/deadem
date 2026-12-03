@@ -94,13 +94,11 @@ export const POPUP_SX = {
   display: 'flex',
   flexDirection: 'column',
   fontSize: FONT_SIZE.md,
-  gap: 1.5,
-  p: 2,
   '& .MuiButton-root': { fontSize: FONT_SIZE.md, height: 32, px: 1.5, textTransform: 'none' },
   '& .MuiInputBase-root': { fontSize: FONT_SIZE.md, fontVariantNumeric: 'tabular-nums', height: 32 }
 };
 
-export const POPUP_TITLE_SX = { color: 'text.primary', fontSize: FONT_SIZE.lg, fontWeight: 600 };
+export const POPUP_FOOTER_SX = { borderTop: 1, borderColor: 'divider', display: 'flex', flexDirection: 'column', gap: 1, p: 1.5 };
 
 export const TOOLBAR_BUTTON_SX = {
   backgroundColor: SURFACE_COLORS.header,
