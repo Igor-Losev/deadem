@@ -13,6 +13,15 @@ function countEvents(tracks, type) {
   return tracks.reduce((count, track) => track.type === type ? count + track.ticks.length : count, 0);
 }
 
+function PlayerRow({ name, onClick, selected, tracks, types }) {
+  return (
+    <ListRow onClick={onClick} selected={selected} style={styles.row}>
+      <span style={styles.name} title={name}>{name}</span>
+      {types.map((type) => <span key={type} style={styles.count}>{countEvents(tracks, type)}</span>)}
+    </ListRow>
+  );
+}
+
 export default function PlayerFilter({ onChange, selection, tracks, types }) {
   const teamIndex = TEAMS.findIndex(({ team }) => team === selection.team);
   const team = TEAMS[teamIndex];
@@ -36,16 +45,18 @@ export default function PlayerFilter({ onChange, selection, tracks, types }) {
           ))}
         </div>
 
-        {[ team, ...getTeamPlayers(tracks, team.team) ].map((option) => {
-          const name = option === team ? 'All players' : option.name;
+        <PlayerRow name='All players' onClick={() => onChange(team)} selected={selection.key === undefined} tracks={getSelectedTracks(tracks, team)} types={types} />
 
-          return (
-            <ListRow key={option.key ?? 'team'} onClick={() => onChange(option)} selected={option.key === selection.key} style={styles.row}>
-              <span style={styles.name} title={name}>{name}</span>
-              {types.map((type) => <span key={type} style={styles.count}>{countEvents(getSelectedTracks(tracks, option), type)}</span>)}
-            </ListRow>
-          );
-        })}
+        {getTeamPlayers(tracks, team.team).map((player) => (
+          <PlayerRow
+            key={player.key}
+            name={player.name}
+            onClick={() => onChange(player)}
+            selected={player.key === selection.key}
+            tracks={getSelectedTracks(tracks, player)}
+            types={types}
+          />
+        ))}
       </Box>
     </>
   );

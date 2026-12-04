@@ -11,11 +11,11 @@ import FieldList from './FieldList';
 import useFieldChanges, { NO_CHANGES } from './useFieldChanges';
 
 export default function Watchlist({ active, contentVersion, demoFile, fields, onEntityOpen, onFieldToggle, playing, seeking }) {
-  const { blob, library, player } = demoFile;
+  const { blob, game, player } = demoFile;
 
   const [ selectedId, setSelectedId ] = useState(null);
 
-  const changes = useFieldChanges(blob, library, fields, active);
+  const changes = useFieldChanges(blob, game.code, fields, active);
   const tick = useStore(player.tickStore, active);
   const loadedTick = useStore(player.tickStore, active && !seeking);
 
@@ -45,7 +45,7 @@ export default function Watchlist({ active, contentVersion, demoFile, fields, on
         onSeek={(value) => player.seek(value)}
         playing={playing}
         tick={tick}
-        tickInterval={demo.server?.tickInterval}
+        tickInterval={player.ticks.interval}
       />
     </SplitPanel>
   );

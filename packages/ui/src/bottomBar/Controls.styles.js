@@ -1,4 +1,4 @@
-import { FONT_SIZE } from '../theme';
+export const controls = { alignItems: 'center', display: 'flex', gap: 0.5 };
 
 export const playButton = {
   mx: 0.5,
@@ -6,5 +6,3 @@ export const playButton = {
   '&, &.Mui-disabled': { backgroundColor: 'secondary.main', color: 'secondary.contrastText' },
   '&:hover': { backgroundColor: 'secondary.dark' }
 };
-
-export const rateItem = { fontSize: FONT_SIZE.md, fontVariantNumeric: 'tabular-nums', justifyContent: 'center' };

@@ -1,6 +1,6 @@
 import { amber, blue, blueGrey, cyan, deepOrange, green, orange, purple, red } from '@mui/material/colors';
 
-const CS2_TEAM_LABELS = { 2: 'T', 3: 'CT' };
+import { TEAM_NAMES } from '../../games/cs2';
 
 const NAME = { getValue: ({ name }) => name ?? '', header: 'Player' };
 
@@ -16,10 +16,10 @@ const SCORE = [
   createStat('A', 'assists', blueGrey[300])
 ];
 
-const COLUMNS = {
+export const COLUMNS = {
   cs2: [
     NAME,
-    createStat('Team', 'team', undefined, (team) => CS2_TEAM_LABELS[team]),
+    createStat('Team', 'team', undefined, (team) => TEAM_NAMES[team]),
     { align: 'right', getValue: ({ weapon }) => weapon ?? '', header: 'Weapon', render: ({ weapon }) => weapon ?? '—', sx: { width: 110 } },
     ...SCORE,
     createStat('HS', 'headshotKills', amber[300]),
@@ -48,7 +48,3 @@ const COLUMNS = {
     createStat('Water', 'waterRunes', cyan[300])
   ]
 };
-
-export default function getColumns(library) {
-  return COLUMNS[library.gameCode];
-}

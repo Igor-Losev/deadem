@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
+import loadLibrary from '#loadLibrary';
 
-import detectLibrary from '../libraries/detectLibrary';
-import { loadLibraryModule } from '../libraries/libraries';
+import detectGame from '../games/detectGame';
 import DemoPlayer from '../player/DemoPlayer';
 
 import downloadBlob from './downloadBlob';
@@ -31,7 +31,7 @@ export default function useDemoFile() {
     setOpening(null);
   };
 
-  const open = async (name, getBlob, selectedLibrary = null) => {
+  const open = async (name, getBlob, selectedGame = null) => {
     close();
 
     const controller = new AbortController();
@@ -52,26 +52,26 @@ export default function useDemoFile() {
       signal.throwIfAborted();
       setOpening({ loading: READING, name });
 
-      const library = selectedLibrary ?? await detectLibrary(blob);
+      const game = selectedGame ?? await detectGame(blob);
 
       signal.throwIfAborted();
 
-      if (library === null) {
+      if (game === null) {
         setOpening({ blob, loading: null, name });
         return;
       }
 
-      const runtimeLibrary = await loadLibraryModule(library);
+      const library = await loadLibrary(game.code);
 
       signal.throwIfAborted();
 
-      const player = new DemoPlayer(runtimeLibrary, library.hasUserCommands, handlePlayerFailed);
+      const player = new DemoPlayer(library, game.hasUserCommands, handlePlayerFailed);
 
       signal.addEventListener('abort', () => player.dispose());
       await player.load(blob);
       signal.throwIfAborted();
 
-      setDemoFile({ blob, library, name, player });
+      setDemoFile({ blob, game, name, player });
       setOpening(null);
     } catch (loadError) {
       if (!signal.aborted) {
@@ -98,7 +98,7 @@ export default function useDemoFile() {
     return downloadBlob(url, signal, handleProgress);
   });
 
-  const selectLibrary = (library) => open(opening.name, async () => opening.blob, library);
+  const selectGame = (game) => open(opening.name, async () => opening.blob, game);
 
-  return { clearError: () => setError(null), close, demoFile, error, openFile, opening, openUrl, selectLibrary };
+  return { clearError: () => setError(null), close, demoFile, error, openFile, opening, openUrl, selectGame };
 }

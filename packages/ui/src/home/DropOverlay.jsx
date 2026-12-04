@@ -13,7 +13,7 @@ function getIsOverPage(event) {
 }
 
 export default function DropOverlay({ onFileDrop }) {
-  const [dragging, setDragging] = useState(false);
+  const [ dragging, setDragging ] = useState(false);
 
   useEffect(() => {
     const handleDragEntered = (event) => {
@@ -36,7 +36,7 @@ export default function DropOverlay({ onFileDrop }) {
       window.removeEventListener('dragenter', handleDragEntered);
       window.removeEventListener('dragover', handleDraggedOver);
     };
-  }, []);
+  }, [ ]);
 
   const handleDropped = (event) => {
     event.preventDefault();

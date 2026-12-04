@@ -1,10 +1,9 @@
-import getPlayerCounters from './getPlayerCounters';
+import { readCounters, readPlayer } from './controllers';
+import followHandles from './followHandles';
 
-const PLAYER_CLASS = 'CCSPlayerController';
+const CONTROLLER_CLASS = 'CCSPlayerController';
 const RULES_CLASS = 'CCSGameRulesProxy';
-
-const TEAM_T = 2;
-const TEAM_CT = 3;
+const TEAM_CLASS = 'CCSTeam';
 
 const PLAYER_FIELDS = {
   assists: 'm_pActionTrackingServices.m_matchStats.m_iAssists',
@@ -18,66 +17,26 @@ const PLAYER_FIELDS = {
   utilityDamage: 'm_pActionTrackingServices.m_matchStats.m_iUtilityDamage'
 };
 
-function resolveActiveWeapon(demo, controller) {
-  const pawnHandle = controller.getField('m_hPlayerPawn');
+export const TEAM_NAMES = { 2: 'T', 3: 'CT' };
 
-  if (!Number.isInteger(pawnHandle)) {
-    return null;
-  }
-
-  const pawn = demo.getEntityByHandle(pawnHandle);
-
-  if (pawn === null) {
-    return null;
-  }
-
-  const weaponHandle = pawn.getField('m_pWeaponServices.m_hActiveWeapon');
-
-  if (!Number.isInteger(weaponHandle)) {
-    return null;
-  }
-
-  const weapon = demo.getEntityByHandle(weaponHandle);
-
-  if (weapon === null) {
-    return null;
-  }
-
-  return weapon.class.name.replace(/^CWeapon/, '').replace(/^C/, '');
+/**
+ * Spectators and coaches have controllers too.
+ */
+function getControllers(demo) {
+  return demo.getEntitiesByClassName(CONTROLLER_CLASS)
+    .filter((controller) => controller.getField(PLAYER_FIELDS.team) in TEAM_NAMES && controller.getField(PLAYER_FIELDS.name));
 }
 
-function readPlayer(demo, entity) {
-  const player = { handle: entity.handle, key: entity.handle, slot: entity.index, weapon: resolveActiveWeapon(demo, entity) };
+function getWeapon(demo, controller) {
+  const weapon = followHandles(demo, controller, 'm_hPlayerPawn', 'm_pWeaponServices.m_hActiveWeapon');
 
-  for (const [ key, field ] of Object.entries(PLAYER_FIELDS)) {
-    player[key] = entity.getField(field);
-  }
-
-  return player;
-}
-
-function getIsPlaying(entity) {
-  const team = entity.getField(PLAYER_FIELDS.team);
-
-  return (team === TEAM_T || team === TEAM_CT) && Boolean(entity.getField(PLAYER_FIELDS.name));
-}
-
-function getPlayers(demo) {
-  const players = [];
-
-  for (const entity of demo.getEntitiesByClassNameIterator(PLAYER_CLASS)) {
-    if (getIsPlaying(entity)) {
-      players.push(readPlayer(demo, entity));
-    }
-  }
-
-  return players;
+  return weapon?.class.name.replace(/^C(Weapon)?/, '');
 }
 
 /**
  * The next round starts when the score changes.
  */
-function getRoundCounter(rules) {
+function readRoundCounter(rules) {
   const ended = rules.getField('m_pGameRules.m_totalRoundsPlayed');
   const live = rules.getField('m_pGameRules.m_bHasMatchStarted') && !rules.getField('m_pGameRules.m_bWarmupPeriod');
 
@@ -85,21 +44,37 @@ function getRoundCounter(rules) {
 }
 
 function getCounters(demo) {
-  const players = [ ...demo.getEntitiesByClassNameIterator(PLAYER_CLASS) ].filter(getIsPlaying);
-  const rules = [ ...demo.getEntitiesByClassNameIterator(RULES_CLASS) ];
+  return [
+    ...getControllers(demo).flatMap((controller) => readCounters(controller, PLAYER_FIELDS)),
+    ...demo.getEntitiesByClassName(RULES_CLASS).map(readRoundCounter)
+  ];
+}
 
-  return players.flatMap((entity) => getPlayerCounters(entity, {
-    deaths: PLAYER_FIELDS.deaths,
-    key: entity.handle,
-    kills: PLAYER_FIELDS.kills,
-    team: entity.getField(PLAYER_FIELDS.team)
-  })).concat(rules.map(getRoundCounter));
+function getPlayers(demo) {
+  return getControllers(demo).map((controller) => ({ ...readPlayer(controller, PLAYER_FIELDS), weapon: getWeapon(demo, controller) }));
+}
+
+function getScore(demo) {
+  return demo.getEntitiesByClassName(TEAM_CLASS)
+    .filter((entity) => entity.getField('m_iTeamNum') in TEAM_NAMES)
+    .map((entity) => {
+      const team = entity.getField('m_iTeamNum');
+
+      return { name: entity.getField('m_szClanTeamname') || TEAM_NAMES[team], score: entity.getField('m_iScore') ?? 0, team };
+    })
+    .sort((left, right) => left.team - right.team);
 }
 
 export default {
-  eventClasses: [ PLAYER_CLASS, RULES_CLASS ],
+  code: 'cs2',
+  directory: 'csgo',
+  eventClasses: [ CONTROLLER_CLASS, RULES_CLASS ],
+  exampleMessageType: 'CS_UM_Damage',
   getCameraCommands: ({ SPEC_PLAYER }, slot) => [ SPEC_PLAYER.create(slot) ],
   getCounters,
   getPlayers,
-  hiddenEvents: [ 'kill', 'death' ]
+  getScore,
+  hasUserCommands: true,
+  hiddenEvents: [ 'kill', 'death' ],
+  name: 'Counter-Strike 2'
 };

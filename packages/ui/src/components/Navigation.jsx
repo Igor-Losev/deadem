@@ -8,7 +8,6 @@ export default function Navigation({ actions = null, active, dense = false, onCh
       <Tabs allowScrollButtonsMobile onChange={onChange} scrollButtons='auto' sx={dense ? styles.denseTabs : styles.tabs} value={active} variant={variant}>
         {tabs.map(({ icon, key, label }, index) => (
           <Tab
-            aria-controls={`tabpanel-${index}`}
             icon={icon}
             iconPosition='start'
             id={key}

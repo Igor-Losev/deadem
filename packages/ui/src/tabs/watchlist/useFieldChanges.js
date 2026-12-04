@@ -14,7 +14,7 @@ function appendChanges({ ticks, values }, part) {
 /**
  * Opening the tab starts one search for the changes of all new fields. It goes on after the tab is closed.
  */
-export default function useFieldChanges(blob, library, fields, active) {
+export default function useFieldChanges(blob, gameCode, fields, active) {
   const [ changes, setChanges ] = useState({});
   const [ openedFields, setOpenedFields ] = useState([ ]);
 
@@ -47,10 +47,10 @@ export default function useFieldChanges(blob, library, fields, active) {
 
       return next;
     });
-    worker.postMessage({ blob, fields: newFields, library });
+    worker.postMessage({ blob, fields: newFields, gameCode });
 
     return () => worker.terminate();
-  }, [ blob, library, newFieldIds ]);
+  }, [ blob, gameCode, newFieldIds ]);
 
   return changes;
 }

@@ -7,7 +7,7 @@ import OpeningCard from './home/OpeningCard';
 import useDemoFile from './home/useDemoFile';
 
 export default function Parser() {
-  const { clearError, close, demoFile, error, openFile, opening, openUrl, selectLibrary } = useDemoFile();
+  const { clearError, close, demoFile, error, openFile, opening, openUrl, selectGame } = useDemoFile();
 
   return (
     <>
@@ -15,7 +15,7 @@ export default function Parser() {
 
       {demoFile === null && <Blueprint />}
       {demoFile === null && opening === null && <Home onDemoOpen={openUrl} onFileOpen={openFile} />}
-      {opening !== null && <OpeningCard onCancel={close} onLibrarySelect={selectLibrary} opening={opening} />}
+      {opening !== null && <OpeningCard onCancel={close} onGameSelect={selectGame} opening={opening} />}
       {demoFile !== null && <DemoExplorer demoFile={demoFile} onClose={close} />}
 
       <DropOverlay onFileDrop={openFile} />

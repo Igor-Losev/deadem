@@ -1,5 +1,6 @@
-import getGame from '../../games/getGame';
-import { loadLibraryModule } from '../../libraries/libraries';
+import loadLibrary from '#loadLibrary';
+
+import { getGame } from '../../games/games';
 
 let indexedCutter = null;
 
@@ -11,20 +12,20 @@ async function createIndexedCutter(blob, { Cutter, Logger }) {
   return cutter;
 }
 
-async function cut({ blob, from, library, slot, to }) {
-  const libraryModule = await loadLibraryModule(library);
+async function cut(blob, { from, slot, to }, gameCode) {
+  const library = await loadLibrary(gameCode);
 
-  indexedCutter ??= createIndexedCutter(blob, libraryModule);
+  indexedCutter ??= createIndexedCutter(blob, library);
 
   const cutter = await indexedCutter;
-  const commands = slot === null ? [] : getGame(library).getCameraCommands(libraryModule.ConsoleCommandType, slot);
+  const commands = slot === null ? [ ] : getGame(gameCode).getCameraCommands(library.ConsoleCommandType, slot);
 
   return new Blob([ await cutter.cut(blob.stream(), from, to, commands) ]);
 }
 
-self.onmessage = async ({ data }) => {
+self.onmessage = async ({ data: { blob, clip, gameCode } }) => {
   try {
-    self.postMessage({ clip: await cut(data) });
+    self.postMessage({ file: await cut(blob, clip, gameCode) });
   } catch (error) {
     self.postMessage({ error: error.message });
   }

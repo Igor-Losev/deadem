@@ -2,17 +2,19 @@ import TroubleshootIcon from '@mui/icons-material/Troubleshoot';
 import { Box, Container, Typography } from '@mui/material';
 import { useEffect } from 'react';
 
+import loadLibrary from '#loadLibrary';
+
 import packageJson from '../package.json';
 
 import * as styles from './App.styles';
+import { GAMES } from './games/games';
 import HeaderActions from './header/HeaderActions';
-import { LIBRARIES, loadLibraryModule } from './libraries/libraries';
 import Parser from './Parser';
 
 export default function App() {
   useEffect(() => {
-    LIBRARIES.forEach((library) => loadLibraryModule(library).catch(() => { }));
-  }, []);
+    GAMES.forEach(({ code }) => loadLibrary(code).catch(() => { }));
+  }, [ ]);
 
   return (
     <Container maxWidth={false} sx={styles.page}>

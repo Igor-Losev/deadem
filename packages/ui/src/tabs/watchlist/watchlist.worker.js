@@ -5,7 +5,7 @@ const POST_INTERVAL_MILLISECONDS = 250;
 /**
  * Posts the changes of the fields in parts. `start` is the number of changes in the earlier parts.
  */
-async function postChanges(blob, library, fields) {
+async function postChanges(blob, gameCode, fields) {
   const classNames = new Set(fields.map(({ className }) => className));
   const searches = fields.map((field) => ({ ...field, start: 0, text: 'undefined', ticks: [ ], values: [ ] }));
 
@@ -23,7 +23,7 @@ async function postChanges(blob, library, fields) {
     postedAt = performance.now();
   };
 
-  await parseEntities(blob, library, [ ...classNames ], (demo, tick) => {
+  await parseEntities(blob, gameCode, [ ...classNames ], (demo, tick) => {
     for (const search of searches) {
       const value = demo.getEntityByHandle(search.handle)?.getField(search.key);
       const text = String(value);
@@ -41,7 +41,7 @@ async function postChanges(blob, library, fields) {
   }).finally(() => post(true));
 }
 
-self.onmessage = async ({ data: { blob, fields, library } }) => {
-  await postChanges(blob, library, fields);
+self.onmessage = async ({ data: { blob, fields, gameCode } }) => {
+  await postChanges(blob, gameCode, fields);
   self.close();
 };

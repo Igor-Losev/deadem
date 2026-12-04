@@ -1,6 +1,5 @@
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { Box, Button, InputAdornment, MenuItem, Paper, TextField } from '@mui/material';
-import { useState } from 'react';
 
 import PopupHeader from '../../components/PopupHeader';
 import TeamDot from '../../components/TeamDot';
@@ -9,21 +8,20 @@ import { formatTime } from '../../player/formatTime';
 import * as shared from '../../shared.styles';
 
 import * as styles from './ClipPanel.styles';
-import saveFile from './saveFile';
 import useCutter from './useCutter';
 
-function TickField({ label, lastTick, onChange, tickInterval, tickStore, value }) {
+function TickField({ label, onChange, player: { ticks: { interval, last }, tickStore }, value }) {
   return (
     <>
       {label}
 
       <TextField
-        onChange={(event) => onChange(Math.min(Number(event.target.value.replace(/\D/g, '')), lastTick))}
-        onFocus={(event) => event.target.select()}
+        onChange={({ target }) => onChange(Math.min(Number(target.value.replace(/\D/g, '')), last))}
+        onFocus={({ target }) => target.select()}
         size='small'
         slotProps={{
           htmlInput: { 'aria-label': label },
-          input: { endAdornment: <InputAdornment disableTypography position='end' sx={styles.time}>{formatTime(value * tickInterval)}</InputAdornment> }
+          input: { endAdornment: <InputAdornment disableTypography position='end' sx={styles.time}>{formatTime(value * interval)}</InputAdornment> }
         }}
         value={value}
       />
@@ -47,10 +45,10 @@ function CameraField({ onChange, slot, tracks }) {
         value={slot ?? ''}
       >
         <MenuItem dense value=''>Game default</MenuItem>
-        {TEAMS.flatMap(({ team }) => getTeamPlayers(tracks, team)).map((player) => (
-          <MenuItem dense key={player.key} value={player.slot}>
-            <TeamDot team={player.team} />
-            {player.name}
+        {TEAMS.flatMap(({ team }) => getTeamPlayers(tracks, team)).map(({ key, name, slot: playerSlot, team }) => (
+          <MenuItem dense key={key} value={playerSlot}>
+            <TeamDot team={team} />
+            {name}
           </MenuItem>
         ))}
       </TextField>
@@ -58,53 +56,22 @@ function CameraField({ onChange, slot, tracks }) {
   );
 }
 
-export default function ClipPanel({ clip, demoFile, onChange, onClose, tickInterval, tracks }) {
-  const { blob, library, name, player } = demoFile;
-  const { ticks, tickStore } = player;
+export default function ClipPanel({ clip, demoFile, onChange, onClose, tracks }) {
+  const { player } = demoFile;
+  const { from, slot, to } = clip;
 
-  const cutClip = useCutter(blob, library);
+  const { cutting, download, error } = useCutter(demoFile);
 
-  const [cutting, setCutting] = useState(false);
-  const [error, setError] = useState(null);
-
-  const { from, to } = clip;
-  const downloadLabel = from < to ? `Download ${Math.round((to - from) * tickInterval)} s` : 'To must be after From';
-
-  const handleDownload = async () => {
-    setCutting(true);
-    setError(null);
-
-    try {
-      saveFile(await cutClip({ from, slot: clip.slot, to }), `${name.replace(/\.dem$/i, '')}-${from}-${to}.dem`);
-    } catch (cutError) {
-      setError(cutError.message);
-    }
-
-    setCutting(false);
-  };
+  const downloadLabel = from < to ? `Download ${Math.round((to - from) * player.ticks.interval)} s` : 'To must be after From';
 
   return (
     <Paper elevation={0} sx={styles.panel}>
       <PopupHeader badge='Experimental' onClose={onClose} title='Clip' />
 
       <Box sx={styles.fields}>
-        <TickField
-          label='From'
-          lastTick={ticks.last}
-          onChange={(tick) => onChange({ ...clip, from: tick })}
-          tickInterval={tickInterval}
-          tickStore={tickStore}
-          value={from}
-        />
-        <TickField
-          label='To'
-          lastTick={ticks.last}
-          onChange={(tick) => onChange({ ...clip, to: tick })}
-          tickInterval={tickInterval}
-          tickStore={tickStore}
-          value={to}
-        />
-        <CameraField onChange={(slot) => onChange({ ...clip, slot })} slot={clip.slot} tracks={tracks} />
+        <TickField label='From' onChange={(tick) => onChange({ ...clip, from: tick })} player={player} value={from} />
+        <TickField label='To' onChange={(tick) => onChange({ ...clip, to: tick })} player={player} value={to} />
+        <CameraField onChange={(playerSlot) => onChange({ ...clip, slot: playerSlot })} slot={slot} tracks={tracks} />
 
         <Box sx={styles.note}>
           <InfoOutlinedIcon color='primary' fontSize='small' />
@@ -115,7 +82,7 @@ export default function ClipPanel({ clip, demoFile, onChange, onClose, tickInter
       </Box>
 
       <Box sx={shared.popupFooter}>
-        <Button color='secondary' disableElevation disabled={from >= to || cutting} onClick={handleDownload} variant='contained'>
+        <Button color='secondary' disabled={from >= to || cutting} disableElevation onClick={() => download(clip)} variant='contained'>
           {cutting ? 'Cutting…' : downloadLabel}
         </Button>
       </Box>

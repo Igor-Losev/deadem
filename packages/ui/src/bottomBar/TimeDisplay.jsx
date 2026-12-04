@@ -1,47 +1,18 @@
 import { Box, Tooltip, Typography } from '@mui/material';
-import { useEffect, useRef, useState } from 'react';
 
 import { formatTime } from '../player/formatTime';
+import { useStore } from '../player/store';
 
 import * as styles from './TimeDisplay.styles';
 
-export default function TimeDisplay({ loaded, player, tickInterval }) {
-  const { ticks, tickStore } = player;
-
-  const showTime = loaded && tickInterval !== null;
-
-  const currentLabelRef = useRef('—');
-  const [currentLabel, setCurrentLabel] = useState('—');
-
-  useEffect(() => {
-    if (!showTime) {
-      currentLabelRef.current = '—';
-
-      setCurrentLabel('—');
-
-      return undefined;
-    }
-
-    const updateCurrentLabel = () => {
-      const nextLabel = formatTime(tickStore.getCurrent() * tickInterval);
-
-      if (currentLabelRef.current !== nextLabel) {
-        currentLabelRef.current = nextLabel;
-
-        setCurrentLabel(nextLabel);
-      }
-    };
-
-    updateCurrentLabel();
-
-    return tickStore.subscribe(updateCurrentLabel);
-  }, [showTime, tickInterval, tickStore]);
+export default function TimeDisplay({ player: { ticks: { interval, last }, tickStore } }) {
+  const tick = useStore(tickStore);
 
   return (
-    <Tooltip title='Demo timeline (not in-game clock)' arrow>
+    <Tooltip arrow title='Demo timeline (not in-game clock)'>
       <Typography sx={styles.time}>
-        {currentLabel}
-        <Box color='text.secondary' component='span'>{' / '}{showTime ? formatTime(ticks.last * tickInterval) : '—'}</Box>
+        {formatTime(tick * interval)}
+        <Box color='text.secondary' component='span'>{' / '}{formatTime(last * interval)}</Box>
       </Typography>
     </Tooltip>
   );

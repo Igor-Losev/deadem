@@ -11,7 +11,7 @@ import * as styles from './TabHelp.styles';
 import { TAB_LABELS } from './tabLabels';
 
 export default function TabHelp({ hasUserCommands, onPacketsFilter, onTabOpen, tabKey }) {
-  const [anchor, setAnchor] = useState(null);
+  const [ anchor, setAnchor ] = useState(null);
 
   const close = () => setAnchor(null);
 

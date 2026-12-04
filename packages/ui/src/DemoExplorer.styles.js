@@ -13,5 +13,5 @@ export const pausedUpdatesChip = {
   '& .MuiChip-label': { paddingLeft: '12px', paddingRight: '12px' }
 };
 
-export const getContent = (isCs2) => ({ display: 'flex', flexDirection: 'column', marginBottom: `${getBarHeight(isCs2)}px`, minHeight: 0 });
+export const getContent = (hasScore) => ({ display: 'flex', flexDirection: 'column', marginBottom: `${getBarHeight(hasScore)}px`, minHeight: 0 });
 export const getTab = (overflow) => ({ display: 'flex', flexDirection: 'column', minHeight: 0, overflow });

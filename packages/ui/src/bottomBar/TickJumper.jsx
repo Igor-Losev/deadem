@@ -5,56 +5,52 @@ import { useStore } from '../player/store';
 
 import * as styles from './TickJumper.styles';
 
-export default function TickJumper({ loaded, player }) {
-  const { ticks, tickStore } = player;
+export default function TickJumper({ player }) {
+  const { ticks: { first, last }, tickStore } = player;
 
-  const [anchor, setAnchor] = useState(null);
-  const [value, setValue] = useState('');
+  const [ anchor, setAnchor ] = useState(null);
+  const [ value, setValue ] = useState('');
 
-  const current = useStore(tickStore);
+  const tick = useStore(tickStore);
 
-  const handleOpen = (event) => {
-    setValue(String(current));
-    setAnchor(event.currentTarget);
+  const handleOpened = ({ currentTarget }) => {
+    setAnchor(currentTarget);
+    setValue(String(tick));
   };
 
-  const handleClose = () => setAnchor(null);
-
-  const handleApply = () => {
-    const tick = parseInt(value, 10);
-
-    if (!isNaN(tick)) {
-      player.seek(Math.max(ticks.first, Math.min(ticks.last, tick)));
-    }
-
+  const handleSubmitted = (event) => {
+    event.preventDefault();
     setAnchor(null);
+
+    if (/^-?\d+$/.test(value)) {
+      player.seek(Math.max(first, Math.min(last, Number(value))));
+    }
   };
 
   return (
-    <>
-      <Typography onClick={loaded ? handleOpen : undefined} sx={loaded ? styles.currentTick : styles.tick}>{loaded ? current : '—'}</Typography>
-      <Typography sx={styles.tick}>&nbsp;/ {loaded ? ticks.last : '—'}</Typography>
+    <Box display='flex'>
+      <Typography onClick={handleOpened} sx={styles.currentTick}>{tick}</Typography>
+      <Typography sx={styles.tick}>&nbsp;/ {last}</Typography>
 
       <Popover
         anchorEl={anchor}
-        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
-        onClose={handleClose}
-        open={Boolean(anchor)}
-        transformOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+        anchorOrigin={{ horizontal: 'center', vertical: 'top' }}
+        onClose={() => setAnchor(null)}
+        open={anchor !== null}
+        transformOrigin={{ horizontal: 'center', vertical: 'bottom' }}
       >
-        <Box sx={styles.panel}>
+        <Box component='form' onSubmit={handleSubmitted} sx={styles.panel}>
           <TextField
             autoFocus
+            onChange={({ target }) => setValue(target.value.replace(/[^0-9-]/g, ''))}
             size='small'
-            value={value}
-            onChange={(event) => setValue(event.target.value.replace(/[^0-9-]/g, ''))}
-            onKeyDown={(event) => { if (event.key === 'Enter') { handleApply(); } }}
             slotProps={{ htmlInput: { 'aria-label': 'Tick' } }}
             sx={styles.input}
+            value={value}
           />
-          <Button color='secondary' disableElevation onClick={handleApply} variant='contained'>Go</Button>
+          <Button color='secondary' disableElevation type='submit' variant='contained'>Go</Button>
         </Box>
       </Popover>
-    </>
+    </Box>
   );
 }

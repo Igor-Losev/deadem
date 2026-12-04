@@ -6,9 +6,9 @@ import { fileURLToPath } from 'node:url';
 const directory = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig(({ command, mode }) => {
-    const libraryLoader = command === 'serve' || mode === 'preview'
-        ? 'src/libraries/libraryLoader.local.js'
-        : 'src/libraries/libraryLoader.cdn.js';
+    const loadLibrary = command === 'serve' || mode === 'preview'
+        ? 'src/libraries/loadLibrary.local.js'
+        : 'src/libraries/loadLibrary.cdn.js';
 
     return {
         define: {
@@ -19,7 +19,7 @@ export default defineConfig(({ command, mode }) => {
         ],
         resolve: {
             alias: {
-                '#libraryLoader': path.join(directory, libraryLoader)
+                '#loadLibrary': path.join(directory, loadLibrary)
             }
         },
         server: {

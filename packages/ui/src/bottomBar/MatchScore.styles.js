@@ -1,7 +1,7 @@
 import * as shared from '../shared.styles';
 import { FONT_SIZE, TEAM_COLORS } from '../theme';
 
-export const info = { alignItems: 'center', borderBottom: 1, borderColor: 'divider', display: 'flex', gap: 2, height: 32, minWidth: 0, px: 2 };
+export const score = { alignItems: 'center', borderBottom: 1, borderColor: 'divider', display: 'flex', gap: 2, height: 32, minWidth: 0, px: 2 };
 
 export const map = {
   ...shared.ellipsis,

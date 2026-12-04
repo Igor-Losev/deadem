@@ -41,7 +41,7 @@ const TABS = [
 ];
 
 export default function DemoExplorer({ demoFile, onClose }) {
-  const { library, name, player } = demoFile;
+  const { game, name, player } = demoFile;
 
   const [ frozen, setFrozen ] = useState(false);
 
@@ -51,7 +51,7 @@ export default function DemoExplorer({ demoFile, onClose }) {
 
   const demo = player.getDemo();
   const diffTick = diff.entities.tick < 0 || diff.entities.fullSnapshot ? null : diff.entities.tick;
-  const tabs = TABS.filter(({ key }) => key !== 'userCommands' || library.hasUserCommands);
+  const tabs = TABS.filter(({ key }) => key !== 'userCommands' || game.hasUserCommands);
   const activeTab = tabs.find(({ key }) => key === activeKey);
 
   const handleFreezeToggled = () => {
@@ -63,7 +63,7 @@ export default function DemoExplorer({ demoFile, onClose }) {
     diff: <DiffExplorer activeMode={diffMode} demo={demo} diff={diff} onEntityOpen={openEntity} onModeChange={setDiffMode} />,
     entities: <EntityExplorer contentVersion={contentVersion} demo={demo} entityDiff={diff.entities} onEntityOpen={openEntity} onWatchToggle={toggleField} openRequest={entityRequest} watchedFields={watchedFields} />,
     info: <InfoExplorer demoFile={demoFile} />,
-    packets: <PacketExplorer diffTick={diffTick} exampleMessageType={library.exampleMessageType} filterRequest={packetRequest} history={history} onDiffOpen={openDiff} onTabOpen={openTab} />,
+    packets: <PacketExplorer diffTick={diffTick} exampleMessageType={game.exampleMessageType} filterRequest={packetRequest} history={history} onDiffOpen={openDiff} onTabOpen={openTab} />,
     stringTables: <StringTables contentVersion={contentVersion} demo={demo} />,
     summary: <MatchSummary active={activeKey === 'summary'} contentVersion={contentVersion} demoFile={demoFile} onEntityOpen={openEntity} seeking={seeking} />,
     userCommands: <UserCommands contentVersion={contentVersion} demo={demo} />,
@@ -72,7 +72,7 @@ export default function DemoExplorer({ demoFile, onClose }) {
 
   return (
     <>
-      <Paper sx={styles.getContent(library.gameCode === 'cs2')}>
+      <Paper sx={styles.getContent(game.getScore !== undefined)}>
         <Navigation
           actions={
             <>
@@ -82,7 +82,7 @@ export default function DemoExplorer({ demoFile, onClose }) {
                   <Chip icon={<PauseCircleOutlineIcon />} label='Updates on pause' size='small' sx={styles.pausedUpdatesChip} />
                 </Tooltip>
               )}
-              <TabHelp hasUserCommands={library.hasUserCommands} onPacketsFilter={openPackets} onTabOpen={openTab} tabKey={activeKey} />
+              <TabHelp hasUserCommands={game.hasUserCommands} onPacketsFilter={openPackets} onTabOpen={openTab} tabKey={activeKey} />
               <Chip label={name} onDelete={onClose} sx={styles.fileChip} title={name} variant='outlined' />
             </>
           }

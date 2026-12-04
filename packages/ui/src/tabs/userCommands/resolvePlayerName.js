@@ -1,26 +1,9 @@
-const CONTROLLER_FIELDS = [ 'm_hController', 'm_hDefaultController' ];
+import followHandles from '../../games/followHandles';
 
-export default function resolvePlayerName(demo, command) {
-  const pawnHandle = command.state?.base?.pawnEntityHandle;
+export default function resolvePlayerName(demo, { state }) {
+  const handle = state?.base?.pawnEntityHandle;
+  const pawn = Number.isInteger(handle) ? demo.getEntityByHandle(handle) : null;
+  const controller = followHandles(demo, pawn, 'm_hController') ?? followHandles(demo, pawn, 'm_hDefaultController');
 
-  if (typeof pawnHandle !== 'number') {
-    return null;
-  }
-
-  const pawn = demo.getEntityByHandle(pawnHandle);
-
-  if (pawn === null) {
-    return null;
-  }
-
-  for (const field of CONTROLLER_FIELDS) {
-    const handle = pawn.getField(field);
-    const controller = typeof handle === 'number' ? demo.getEntityByHandle(handle) : null;
-
-    if (controller !== null) {
-      return controller.getField('m_iszPlayerName') ?? null;
-    }
-  }
-
-  return null;
+  return controller?.getField('m_iszPlayerName') ?? null;
 }

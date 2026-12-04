@@ -1,10 +1,15 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+
+import saveFile from './saveFile';
 
 /**
  * The worker lives as long as the component, so the demo is indexed only once.
  */
-export default function useCutter(blob, library) {
+export default function useCutter({ blob, game, name }) {
   const workerRef = useRef(null);
+
+  const [ cutting, setCutting ] = useState(false);
+  const [ error, setError ] = useState(null);
 
   useEffect(() => {
     const worker = new Worker(new URL('./cutter.worker.js', import.meta.url), { type: 'module' });
@@ -12,10 +17,23 @@ export default function useCutter(blob, library) {
     workerRef.current = worker;
 
     return () => worker.terminate();
-  }, []);
+  }, [ ]);
 
-  return ({ from, slot, to }) => new Promise((resolve, reject) => {
-    workerRef.current.onmessage = ({ data: { clip, error } }) => clip ? resolve(clip) : reject(new Error(error));
-    workerRef.current.postMessage({ blob, from, library, slot, to });
-  });
+  const download = (clip) => {
+    setCutting(true);
+    setError(null);
+
+    workerRef.current.onmessage = ({ data }) => {
+      setCutting(false);
+
+      if (data.error !== undefined) {
+        setError(data.error);
+      } else {
+        saveFile(data.file, `${name.replace(/\.dem$/i, '')}-${clip.from}-${clip.to}.dem`);
+      }
+    };
+    workerRef.current.postMessage({ blob, clip, gameCode: game.code });
+  };
+
+  return { cutting, download, error };
 }

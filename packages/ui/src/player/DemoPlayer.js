@@ -26,17 +26,17 @@ class DemoPlayer {
   _stateStore = createStore({ contentVersion: 0, diff: null, history: [ ], playing: false, rate: 1, seeking: false });
 
   /** @private */
-  _ticks = { first: -1, last: -1 };
+  _ticks = { first: -1, interval: undefined, last: -1 };
 
   /** @private */
   _tickStore = createStore(-1);
 
-  constructor(runtimeLibrary, hasUserCommands, onError) {
-    const { DemoPacketType, InterceptorStage, ParserConfiguration, Player } = runtimeLibrary;
+  constructor(library, hasUserCommands, onError) {
+    const { DemoPacketType, InterceptorStage, ParserConfiguration, Player } = library;
 
     this._onError = onError;
     this._player = new Player(new ParserConfiguration({ breakInterval: 100 }));
-    this._diff = recordDiff(this._player, runtimeLibrary, hasUserCommands);
+    this._diff = recordDiff(this._player, library, hasUserCommands);
 
     this._player.registerPostInterceptor(InterceptorStage.DEMO_PACKET, (demoPacket) => {
       if (demoPacket.type === DemoPacketType.DEM_FILE_HEADER) {
@@ -78,7 +78,7 @@ class DemoPlayer {
   async load(blob) {
     await this._player.load(blob.stream());
 
-    this._ticks = { first: this._player.getFirstTick(), last: this._player.getLastTick() };
+    this._ticks = { first: this._player.getFirstTick(), interval: this.getDemo().server?.tickInterval, last: this._player.getLastTick() };
     this.refresh();
   }
 

@@ -1,5 +1,5 @@
 import { Box, Slider } from '@mui/material';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { formatTime } from '../../player/formatTime';
 
@@ -7,88 +7,69 @@ import { EVENT_TYPES } from './eventTypes';
 import getTickPercent from './getTickPercent';
 import * as styles from './SeekBar.styles';
 import TimelineMarks from './TimelineMarks';
+import useSliderTick from './useSliderTick';
 
-const REFRESH_INTERVAL_MS = 250;
+function Clip({ clip: { from, to }, ticks }) {
+  const left = getTickPercent(Math.min(from, to), ticks);
+  const right = getTickPercent(Math.max(from, to), ticks);
 
-export default function SeekBar({ clip, player, playing, tickInterval, tracks }) {
+  return <Box style={{ left: `${left}%`, right: `${100 - right}%` }} sx={styles.clip} />;
+}
+
+function Hint({ label = '', tick, ticks }) {
+  const percent = getTickPercent(tick, ticks);
+
+  return (
+    <Box style={{ left: `${percent}%`, transform: `translateX(-${percent}%)` }} sx={styles.hint}>
+      {label !== '' && `${label} · `}{formatTime(tick * ticks.interval)} / {tick}
+    </Box>
+  );
+}
+
+export default function SeekBar({ clip, player, playing, tracks }) {
   const { ticks, tickStore } = player;
 
-  const lastProgressUpdateRef = useRef(0);
+  const [ draggedTick, setDraggedTick ] = useState(null);
+  const [ hover, setHover ] = useState(null);
 
-  const [dragValue, setDragValue] = useState(null);
-  const [hover, setHover] = useState(null);
-  const [current, setCurrent] = useState(() => tickStore.getCurrent());
+  const tick = useSliderTick(tickStore, playing);
+  const hint = draggedTick === null ? hover : { tick: draggedTick };
+  const roundMarks = tracks.filter(({ type }) => EVENT_TYPES[type].numbered).flatMap((track) => track.ticks.map((value) => ({ value })));
 
-  const loaded = ticks.last > ticks.first;
+  const seek = useCallback((value) => player.seek(value), [ player ]);
 
-  useEffect(() => {
-    const updateCurrent = (force = false) => {
-      const next = tickStore.getCurrent();
-      const now = performance.now();
-
-      if (
-        force ||
-        !playing ||
-        now - lastProgressUpdateRef.current >= REFRESH_INTERVAL_MS
-      ) {
-        lastProgressUpdateRef.current = now;
-        setCurrent(next);
-      }
-    };
-
-    updateCurrent(true);
-
-    return tickStore.subscribe(() => updateCurrent(false));
-  }, [playing, tickStore]);
-
-  const handleChange = (event, value) => setDragValue(value);
-
-  const handleChangeCommitted = (event, value) => {
-    setDragValue(null);
-    player.seek(value);
-  };
-
-  const handleMarkClicked = useCallback((tick) => player.seek(tick), [player]);
-
-  const handleMouseMove = ({ clientX, currentTarget }) => {
+  const handleMouseMoved = ({ clientX, currentTarget }) => {
     const { left, width } = currentTarget.getBoundingClientRect();
     const ratio = Math.min(Math.max((clientX - left) / width, 0), 1);
 
     setHover({ tick: Math.round(ticks.first + ratio * (ticks.last - ticks.first)) });
   };
 
-  const boundaries = tracks.filter(({ type }) => EVENT_TYPES[type].numbered).flatMap((track) => track.ticks.map((value) => ({ value })));
-  const hint = dragValue === null ? hover : { tick: dragValue };
-  const hintPercent = hint === null ? 0 : getTickPercent(hint.tick, ticks);
+  const handleReleased = (event, value) => {
+    setDraggedTick(null);
+    seek(value);
+  };
 
   return (
     <Box sx={styles.container}>
       <Slider
         color='secondary'
-        disabled={!loaded}
-        marks={boundaries}
-        min={loaded ? ticks.first : 0}
-        max={loaded ? ticks.last : 1}
-        onChange={handleChange}
-        onChangeCommitted={handleChangeCommitted}
+        disabled={ticks.first === ticks.last}
+        marks={roundMarks}
+        max={Math.max(ticks.first + 1, ticks.last)}
+        min={ticks.first}
+        onChange={(event, value) => setDraggedTick(value)}
+        onChangeCommitted={handleReleased}
         onMouseLeave={() => setHover(null)}
-        onMouseMove={handleMouseMove}
+        onMouseMove={handleMouseMoved}
         size='small'
-        value={dragValue ?? (loaded ? Math.max(current, ticks.first) : 0)}
         sx={styles.slider}
+        value={draggedTick ?? tick}
       />
 
-      {clip !== null && (
-        <Box style={{ left: `${getTickPercent(clip.from, ticks)}%`, right: `${100 - getTickPercent(clip.to, ticks)}%` }} sx={styles.clip} />
-      )}
-
-      {loaded && <TimelineMarks onClick={handleMarkClicked} onHover={setHover} ticks={ticks} tracks={tracks} />}
-
-      {hint !== null && (
-        <Box style={{ left: `${hintPercent}%`, transform: `translateX(-${hintPercent}%)` }} sx={styles.hint}>
-          {hint.label ? `${hint.label} · ` : ''}{tickInterval !== null ? `${formatTime(hint.tick * tickInterval)} / ` : ''}{hint.tick}
-        </Box>
-      )}
+      {clip !== null && <Clip clip={clip} ticks={ticks} />}
+      <TimelineMarks onClick={seek} onHover={setHover} ticks={ticks} tracks={tracks} />
+      {hint !== null && <Hint {...hint} ticks={ticks} />}
     </Box>
   );
 }

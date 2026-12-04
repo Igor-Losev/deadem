@@ -49,8 +49,8 @@ function getEntryChanges({ entries, table }) {
 /**
  * Returns an object that always holds the changes of the latest tick.
  */
-export default function recordDiff(player, runtimeLibrary, hasUserCommands) {
-  const { DemoPacketType, EntityOperation, InterceptorStage } = runtimeLibrary;
+export default function recordDiff(player, library, hasUserCommands) {
+  const { DemoPacketType, EntityOperation, InterceptorStage } = library;
   const diff = { entities: createChanges(), stringTables: createChanges(), userCommands: hasUserCommands ? createChanges() : null };
   const keys = Object.keys(diff).filter((key) => diff[key] !== null);
 

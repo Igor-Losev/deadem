@@ -1,6 +1,6 @@
-import getPlayerCounters from './getPlayerCounters';
+import { readCounters, readPlayer } from './controllers';
 
-const PLAYER_CLASS = 'CCitadelPlayerController';
+const CONTROLLER_CLASS = 'CCitadelPlayerController';
 
 const PLAYER_FIELDS = {
   assists: 'm_PlayerDataGlobal.m_iPlayerAssists',
@@ -14,39 +14,15 @@ const PLAYER_FIELDS = {
   team: 'm_iTeamNum'
 };
 
-function readPlayer(entity) {
-  const player = { handle: entity.handle, key: entity.handle, slot: entity.index };
-
-  for (const [ key, field ] of Object.entries(PLAYER_FIELDS)) {
-    player[key] = entity.getField(field);
-  }
-
-  return player;
-}
-
-function getPlayers(demo) {
-  const players = [];
-
-  for (const entity of demo.getEntitiesByClassNameIterator(PLAYER_CLASS)) {
-    players.push(readPlayer(entity));
-  }
-
-  return players;
-}
-
-function getCounters(demo) {
-  return [ ...demo.getEntitiesByClassNameIterator(PLAYER_CLASS) ].flatMap((entity) => getPlayerCounters(entity, {
-    deaths: PLAYER_FIELDS.deaths,
-    key: entity.handle,
-    kills: PLAYER_FIELDS.kills,
-    team: entity.getField(PLAYER_FIELDS.team)
-  }));
-}
-
 export default {
-  eventClasses: [ PLAYER_CLASS ],
+  code: 'deadlock',
+  directory: 'citadel',
+  eventClasses: [ CONTROLLER_CLASS ],
+  exampleMessageType: 'k_EUserMsg_Damage',
   getCameraCommands: ({ SPEC_PLAYER }, slot) => [ SPEC_PLAYER.create(slot) ],
-  getCounters,
-  getPlayers,
-  hiddenEvents: [ ]
+  getCounters: (demo) => demo.getEntitiesByClassName(CONTROLLER_CLASS).flatMap((controller) => readCounters(controller, PLAYER_FIELDS)),
+  getPlayers: (demo) => demo.getEntitiesByClassName(CONTROLLER_CLASS).map((controller) => readPlayer(controller, PLAYER_FIELDS)),
+  hasUserCommands: true,
+  hiddenEvents: [ ],
+  name: 'Deadlock'
 };

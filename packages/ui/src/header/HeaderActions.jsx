@@ -9,7 +9,7 @@ const REPO_URL = 'https://github.com/Igor-Losev/deadem';
 const RELEASES_URL = `${REPO_URL}/releases`;
 
 export default function HeaderActions({ version }) {
-  const [active, setActive] = useState(false);
+  const [ active, setActive ] = useState(false);
 
   const activate = () => setActive(true);
   const deactivate = () => setActive(false);

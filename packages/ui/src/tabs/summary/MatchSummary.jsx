@@ -6,23 +6,22 @@ import EmptyState from '../../components/EmptyState';
 import HeaderCells from '../../components/HeaderCells';
 import RowCells from '../../components/RowCells';
 import useSort from '../../components/useSort';
-import getGame from '../../games/getGame';
 import { useStore } from '../../player/store';
 
-import getColumns from './getColumns';
+import { COLUMNS } from './columns';
 import * as styles from './MatchSummary.styles';
 
 function PlayerName({ handle, name, onEntityOpen }) {
   return handle === undefined ? name : <span onClick={() => onEntityOpen(handle)} style={styles.playerLink} title='Open entity'>{name}</span>;
 }
 
-function MatchSummary({ active, contentVersion, demoFile: { library, player: demoPlayer }, onEntityOpen, seeking }) {
+function MatchSummary({ active, contentVersion, demoFile: { game, player: demoPlayer }, onEntityOpen, seeking }) {
   const tick = useStore(demoPlayer.tickStore, active && !seeking);
 
-  const columns = getColumns(library);
+  const columns = COLUMNS[game.code];
   const [ , ...statColumns ] = columns;
 
-  const players = useMemo(() => getGame(library).getPlayers(demoPlayer.getDemo()), [ contentVersion, demoPlayer, library, tick ]);
+  const players = useMemo(() => game.getPlayers(demoPlayer.getDemo()), [ contentVersion, demoPlayer, game, tick ]);
   const { sort, sortedRows } = useSort(players, columns, 'Team');
 
   if (players.length === 0) {

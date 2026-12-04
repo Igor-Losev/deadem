@@ -50,8 +50,8 @@ const PARSER_STATE_LABELS = {
   userCommandSlots: 'User Command Slots'
 };
 
-function getPlayback(demo, fileName, { first, last }) {
-  return { duration: formatTime((last - first) * (demo.server?.tickInterval ?? 0)), fileName, firstTick: first, lastTick: last };
+function getPlayback(fileName, { first, interval, last }) {
+  return { duration: formatTime((last - first) * interval), fileName, firstTick: first, lastTick: last };
 }
 
 function getParserState(demo) {
@@ -63,7 +63,7 @@ export default function InfoExplorer({ demoFile: { name, player } }) {
 
   return (
     <Box sx={styles.layout}>
-      <Widget data={getPlayback(demo, name, player.ticks)} header='Playback' labels={PLAYBACK_LABELS} />
+      <Widget data={getPlayback(name, player.ticks)} header='Playback' labels={PLAYBACK_LABELS} />
       <Widget data={player.fileHeader} header='Recording' labels={RECORDING_LABELS} />
       <Widget data={player.fileHeader} header='Build' labels={BUILD_LABELS} />
       <Widget data={demo.server} header='Server' labels={SERVER_LABELS} />

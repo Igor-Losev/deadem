@@ -1,3 +1,3 @@
-export default function getTickPercent(tick, ticks) {
-  return (tick - ticks.first) / (ticks.last - ticks.first) * 100;
+export default function getTickPercent(tick, { first, last }) {
+  return (tick - first) / (last - first) * 100;
 }

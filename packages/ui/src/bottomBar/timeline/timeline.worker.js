@@ -1,4 +1,4 @@
-import getGame from '../../games/getGame';
+import { getGame } from '../../games/games';
 import parseEntities from '../../libraries/parseEntities';
 
 /**
@@ -18,19 +18,18 @@ function syncTicks(ticks, count, tick) {
  * A player stays in the starting team, because CS2 teams switch sides.
  * `missed` is the number of events that ended before the recording started.
  */
-async function postTracks(blob, library) {
-  const game = getGame(library);
-  const tracksByType = {};
+async function postTracks(blob, game) {
+  const tracks = new Map();
 
-  await parseEntities(blob, library, game.eventClasses, (demo, tick) => {
+  await parseEntities(blob, game.code, game.eventClasses, (demo, tick) => {
     for (const { count, ended = count, key, team, type } of game.getCounters(demo)) {
-      const tracks = tracksByType[type] ??= new Map();
+      const id = `${type}:${key}`;
 
-      if (!tracks.has(key)) {
-        tracks.set(key, { team, ticks: new Array(ended).fill(null) });
+      if (!tracks.has(id)) {
+        tracks.set(id, { team, ticks: new Array(ended).fill(null) });
       }
 
-      const track = tracks.get(key);
+      const track = tracks.get(id);
 
       if (track.ticks.length === count) {
         continue;
@@ -38,15 +37,15 @@ async function postTracks(blob, library) {
 
       syncTicks(track.ticks, count, tick);
 
-      const { name = '', slot } = game.getPlayers(demo).find((player) => player.key === key) ?? {};
+      const { name = '', slot } = game.getPlayers(demo).find((player) => player.key === key) ?? { };
       const missed = track.ticks.lastIndexOf(null) + 1;
 
-      self.postMessage({ id: `${type}:${key}`, key, missed, name, slot, team: track.team, ticks: track.ticks.slice(missed), type });
+      self.postMessage({ id, key, missed, name, slot, team: track.team, ticks: track.ticks.slice(missed), type });
     }
   });
 }
 
-self.onmessage = async ({ data: { blob, library } }) => {
-  await postTracks(blob, library);
+self.onmessage = async ({ data: { blob, gameCode } }) => {
+  await postTracks(blob, getGame(gameCode));
   self.close();
 };
