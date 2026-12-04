@@ -1,6 +1,6 @@
-import { loadLibraryModule } from '../../libraries';
-
 import getGame from './games/getGame';
+
+import parseEntities from './parseEntities';
 
 /**
  * Keeps one tick per event, so that the list is always as long as the counter.
@@ -20,17 +20,10 @@ function syncTicks(ticks, count, tick) {
  * `missed` is the number of events that ended before the recording started.
  */
 async function postTracks(blob, library) {
-  const { InterceptorStage, Logger, MessagePacketType, Parser, ParserConfiguration } = await loadLibraryModule(library);
   const game = getGame(library);
-  const configuration = new ParserConfiguration({
-    entityClasses: game.eventClasses,
-    messagePacketTypes: [ MessagePacketType.SVC_PACKET_ENTITIES ]
-  });
-  const parser = new Parser(configuration, Logger.NOOP);
-  const demo = parser.getDemo();
   const tracksByType = {};
 
-  parser.registerPostInterceptor(InterceptorStage.DEMO_PACKET, ({ tick }) => {
+  await parseEntities(blob, library, game.eventClasses, (demo, tick) => {
     for (const { count, ended = count, key, team, type } of game.getCounters(demo)) {
       const tracks = tracksByType[type] ??= new Map();
 
@@ -52,8 +45,6 @@ async function postTracks(blob, library) {
       self.postMessage({ id: `${type}:${key}`, key, missed, name, slot, team: track.team, ticks: track.ticks.slice(missed), type });
     }
   });
-
-  await parser.parse(blob.stream());
 }
 
 self.onmessage = async ({ data: { blob, library } }) => {

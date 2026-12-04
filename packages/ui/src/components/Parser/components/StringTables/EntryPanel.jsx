@@ -1,35 +1,25 @@
 import SearchOffIcon from '@mui/icons-material/SearchOff';
 import { Box } from '@mui/material';
-import { useLayoutEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import EmptyState from './../EmptyState';
 import FilterField from './../FilterField';
 import ListRow from './../ListRow';
 import PanelToolbar from './../PanelToolbar';
+import VirtualList from './../VirtualList';
 
-import { BORDER_COLORS, FONT_MONO, FONT_SIZE, TEXT_COLORS } from './../../theme';
+import { BORDER_COLORS, COLUMN_HEADER_STYLE, FONT_MONO, FONT_SIZE, TEXT_COLORS } from './../../theme';
 import { HighlightedJson } from './../../utils';
 
 import EntryDetailModal from './EntryDetailModal';
 
 import { VALUE_COLOR_BY_KIND, getValuePreview } from './format';
 
-const ROW_HEIGHT = 26;
-const OVERSCAN = 10;
 const COLUMN_GAP = 10;
 const ID_COLUMN_WIDTH = 44;
 const COLUMN_MIN_CHARS = 6;
 const COLUMN_MAX_CHARS = 64;
 const COLUMN_PADDING_CHARS = 1;
-
-const COLUMN_HEADER_STYLE = {
-  color: TEXT_COLORS.tertiary,
-  flexShrink: 0,
-  fontSize: FONT_SIZE.xs,
-  fontWeight: 400,
-  letterSpacing: '0.02em',
-  textTransform: 'uppercase'
-};
 
 function EntryRow({ entry, keyColumnStyle, onClick, style, valueColumnStyle }) {
   const preview = getValuePreview(entry.value);
@@ -81,33 +71,6 @@ function EntryRow({ entry, keyColumnStyle, onClick, style, valueColumnStyle }) {
 export default function EntryPanel({ contentVersion, table }) {
   const [filter, setFilter] = useState('');
   const [selectedEntryId, setSelectedEntryId] = useState(null);
-  const [scrollTop, setScrollTop] = useState(0);
-  const [viewportHeight, setViewportHeight] = useState(0);
-
-  const [scrollNode, setScrollNode] = useState(null);
-
-  const handleFilterChanged = (value) => {
-    setFilter(value);
-    setScrollTop(0);
-
-    if (scrollNode) {
-      scrollNode.scrollTop = 0;
-    }
-  };
-
-  useLayoutEffect(() => {
-    if (scrollNode === null) {
-      return undefined;
-    }
-
-    setViewportHeight(scrollNode.clientHeight);
-
-    const observer = new ResizeObserver(([observed]) => setViewportHeight(observed.contentRect.height));
-
-    observer.observe(scrollNode);
-
-    return () => observer.disconnect();
-  }, [scrollNode]);
 
   const entries = useMemo(() => table.getEntries(), [table, contentVersion]);
 
@@ -145,15 +108,10 @@ export default function EntryPanel({ contentVersion, table }) {
 
   const selectedEntry = selectedEntryId !== null ? table.getEntryById(selectedEntryId) : null;
 
-  const total = filteredEntries.length;
-  const startIndex = Math.max(0, Math.floor(scrollTop / ROW_HEIGHT) - OVERSCAN);
-  const endIndex = Math.min(total, Math.ceil((scrollTop + viewportHeight) / ROW_HEIGHT) + OVERSCAN);
-  const visibleEntries = filteredEntries.slice(startIndex, endIndex);
-
   return (
     <>
       <PanelToolbar>
-        <FilterField onChange={handleFilterChanged} placeholder='Filter by key or id...' value={filter} />
+        <FilterField onChange={setFilter} placeholder='Filter by key or id...' value={filter} />
       </PanelToolbar>
 
       <Box
@@ -171,26 +129,30 @@ export default function EntryPanel({ contentVersion, table }) {
         <span style={{ ...COLUMN_HEADER_STYLE, ...valueColumnStyle }}>Value</span>
       </Box>
 
-      {total === 0 ? (
+      {filteredEntries.length === 0 ? (
         <EmptyState
           icon={SearchOffIcon}
           text={entries.length === 0 ? 'No entries' : 'No entries match your filter'}
         />
       ) : (
-        <Box onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)} ref={setScrollNode} sx={{ flex: 1, overflow: 'auto' }}>
-          <div style={{ height: total * ROW_HEIGHT, position: 'relative' }}>
-            {visibleEntries.map((entry, index) => (
+        <VirtualList
+          key={trimmedFilter}
+          count={filteredEntries.length}
+          renderRow={(index, style) => {
+            const entry = filteredEntries[index];
+
+            return (
               <EntryRow
                 key={entry.id}
                 entry={entry}
                 keyColumnStyle={keyColumnStyle}
                 onClick={() => setSelectedEntryId(entry.id)}
-                style={{ height: ROW_HEIGHT, left: 0, position: 'absolute', right: 0, top: (startIndex + index) * ROW_HEIGHT }}
+                style={style}
                 valueColumnStyle={valueColumnStyle}
               />
-            ))}
-          </div>
-        </Box>
+            );
+          }}
+        />
       )}
 
       {selectedEntry && (

@@ -1,5 +1,6 @@
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import SortByAlphaIcon from '@mui/icons-material/SortByAlpha';
+import { mdiEye } from '@mdi/js';
 import { Box, Chip, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { useMemo, useState } from 'react';
@@ -12,18 +13,38 @@ import PanelToolbar from './../PanelToolbar';
 import { COLORS, ENTITY_LINK_STYLE, FONT_MONO, FONT_SIZE, TEXT_COLORS, TYPE_BADGE_STYLE } from './../../theme';
 import { jsonReplacer } from './../../utils';
 
+const EYE_AREA_WIDTH = 28;
+const EYE_ICON = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="${mdiEye}"/></svg>`);
+
 const ROW_STYLE = {
   alignItems: 'baseline',
   display: 'flex',
   gap: 6,
   lineHeight: '22px',
-  padding: '2px 12px',
+  padding: `2px 12px 2px ${EYE_AREA_WIDTH}px`,
   whiteSpace: 'nowrap'
 };
 const KEY_STYLE = { color: TEXT_COLORS.secondary, flexShrink: 0, fontFamily: FONT_MONO, fontSize: FONT_SIZE.sm, whiteSpace: 'nowrap' };
 const CHANGED_ROW_STYLE = { ...ROW_STYLE, backgroundColor: alpha(COLORS.changed, 0.08), boxShadow: `inset 2px 0 0 ${COLORS.changed}` };
 const CHANGED_KEY_STYLE = { ...KEY_STYLE, color: COLORS.changed };
 const VALUE_STYLE = { flex: 1, fontFamily: FONT_MONO, fontSize: FONT_SIZE.sm, minWidth: 0, whiteSpace: 'nowrap' };
+const FIELDS_SX = {
+  flex: 1,
+  overflow: 'auto',
+  '& > :hover, & > .list-row-selected': { position: 'relative' },
+  '& > :hover::before, & > .list-row-selected::before': {
+    backgroundColor: TEXT_COLORS.tertiary,
+    content: '""',
+    cursor: 'pointer',
+    height: 14,
+    left: 8,
+    mask: `url("data:image/svg+xml,${EYE_ICON}")`,
+    position: 'absolute',
+    top: 6,
+    width: 14
+  },
+  '& > .list-row-selected::before': { backgroundColor: COLORS.accent }
+};
 const CHANGED_CHIP_SX = {
   borderColor: alpha(COLORS.changed, 0.5),
   color: COLORS.changed,
@@ -86,7 +107,7 @@ function formatValue(value) {
   );
 }
 
-export default function EntityDetails({ changedFieldNames, entity, typedFields, copied, onCopy, onHandleClick }) {
+export default function EntityDetails({ changedFieldNames, entity, typedFields, copied, onCopy, onHandleClick, onWatchToggle, watchedKeys }) {
   const [sortAlpha, setSortAlpha] = useState(false);
   const [filter, setFilter] = useState('');
   const [changedOnly, setChangedOnly] = useState(false);
@@ -113,6 +134,14 @@ export default function EntityDetails({ changedFieldNames, entity, typedFields, 
 
     return result;
   }, [typedFields, sortAlpha, trimmedFilter, showChangedOnly, changedFieldNames]);
+
+  const handleFieldsClicked = ({ clientX, currentTarget, target }) => {
+    const position = [ ...currentTarget.children ].indexOf(target);
+
+    if (position !== -1 && clientX < target.getBoundingClientRect().left + EYE_AREA_WIDTH) {
+      onWatchToggle(fields[position].key);
+    }
+  };
 
   return (
     <>
@@ -150,7 +179,7 @@ export default function EntityDetails({ changedFieldNames, entity, typedFields, 
         <FilterField onChange={setFilter} placeholder='Filter fields...' value={filter} />
       </PanelToolbar>
 
-      <Box flex={1} overflow='auto'>
+      <Box onClick={handleFieldsClicked} sx={FIELDS_SX}>
         {fields.map((field) => {
           const changed = changedFieldNames.has(field.key);
 
@@ -165,7 +194,7 @@ export default function EntityDetails({ changedFieldNames, entity, typedFields, 
           ) : formatValue(field.value);
 
           return (
-            <ListRow key={field.key} style={changed ? CHANGED_ROW_STYLE : ROW_STYLE}>
+            <ListRow key={field.key} selected={watchedKeys.has(field.key)} style={changed ? CHANGED_ROW_STYLE : ROW_STYLE}>
               <span style={changed ? CHANGED_KEY_STYLE : KEY_STYLE}>
                 {field.key}
               </span>

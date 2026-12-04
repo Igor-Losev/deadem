@@ -13,6 +13,7 @@ import downloadBlob from './downloadBlob';
 
 import { createDiffBuffer, registerDiffInterceptors } from './diffInterceptors';
 import { playRecordedTicks, seekToRecordedTick } from './recordedTicks';
+import waitForPaint from './waitForPaint';
 
 const DEMO_EXTENSION = '.dem';
 const INITIAL_TICKS = { first: -1, last: -1 };
@@ -392,8 +393,9 @@ export default function usePlayer(library, onLibraryChange, updatesEnabled = tru
     setPlaying(false);
     setSeeking(true);
     tickStoreRef.current.setCurrent(tick);
+    currentPlayer.pause();
 
-    seekToRecordedTick(currentPlayer, tick, historyRef).then(() => {
+    waitForPaint().then(() => seekToRecordedTick(currentPlayer, tick, historyRef)).then(() => {
       syncTicks();
 
       if (wasPlaying) {

@@ -74,6 +74,15 @@ export const FONT_SIZE = {
   lg: '0.875rem'
 };
 
+export const COLUMN_HEADER_STYLE = {
+  color: TEXT_COLORS.tertiary,
+  flexShrink: 0,
+  fontSize: FONT_SIZE.xs,
+  fontWeight: 400,
+  letterSpacing: '0.02em',
+  textTransform: 'uppercase'
+};
+
 export const COUNT_BADGE_STYLE = {
   backgroundColor: alpha(COLORS.entityClass, 0.13),
   borderRadius: BORDER_RADIUS_PX.small,

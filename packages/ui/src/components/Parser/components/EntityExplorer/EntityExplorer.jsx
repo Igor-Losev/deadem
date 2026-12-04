@@ -33,7 +33,7 @@ function getChangedFieldNames(entityDiff, entity) {
   return names;
 }
 
-export default function EntityExplorer({ demo, contentVersion, entityDiff, onEntityOpen, openRequest }) {
+export default function EntityExplorer({ demo, contentVersion, entityDiff, onEntityOpen, onWatchToggle, openRequest, watchedFields }) {
   const [selectedEntityId, setSelectedEntityId] = useState(null);
   const [copied, setCopied] = useState(false);
   const [filter, setFilter] = useState('');
@@ -58,6 +58,17 @@ export default function EntityExplorer({ demo, contentVersion, entityDiff, onEnt
     () => selectedEntity === null ? NO_CHANGED_FIELDS : getChangedFieldNames(entityDiff, selectedEntity),
     [selectedEntity, entityDiff]
   );
+
+  const watchedKeys = useMemo(
+    () => new Set(watchedFields.filter(({ handle }) => handle === selectedEntity?.handle).map(({ key }) => key)),
+    [watchedFields, selectedEntity]
+  );
+
+  const handleWatchToggled = (key) => {
+    const { class: { name: className }, handle, index } = selectedEntity;
+
+    onWatchToggle({ className, handle, id: `${handle}:${key}`, index, key });
+  };
 
   const handleEntityClick = (entityId) => {
     if (!entityContainers.byId.has(entityId)) {
@@ -174,6 +185,8 @@ export default function EntityExplorer({ demo, contentVersion, entityDiff, onEnt
             copied={copied}
             onCopy={handleCopyClicked}
             onHandleClick={onEntityOpen}
+            onWatchToggle={handleWatchToggled}
+            watchedKeys={watchedKeys}
           />
         ) : (
           <EmptyState

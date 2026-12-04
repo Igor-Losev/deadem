@@ -47,6 +47,17 @@ export const HELP_TEXTS = {
         Some fields hold a handle, which is a reference to another entity. Click it to open that entity.
         Fields that changed on the current tick are highlighted.
       </p>
+      <p>Click the eye to the left of a field to add it to {tab('watchlist')}.</p>
+    </>
+  ),
+  watchlist: ({ code, tab }) => (
+    <>
+      <p>
+        Some fields rarely change, such as the team number of a player. Others change often, such as net worth or the position of a pawn.
+        This tab shows when a field changed and how.
+      </p>
+      <p>To add a field, open an entity in {tab('entities')} and click the eye to the left of the field.</p>
+      <p>Click a change to go to its tick. {code('∅')} means that the value no longer exists.</p>
     </>
   ),
   stringtables: ({ code, packets }) => (

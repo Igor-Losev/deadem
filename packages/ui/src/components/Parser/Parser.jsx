@@ -6,6 +6,7 @@ import InfoIcon from '@mui/icons-material/Info';
 import KeyboardIcon from '@mui/icons-material/Keyboard';
 import PauseCircleOutlineIcon from '@mui/icons-material/PauseCircleOutline';
 import StorageIcon from '@mui/icons-material/Storage';
+import VisibilityIcon from '@mui/icons-material/Visibility';
 import { Alert, Box, Chip, Paper, Snackbar, Tooltip, Typography } from '@mui/material';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -26,8 +27,10 @@ import StringTables from './components/StringTables/StringTables';
 import TabHelp from './components/TabHelp/TabHelp';
 import UploadForm from './components/UploadForm/UploadForm';
 import UserCommands from './components/UserCommands/UserCommands';
+import Watchlist from './components/Watchlist/Watchlist';
 
 import usePlayer from './hooks/usePlayer';
+import useWatchlist from './hooks/useWatchlist';
 
 import { TAB_LABELS } from './tabLabels';
 import { COLORS, FONT_SIZE, ICON_SIZE } from './theme';
@@ -51,6 +54,7 @@ const TAB_STYLE = { fontSize: FONT_SIZE.md, minHeight: '50px', '& .MuiTab-iconWr
 const TABS = [
   {
     key: 'summary',
+    live: true,
     overflow: 'auto',
     props: { icon: <GroupsIcon />, label: TAB_LABELS.summary, sx: TAB_STYLE }
   },
@@ -65,6 +69,12 @@ const TABS = [
     overflow: null,
     updatesWhenPaused: true,
     props: { icon: <CategoryIcon />, label: TAB_LABELS.entities, sx: TAB_STYLE }
+  },
+  {
+    key: 'watchlist',
+    live: true,
+    overflow: null,
+    props: { icon: <VisibilityIcon />, label: TAB_LABELS.watchlist, sx: TAB_STYLE }
   },
   {
     key: 'stringtables',
@@ -128,6 +138,8 @@ export default function Parser({ isVisible = true, openRequest = null }) {
     handleNextTick, handlePrevTick, handleSeek,
     handleSeekToStart, handleSeekToEnd
   } = usePlayer(library, setLibrary, isVisible && !(frozen && summaryActive));
+
+  const { handleFieldToggled, watchedFields } = useWatchlist(loadedBlob);
 
   const opening = loading !== null || undetectedBlob !== null;
 
@@ -246,7 +258,7 @@ export default function Parser({ isVisible = true, openRequest = null }) {
                   <Box alignItems='center' display='flex' gap={1} pr={1}>
                     {summaryActive && <FreezeToggle frozen={frozen} onToggle={handleFreezeToggled} />}
                     {playing && tabs[activeTab].updatesWhenPaused && (
-                      <Tooltip arrow title={`This tab refreshes on pause, step and seek. ${TAB_LABELS.summary} updates live.`}>
+                      <Tooltip arrow title={`This tab refreshes on pause, step and seek. ${TAB_LABELS.summary} and ${TAB_LABELS.watchlist} update live.`}>
                         <Chip icon={<PauseCircleOutlineIcon />} label='Updates on pause' size='small' sx={PAUSED_UPDATES_CHIP_SX} />
                       </Tooltip>
                     )}
@@ -264,10 +276,11 @@ export default function Parser({ isVisible = true, openRequest = null }) {
                 {tabs.map((tab, index) => {
                   const active = activeTab === index;
 
-                  if (tab.key === 'summary') {
+                  if (tab.live) {
                     return (
                       <Box key={tab.key} display={active ? 'contents' : 'none'}>
-                        <MatchSummary active={active} demo={demo} library={library} onEntityOpen={handleEntityOpened} seeking={seeking} tickStore={tickStore} contentVersion={contentVersion} />
+                        {tab.key === 'summary' && <MatchSummary active={active} demo={demo} library={library} onEntityOpen={handleEntityOpened} seeking={seeking} tickStore={tickStore} contentVersion={contentVersion} />}
+                        {tab.key === 'watchlist' && <Watchlist active={active} blob={loadedBlob} contentVersion={contentVersion} demo={demo} fields={watchedFields} library={library} onEntityOpen={handleEntityOpened} onFieldToggle={handleFieldToggled} onSeek={handleSeek} playing={playing} seeking={seeking} tickStore={tickStore} />}
                       </Box>
                     );
                   }
@@ -275,7 +288,7 @@ export default function Parser({ isVisible = true, openRequest = null }) {
                   return (
                     <TabPanel key={tab.key} active={active}>
                       {tab.key === 'packets' && <PacketExplorer diffTick={diffTick} exampleMessageType={library?.exampleMessageType} filterRequest={packetFilterRequest} history={history} onDiffOpen={handleDiffOpened} onTabOpen={handleTabOpened} />}
-                      {tab.key === 'entities' && <EntityExplorer demo={demo} contentVersion={contentVersion} entityDiff={entityDiff} onEntityOpen={handleEntityOpened} openRequest={entityOpenRequest} />}
+                      {tab.key === 'entities' && <EntityExplorer demo={demo} contentVersion={contentVersion} entityDiff={entityDiff} onEntityOpen={handleEntityOpened} onWatchToggle={handleFieldToggled} openRequest={entityOpenRequest} watchedFields={watchedFields} />}
                       {tab.key === 'stringtables' && <StringTables contentVersion={contentVersion} demo={demo} />}
                       {tab.key === 'usercommands' && <UserCommands contentVersion={contentVersion} demo={demo} />}
                       {tab.key === 'diff' && <DiffExplorer activeMode={diffMode} demo={demo} entityDiff={entityDiff} onEntityOpen={handleEntityOpened} onModeChange={setDiffMode} stringTableDiff={stringTableDiff} userCommandDiff={userCommandDiff} />}

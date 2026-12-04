@@ -5,5 +5,6 @@ export const TAB_LABELS = {
   packets: 'Packets',
   stringtables: 'String Tables',
   summary: 'Summary',
-  usercommands: 'User Commands'
+  usercommands: 'User Commands',
+  watchlist: 'Watchlist'
 };
