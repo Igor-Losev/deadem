@@ -5,5 +5,5 @@ import dota2 from './dota2';
 const GAMES = { cs2, deadlock, dota2 };
 
 export default function getGame(library) {
-  return GAMES[library?.gameCode] ?? deadlock;
+  return GAMES[library.gameCode];
 }

@@ -59,12 +59,8 @@ const PARSER_STATE_COLUMNS = [
 ];
 
 function getPlayback(demo, fileName, ticks) {
-  if (demo === null || ticks.last < ticks.first) {
-    return null;
-  }
-
   return {
-    duration: formatTime((ticks.last - ticks.first) * demo.server.tickInterval),
+    duration: formatTime((ticks.last - ticks.first) * (demo.server?.tickInterval ?? 0)),
     fileName,
     firstTick: ticks.first,
     lastTick: ticks.last
@@ -72,10 +68,6 @@ function getPlayback(demo, fileName, ticks) {
 }
 
 function getParserState(demo) {
-  if (demo === null) {
-    return null;
-  }
-
   return {
     ...demo.getStats(),
     stringTables: demo.stringTableContainer.size,
@@ -83,12 +75,16 @@ function getParserState(demo) {
   };
 }
 
-export default function InfoExplorer({ demo, fileHeader, fileName, ticks }) {
+export default function InfoExplorer({ demoFile }) {
+  const { name, player } = demoFile;
+  const { fileHeader, ticks } = player;
+
+  const demo = player.getDemo();
   const cards = [
-    { columns: PLAYBACK_COLUMNS, data: getPlayback(demo, fileName, ticks), header: 'Playback' },
+    { columns: PLAYBACK_COLUMNS, data: getPlayback(demo, name, ticks), header: 'Playback' },
     { columns: RECORDING_COLUMNS, data: fileHeader, header: 'Recording' },
     { columns: BUILD_COLUMNS, data: fileHeader, header: 'Build' },
-    { columns: SERVER_COLUMNS, data: demo?.server ?? null, header: 'Server' },
+    { columns: SERVER_COLUMNS, data: demo.server, header: 'Server' },
     { columns: PARSER_STATE_COLUMNS, data: getParserState(demo), header: 'Parser State' }
   ];
 

@@ -10,7 +10,7 @@ import { HELP_TEXTS } from './helpTexts';
 import * as styles from './TabHelp.styles';
 import { TAB_LABELS } from './tabLabels';
 
-export default function TabHelp({ onPacketsFilter, onTabOpen, tabKey, tabKeys }) {
+export default function TabHelp({ hasUserCommands, onPacketsFilter, onTabOpen, tabKey }) {
   const [anchor, setAnchor] = useState(null);
 
   const close = () => setAnchor(null);
@@ -47,7 +47,7 @@ export default function TabHelp({ onPacketsFilter, onTabOpen, tabKey, tabKeys })
     </Box>
   );
 
-  const helpText = HELP_TEXTS[tabKey]({ code, hasUserCommands: tabKeys.includes('usercommands'), packets, tab });
+  const helpText = HELP_TEXTS[tabKey]({ code, hasUserCommands, packets, tab });
 
   return (
     <>

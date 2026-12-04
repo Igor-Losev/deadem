@@ -25,10 +25,6 @@ function readPlayer(entity) {
 }
 
 function getPlayers(demo) {
-  if (!demo) {
-    return [];
-  }
-
   const players = [];
 
   for (const entity of demo.getEntitiesByClassNameIterator(PLAYER_CLASS)) {

@@ -1,11 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 
-export default function useWatchlist(blob) {
+export default function useWatchlist() {
   const [ watchedFields, setWatchedFields ] = useState([ ]);
 
-  useEffect(() => () => setWatchedFields([ ]), [ blob ]);
-
-  const handleFieldToggled = useCallback((field) => {
+  const toggleField = useCallback((field) => {
     setWatchedFields((current) => {
       const others = current.filter(({ id }) => id !== field.id);
 
@@ -13,5 +11,5 @@ export default function useWatchlist(blob) {
     });
   }, []);
 
-  return { handleFieldToggled, watchedFields };
+  return { toggleField, watchedFields };
 }

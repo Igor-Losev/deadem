@@ -1,7 +1,11 @@
-async function countBytes(stream, onBytes) {
+/**
+ * Reports the progress once per percent.
+ */
+async function reportProgress(stream, totalBytes, onProgress) {
   const reader = stream.getReader();
 
-  let loaded = 0;
+  let loadedBytes = 0;
+  let percent = 0;
 
   for (;;) {
     const { done, value } = await reader.read();
@@ -10,9 +14,14 @@ async function countBytes(stream, onBytes) {
       return;
     }
 
-    loaded += value.length;
+    loadedBytes += value.length;
 
-    onBytes(loaded);
+    const nextPercent = Math.floor(loadedBytes * 100 / totalBytes);
+
+    if (nextPercent > percent) {
+      percent = nextPercent;
+      onProgress(loadedBytes, totalBytes);
+    }
   }
 }
 
@@ -23,12 +32,12 @@ export default async function downloadBlob(url, signal, onProgress) {
     throw new Error(`Download failed: HTTP [ ${response.status} ]`);
   }
 
-  const total = Number(response.headers.get('content-length')) || 0;
+  const totalBytes = Number(response.headers.get('content-length')) || 0;
   const [ counted, stored ] = response.body.tee();
 
   const [ blob ] = await Promise.all([
     new Response(stored).blob(),
-    countBytes(counted, (loaded) => onProgress(loaded, total))
+    reportProgress(counted, totalBytes, onProgress)
   ]);
 
   return blob;

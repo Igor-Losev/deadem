@@ -10,7 +10,7 @@ import UploadForm from './UploadForm';
 
 const DOCUMENTATION_URL = 'https://github.com/Igor-Losev/deadem/blob/main/README.md';
 
-export default function Home({ fileInputRef, onDemoOpen, onFileChange }) {
+export default function Home({ onDemoOpen, onFileOpen }) {
   const [ libraryOpened, setLibraryOpened ] = useState(false);
 
   return (
@@ -19,7 +19,7 @@ export default function Home({ fileInputRef, onDemoOpen, onFileChange }) {
         <Typography component='h2' sx={styles.title}>
           Source 2 demo inspector <Box component='span' sx={styles.games}>(Deadlock, Dota 2, CS2)</Box>
         </Typography>
-        <UploadForm onFileChange={onFileChange} ref={fileInputRef} />
+        <UploadForm onFileOpen={onFileOpen} />
         <Typography color='text.tertiary' variant='body2'>or</Typography>
         <Button color='inherit' onClick={() => setLibraryOpened(true)} startIcon={<FolderIcon />} sx={shared.toolbarButton}>
           Choose from Library

@@ -1,15 +1,17 @@
 import { Box, Button, Popover, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 
-import { useCurrentTick } from '../player/tickStore';
+import { useStore } from '../player/store';
 
 import * as styles from './TickJumper.styles';
 
-export default function TickJumper({ ticks, tickStore, loaded, onSeek }) {
+export default function TickJumper({ loaded, player }) {
+  const { ticks, tickStore } = player;
+
   const [anchor, setAnchor] = useState(null);
   const [value, setValue] = useState('');
 
-  const current = useCurrentTick(tickStore);
+  const current = useStore(tickStore);
 
   const handleOpen = (event) => {
     setValue(String(current));
@@ -21,8 +23,8 @@ export default function TickJumper({ ticks, tickStore, loaded, onSeek }) {
   const handleApply = () => {
     const tick = parseInt(value, 10);
 
-    if (!isNaN(tick) && typeof onSeek === 'function') {
-      onSeek(Math.max(ticks.first, Math.min(ticks.last, tick)));
+    if (!isNaN(tick)) {
+      player.seek(Math.max(ticks.first, Math.min(ticks.last, tick)));
     }
 
     setAnchor(null);

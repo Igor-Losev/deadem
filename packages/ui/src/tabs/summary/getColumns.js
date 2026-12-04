@@ -46,5 +46,5 @@ const DOTA_COLUMNS = [
 const COLUMNS = { cs2: CS2_COLUMNS, deadlock: DEADLOCK_COLUMNS, dota2: DOTA_COLUMNS };
 
 export default function getColumns(library) {
-  return COLUMNS[library?.gameCode] ?? DEADLOCK_COLUMNS;
+  return COLUMNS[library.gameCode];
 }

@@ -13,7 +13,7 @@ export default function StringTables({ contentVersion, demo }) {
   const [selectedTableId, setSelectedTableId] = useState(null);
 
   const tables = useMemo(() => {
-    const list = demo ? demo.stringTableContainer.getTables() : [];
+    const list = demo.stringTableContainer.getTables();
 
     return [...list].sort((left, right) => left.type.code.localeCompare(right.type.code));
   }, [demo, contentVersion]);

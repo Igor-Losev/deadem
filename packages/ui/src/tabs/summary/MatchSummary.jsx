@@ -4,19 +4,22 @@ import { memo, useMemo, useState } from 'react';
 
 import EmptyState from '../../components/EmptyState';
 import getGame from '../../games/getGame';
-import { useCurrentTick } from '../../player/tickStore';
+import { useStore } from '../../player/store';
 import compare from '../compare';
 
 import getColumns from './getColumns';
 import * as styles from './MatchSummary.styles';
 
-function MatchSummary({ active, demo, library, onEntityOpen, seeking, tickStore, contentVersion }) {
+function MatchSummary({ active, contentVersion, demoFile, onEntityOpen, seeking }) {
+  const { library, player: demoPlayer } = demoFile;
+
   const [orderBy, setOrderBy] = useState('Team');
   const [order, setOrder] = useState('asc');
 
-  const tick = useCurrentTick(tickStore, active && !seeking);
+  const tick = useStore(demoPlayer.tickStore, active && !seeking);
 
   const columns = getColumns(library);
+  const demo = demoPlayer.getDemo();
   const game = getGame(library);
   const players = useMemo(() => game.getPlayers(demo), [game, demo, tick, contentVersion]);
 

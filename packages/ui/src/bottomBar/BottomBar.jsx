@@ -10,6 +10,7 @@ import * as styles from './BottomBar.styles';
 import { createClip, getClipRange } from './clip/clip';
 import ClipPanel from './clip/ClipPanel';
 import Controls, { PlaybackSpeed } from './Controls';
+import Cs2GameInfo from './Cs2GameInfo';
 import TickJumper from './TickJumper';
 import TimeDisplay from './TimeDisplay';
 import EventFilter from './timeline/EventFilter';
@@ -17,29 +18,10 @@ import getSelectedTracks from './timeline/getSelectedTracks';
 import SeekBar from './timeline/SeekBar';
 import useTimeline from './timeline/useTimeline';
 
-const DEFAULT_TICKS = { first: -1, last: -1 };
+function BottomBar({ demoFile, playing, rate, seeking }) {
+  const { blob, library, player } = demoFile;
+  const { ticks, tickStore } = player;
 
-function BottomBar({
-  blob,
-  demo,
-  fileName,
-  gameInfo = null,
-  height,
-  library,
-  onNextTick,
-  onPauseClick,
-  onPlayClick,
-  onPrevTick,
-  onRateChange,
-  onSeek,
-  onSeekToEnd,
-  onSeekToStart,
-  playing = false,
-  rate = 1,
-  seeking = false,
-  tickStore,
-  ticks = DEFAULT_TICKS
-}) {
   const timeline = useTimeline(blob, library);
   const [clip, setClip] = useState(null);
   const [chosenHiddenTypes, setChosenHiddenTypes] = useState(null);
@@ -57,8 +39,7 @@ function BottomBar({
   };
 
   const loaded = ticks.last > ticks.first;
-  const disabled = !loaded || playing || seeking;
-  const tickInterval = demo?.server?.tickInterval ?? null;
+  const tickInterval = player.getDemo().server?.tickInterval ?? null;
 
   const handleClipToggled = () => {
     setClip(clip === null ? createClip(tickStore.getCurrent(), ticks, tickInterval, selection.slot ?? null) : null);
@@ -69,33 +50,26 @@ function BottomBar({
       <Paper elevation={0} sx={styles.bar}>
         {clip !== null && (
           <ClipPanel
-            blob={blob}
             clip={clip}
-            fileName={fileName}
-            library={library}
+            demoFile={demoFile}
             onChange={setClip}
             onClose={handleClipToggled}
             tickInterval={tickInterval}
-            ticks={ticks}
-            tickStore={tickStore}
             tracks={tracks}
           />
         )}
 
-        {gameInfo}
+        {library.gameCode === 'cs2' && <Cs2GameInfo player={player} seeking={seeking} />}
 
         <SeekBar
           clip={clip === null ? null : getClipRange(clip)}
-          tracks={visibleTracks}
-          ticks={ticks}
-          tickStore={tickStore}
-          tickInterval={tickInterval}
-          disabled={!loaded}
-          onSeek={onSeek}
+          player={player}
           playing={playing}
+          tickInterval={tickInterval}
+          tracks={visibleTracks}
         />
 
-        <Box height={height} sx={styles.controls}>
+        <Box sx={styles.controls}>
           <Box sx={styles.side}>
             <EventFilter
               hiddenTypes={hiddenTypes}
@@ -105,28 +79,17 @@ function BottomBar({
               tracks={tracks}
             />
             <Box display='flex'>
-              <TickJumper ticks={ticks} tickStore={tickStore} loaded={loaded} onSeek={onSeek} />
+              <TickJumper loaded={loaded} player={player} />
             </Box>
           </Box>
 
-          <Controls
-            disabled={disabled}
-            loaded={loaded}
-            onNextTick={onNextTick}
-            onPauseClick={onPauseClick}
-            onPlayClick={onPlayClick}
-            onPrevTick={onPrevTick}
-            onSeekToEnd={onSeekToEnd}
-            onSeekToStart={onSeekToStart}
-            playing={playing}
-            seeking={seeking}
-          />
+          <Controls disabled={!loaded || seeking} player={player} playing={playing} />
 
           <Box sx={styles.side}>
-            <TimeDisplay tickStore={tickStore} tickInterval={tickInterval} loaded={loaded} last={ticks.last} />
+            <TimeDisplay loaded={loaded} player={player} tickInterval={tickInterval} />
 
             <Box display='flex' gap={1}>
-              <PlaybackSpeed disabled={!loaded || seeking} onRateChange={onRateChange} rate={rate} />
+              <PlaybackSpeed disabled={!loaded || seeking} player={player} rate={rate} />
               <Button color='inherit' disabled={!loaded || tickInterval === null} onClick={handleClipToggled} startIcon={<ContentCutIcon />} sx={shared.toolbarButton}>
                 Clip
               </Button>

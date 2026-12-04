@@ -8,44 +8,34 @@ import { Box, Button, IconButton, Menu, MenuItem, Tooltip } from '@mui/material'
 import { memo, useState } from 'react';
 
 import ActionButton from '../components/ActionButton';
-import { PLAYBACK_RATES } from '../player/config';
 import * as shared from '../shared.styles';
 
 import * as styles from './Controls.styles';
 
-const Controls = memo(function Controls({
-  disabled,
-  loaded,
-  onNextTick,
-  onPauseClick,
-  onPlayClick,
-  onPrevTick,
-  onSeekToEnd,
-  onSeekToStart,
-  playing,
-  seeking
-}) {
+const PLAYBACK_RATES = [ 1, 2, 4, 8, 16, 32, 64, 128 ];
+
+const Controls = memo(function Controls({ disabled, player, playing }) {
   const PlayIcon = playing ? PauseIcon : PlayArrowIcon;
   const playTitle = playing ? 'Pause' : 'Play';
 
   return (
     <Box alignItems='center' display='flex' gap={0.5}>
-      <ActionButton disabled={!loaded || seeking} icon={SkipPreviousIcon} iconSize='xl' onClick={onSeekToStart} title='Skip to Start' />
-      <ActionButton disabled={disabled} icon={ChevronLeftIcon} iconSize='xl' onClick={onPrevTick} title='Previous Tick' />
+      <ActionButton disabled={disabled} icon={SkipPreviousIcon} iconSize='xl' onClick={() => player.seek(player.ticks.first)} title='Skip to Start' />
+      <ActionButton disabled={disabled || playing} icon={ChevronLeftIcon} iconSize='xl' onClick={() => player.prevTick()} title='Previous Tick' />
 
       <Tooltip arrow title={playTitle}>
-        <IconButton aria-label={playTitle} disabled={disabled && !playing} onClick={playing ? onPauseClick : onPlayClick} sx={styles.playButton}>
+        <IconButton aria-label={playTitle} disabled={disabled} onClick={() => playing ? player.pause() : player.play()} sx={styles.playButton}>
           <PlayIcon />
         </IconButton>
       </Tooltip>
 
-      <ActionButton disabled={disabled} icon={ChevronRightIcon} iconSize='xl' onClick={onNextTick} title='Next Tick' />
-      <ActionButton disabled={!loaded || seeking} icon={SkipNextIcon} iconSize='xl' onClick={onSeekToEnd} title='Skip to End' />
+      <ActionButton disabled={disabled || playing} icon={ChevronRightIcon} iconSize='xl' onClick={() => player.nextTick()} title='Next Tick' />
+      <ActionButton disabled={disabled} icon={SkipNextIcon} iconSize='xl' onClick={() => player.seek(player.ticks.last)} title='Skip to End' />
     </Box>
   );
 });
 
-const PlaybackSpeed = memo(function PlaybackSpeed({ disabled, onRateChange, rate }) {
+const PlaybackSpeed = memo(function PlaybackSpeed({ disabled, player, rate }) {
   const [menuAnchor, setMenuAnchor] = useState(null);
 
   const handleMenuOpened = (event) => setMenuAnchor(event.currentTarget);
@@ -53,7 +43,7 @@ const PlaybackSpeed = memo(function PlaybackSpeed({ disabled, onRateChange, rate
 
   const handleRateSelected = (value) => {
     setMenuAnchor(null);
-    onRateChange(value);
+    player.setRate(value);
   };
 
   return (

@@ -1,7 +1,7 @@
 import CategoryIcon from '@mui/icons-material/Category';
 import DataObjectIcon from '@mui/icons-material/DataObject';
 import SearchOffIcon from '@mui/icons-material/SearchOff';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import EmptyState from '../../components/EmptyState';
 import FilterField from '../../components/FilterField';
@@ -34,10 +34,8 @@ export default function EntityExplorer({ demo, contentVersion, entityDiff, onEnt
   const [copied, setCopied] = useState(false);
   const [filter, setFilter] = useState('');
 
-  const handledOpenRequestRef = useRef(openRequest);
-
   const entityContainers = useMemo(
-    () => groupEntities(demo ? demo.getEntities() : []),
+    () => groupEntities(demo.getEntities()),
     [demo, contentVersion]
   );
 
@@ -76,7 +74,7 @@ export default function EntityExplorer({ demo, contentVersion, entityDiff, onEnt
   };
 
   const openEntity = (handle) => {
-    const entity = demo?.getEntityByHandle(handle) ?? null;
+    const entity = demo.getEntityByHandle(handle);
 
     if (entity === null) {
       return;
@@ -88,12 +86,9 @@ export default function EntityExplorer({ demo, contentVersion, entityDiff, onEnt
   };
 
   useEffect(() => {
-    if (openRequest === null || openRequest === handledOpenRequestRef.current) {
-      return;
+    if (openRequest !== null) {
+      openEntity(openRequest.handle);
     }
-
-    handledOpenRequestRef.current = openRequest;
-    openEntity(openRequest.handle);
   }, [openRequest]);
 
   const handleCopyClicked = useCallback(() => {

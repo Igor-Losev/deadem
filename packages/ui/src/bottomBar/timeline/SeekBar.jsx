@@ -1,7 +1,6 @@
 import { Box, Slider } from '@mui/material';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { REFRESH_INTERVAL_SEEK_BAR_MS } from '../../player/config';
 import { formatTime } from '../../player/formatTime';
 
 import { EVENT_TYPES } from './eventTypes';
@@ -9,7 +8,11 @@ import getTickPercent from './getTickPercent';
 import * as styles from './SeekBar.styles';
 import TimelineMarks from './TimelineMarks';
 
-export default function SeekBar({ clip, ticks, tickStore, tickInterval, tracks, disabled, onSeek, playing }) {
+const REFRESH_INTERVAL_MS = 250;
+
+export default function SeekBar({ clip, player, playing, tickInterval, tracks }) {
+  const { ticks, tickStore } = player;
+
   const lastProgressUpdateRef = useRef(0);
 
   const [dragValue, setDragValue] = useState(null);
@@ -26,7 +29,7 @@ export default function SeekBar({ clip, ticks, tickStore, tickInterval, tracks, 
       if (
         force ||
         !playing ||
-        now - lastProgressUpdateRef.current >= REFRESH_INTERVAL_SEEK_BAR_MS
+        now - lastProgressUpdateRef.current >= REFRESH_INTERVAL_MS
       ) {
         lastProgressUpdateRef.current = now;
         setCurrent(next);
@@ -42,11 +45,10 @@ export default function SeekBar({ clip, ticks, tickStore, tickInterval, tracks, 
 
   const handleChangeCommitted = (event, value) => {
     setDragValue(null);
-
-    if (typeof onSeek === 'function') {
-      onSeek(value);
-    }
+    player.seek(value);
   };
+
+  const handleMarkClicked = useCallback((tick) => player.seek(tick), [player]);
 
   const handleMouseMove = ({ clientX, currentTarget }) => {
     const { left, width } = currentTarget.getBoundingClientRect();
@@ -63,7 +65,7 @@ export default function SeekBar({ clip, ticks, tickStore, tickInterval, tracks, 
     <Box sx={styles.container}>
       <Slider
         color='secondary'
-        disabled={disabled}
+        disabled={!loaded}
         marks={boundaries}
         min={loaded ? ticks.first : 0}
         max={loaded ? ticks.last : 1}
@@ -80,7 +82,7 @@ export default function SeekBar({ clip, ticks, tickStore, tickInterval, tracks, 
         <Box style={{ left: `${getTickPercent(clip.from, ticks)}%`, right: `${100 - getTickPercent(clip.to, ticks)}%` }} sx={styles.clip} />
       )}
 
-      {loaded && <TimelineMarks onClick={onSeek} onHover={setHover} ticks={ticks} tracks={tracks} />}
+      {loaded && <TimelineMarks onClick={handleMarkClicked} onHover={setHover} ticks={ticks} tracks={tracks} />}
 
       {hint !== null && (
         <Box style={{ left: `${hintPercent}%`, transform: `translateX(-${hintPercent}%)` }} sx={styles.hint}>

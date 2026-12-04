@@ -21,17 +21,10 @@ export default function UserCommands({ contentVersion, demo }) {
   const [selectedSlot, setSelectedSlot] = useState(null);
   const [copied, setCopied] = useState(false);
 
-  const rows = useMemo(() => {
-    if (!demo) {
-      return [];
-    }
-
-    return demo.getUserCommands().map((command) => ({
-      command,
-      name: resolvePlayerName(demo, command),
-      slot: command.slot
-    }));
-  }, [demo, contentVersion]);
+  const rows = useMemo(
+    () => demo.getUserCommands().map((command) => ({ command, name: resolvePlayerName(demo, command), slot: command.slot })),
+    [demo, contentVersion]
+  );
 
   const selected = selectedSlot !== null ? rows.find((row) => row.slot === selectedSlot) ?? null : null;
 

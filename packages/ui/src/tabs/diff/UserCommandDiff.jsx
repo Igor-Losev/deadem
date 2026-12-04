@@ -34,7 +34,7 @@ function buildCommands(events, demo) {
     return {
       fields: flattenChanges(toPlainObject(changes), '', [ ]),
       gap: commandEvent.gap,
-      name: demo === null ? null : resolvePlayerName(demo, command),
+      name: resolvePlayerName(demo, command),
       number,
       operation: changes === command.state ? 'KEYFRAME' : 'DELTA',
       slot: command.slot

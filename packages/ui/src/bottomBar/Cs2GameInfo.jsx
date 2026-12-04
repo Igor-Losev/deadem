@@ -1,7 +1,7 @@
 import { Box, Typography } from '@mui/material';
 import { useMemo } from 'react';
 
-import { useCurrentTick } from '../player/tickStore';
+import { useStore } from '../player/store';
 
 import * as styles from './Cs2GameInfo.styles';
 
@@ -16,10 +16,6 @@ function readTeam(entity) {
 }
 
 function readTeams(demo) {
-  if (!demo) {
-    return null;
-  }
-
   let teamT = null;
   let teamCT = null;
 
@@ -49,10 +45,10 @@ function TeamLabel({ mirrored = false, name, number, score }) {
   );
 }
 
-export default function Cs2GameInfo({ demo, fileHeader, seeking, tickStore }) {
-  const tick = useCurrentTick(tickStore, !seeking);
+export default function Cs2GameInfo({ player, seeking }) {
+  const tick = useStore(player.tickStore, !seeking);
 
-  const mapName = fileHeader?.mapName ?? null;
+  const demo = player.getDemo();
   const teams = useMemo(() => readTeams(demo), [demo, tick]);
 
   if (teams === null) {
@@ -62,7 +58,7 @@ export default function Cs2GameInfo({ demo, fileHeader, seeking, tickStore }) {
   return (
     <Box sx={styles.info}>
       <TeamLabel name={teams.teamT.m_szClanTeamname || 'T'} number={TEAM_T} score={teams.teamT.m_iScore ?? 0} />
-      <Typography sx={styles.map}>{mapName || '—'}</Typography>
+      <Typography sx={styles.map}>{player.fileHeader?.mapName || '—'}</Typography>
       <TeamLabel mirrored name={teams.teamCT.m_szClanTeamname || 'CT'} number={TEAM_CT} score={teams.teamCT.m_iScore ?? 0} />
     </Box>
   );

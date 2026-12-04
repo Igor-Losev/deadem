@@ -58,7 +58,10 @@ function CameraField({ onChange, slot, tracks }) {
   );
 }
 
-export default function ClipPanel({ blob, clip, fileName, library, onChange, onClose, tickInterval, ticks, tickStore, tracks }) {
+export default function ClipPanel({ clip, demoFile, onChange, onClose, tickInterval, tracks }) {
+  const { blob, library, name, player } = demoFile;
+  const { ticks, tickStore } = player;
+
   const cutClip = useCutter(blob, library);
 
   const [cutting, setCutting] = useState(false);
@@ -72,7 +75,7 @@ export default function ClipPanel({ blob, clip, fileName, library, onChange, onC
     setError(null);
 
     try {
-      saveFile(await cutClip({ from, slot: clip.slot, to }), `${fileName.replace(/\.dem$/i, '')}-${from}-${to}.dem`);
+      saveFile(await cutClip({ from, slot: clip.slot, to }), `${name.replace(/\.dem$/i, '')}-${from}-${to}.dem`);
     } catch (cutError) {
       setError(cutError.message);
     }

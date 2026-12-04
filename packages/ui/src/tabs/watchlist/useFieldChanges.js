@@ -32,7 +32,7 @@ export default function useFieldChanges(blob, library, fields, active) {
   }, [ active, fields ]);
 
   useEffect(() => {
-    if (blob === null || newFieldIds === '') {
+    if (newFieldIds === '') {
       return;
     }
 

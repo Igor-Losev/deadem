@@ -24,10 +24,6 @@ function getTeam(key) {
 }
 
 function findScoreboardEntity(demo) {
-  if (!demo) {
-    return null;
-  }
-
   const [ entity = null ] = demo.getEntitiesByClassNameIterator(PLAYER_CLASS);
 
   return entity;

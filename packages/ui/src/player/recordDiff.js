@@ -1,22 +1,10 @@
 import { DIFF_MAX_ROWS } from './config';
 
-export function createDiffBuffer() {
-  return { counts: { }, eventCount: 0, events: [ ], fullSnapshot: false, overflow: false, prevTick: -1, rowCount: 0, tick: -1, unitCount: 0 };
+function createBuffer(tick = -1, prevTick = -1) {
+  return { counts: { }, eventCount: 0, events: [ ], fullSnapshot: false, overflow: false, prevTick, rowCount: 0, tick, unitCount: 0 };
 }
 
-function startDiffTick(buffer, tick) {
-  buffer.prevTick = buffer.tick;
-  buffer.tick = tick;
-  buffer.counts = { };
-  buffer.eventCount = 0;
-  buffer.events = [ ];
-  buffer.fullSnapshot = false;
-  buffer.overflow = false;
-  buffer.rowCount = 0;
-  buffer.unitCount = 0;
-}
-
-function countDiffEvent(buffer, operation, unitCount, rowUnitCount) {
+function countEvent(buffer, operation, unitCount, rowUnitCount) {
   buffer.counts[operation] = (buffer.counts[operation] ?? 0) + 1;
   buffer.eventCount += 1;
   buffer.unitCount += unitCount;
@@ -28,35 +16,29 @@ function countDiffEvent(buffer, operation, unitCount, rowUnitCount) {
   }
 }
 
-export function registerDiffInterceptors(player, runtimeLibrary, hasUserCommands, entityDiffRef, stringTableDiffRef, userCommandDiffRef) {
+/**
+ * Returns an object that always holds the changes of the latest tick. A new tick gets new buffers.
+ */
+export default function recordDiff(player, runtimeLibrary, hasUserCommands) {
   const { DemoPacketType, EntityOperation, InterceptorStage, StringTableOperation } = runtimeLibrary;
-  const unregisters = [ ];
+  const diff = { entities: createBuffer(), stringTables: createBuffer(), userCommands: hasUserCommands ? createBuffer() : null };
+  const keys = Object.keys(diff).filter((key) => diff[key] !== null);
 
-  const registerPre = (stage, interceptor) => {
-    player.registerPreInterceptor(stage, interceptor);
-    unregisters.push(() => player.unregisterPreInterceptor(stage, interceptor));
-  };
-
-  const registerPost = (stage, interceptor) => {
-    player.registerPostInterceptor(stage, interceptor);
-    unregisters.push(() => player.unregisterPostInterceptor(stage, interceptor));
-  };
-
-  registerPre(InterceptorStage.DEMO_PACKET, (demoPacket) => {
-    for (const { current: buffer } of [ entityDiffRef, stringTableDiffRef, userCommandDiffRef ]) {
-      if (demoPacket.tick !== buffer.tick) {
-        startDiffTick(buffer, demoPacket.tick);
+  player.registerPreInterceptor(InterceptorStage.DEMO_PACKET, (demoPacket) => {
+    for (const key of keys) {
+      if (demoPacket.tick !== diff[key].tick) {
+        diff[key] = createBuffer(demoPacket.tick, diff[key].tick);
       }
 
       if (demoPacket.type === DemoPacketType.DEM_FULL_PACKET) {
-        buffer.fullSnapshot = true;
-        buffer.events = [ ];
+        diff[key].fullSnapshot = true;
+        diff[key].events = [ ];
       }
     }
   });
 
-  registerPre(InterceptorStage.ENTITY_PACKET, (demoPacket, messagePacket, events) => {
-    const buffer = entityDiffRef.current;
+  player.registerPreInterceptor(InterceptorStage.ENTITY_PACKET, (demoPacket, messagePacket, events) => {
+    const buffer = diff.entities;
 
     if (buffer.fullSnapshot) {
       return;
@@ -69,7 +51,7 @@ export function registerDiffInterceptors(player, runtimeLibrary, hasUserCommands
       const hasFields = operation === EntityOperation.UPDATE || operation === EntityOperation.CREATE;
       const fieldCount = hasFields ? mutationEvent.batch.length : 0;
 
-      countDiffEvent(buffer, operation.code, fieldCount, fieldCount);
+      countEvent(buffer, operation.code, fieldCount, fieldCount);
 
       if (buffer.overflow) {
         continue;
@@ -105,8 +87,8 @@ export function registerDiffInterceptors(player, runtimeLibrary, hasUserCommands
     }
   });
 
-  registerPre(InterceptorStage.STRING_TABLE, (demoPacket, messagePacket, events) => {
-    const buffer = stringTableDiffRef.current;
+  player.registerPreInterceptor(InterceptorStage.STRING_TABLE, (demoPacket, messagePacket, events) => {
+    const buffer = diff.stringTables;
 
     if (buffer.fullSnapshot) {
       return;
@@ -116,7 +98,7 @@ export function registerDiffInterceptors(player, runtimeLibrary, hasUserCommands
       const table = mutationEvent.table;
 
       if (mutationEvent.operation === StringTableOperation.CREATE) {
-        countDiffEvent(buffer, 'CREATE', mutationEvent.entries.length, 0);
+        countEvent(buffer, 'CREATE', mutationEvent.entries.length, 0);
 
         if (buffer.overflow) {
           continue;
@@ -124,7 +106,7 @@ export function registerDiffInterceptors(player, runtimeLibrary, hasUserCommands
 
         buffer.events.push({ entries: [ ], entryCount: mutationEvent.entries.length, operation: 'CREATE', tableCode: table.type.code });
       } else if (mutationEvent.operation === StringTableOperation.UPDATE && mutationEvent.entries.length > 0) {
-        countDiffEvent(buffer, 'UPDATE', mutationEvent.entries.length, mutationEvent.entries.length);
+        countEvent(buffer, 'UPDATE', mutationEvent.entries.length, mutationEvent.entries.length);
 
         if (buffer.overflow) {
           continue;
@@ -138,15 +120,15 @@ export function registerDiffInterceptors(player, runtimeLibrary, hasUserCommands
   });
 
   if (hasUserCommands) {
-    registerPost(InterceptorStage.USER_COMMAND, (demoPacket, messagePacket, events) => {
-      const buffer = userCommandDiffRef.current;
+    player.registerPostInterceptor(InterceptorStage.USER_COMMAND, (demoPacket, messagePacket, events) => {
+      const buffer = diff.userCommands;
 
       if (buffer.fullSnapshot) {
         return;
       }
 
       for (const commandEvent of events) {
-        countDiffEvent(buffer, 'COMMAND', 0, 0);
+        countEvent(buffer, 'COMMAND', 0, 0);
 
         if (buffer.overflow) {
           continue;
@@ -157,5 +139,5 @@ export function registerDiffInterceptors(player, runtimeLibrary, hasUserCommands
     });
   }
 
-  return () => unregisters.forEach((unregister) => unregister());
+  return diff;
 }

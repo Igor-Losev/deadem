@@ -5,7 +5,9 @@ import { formatTime } from '../player/formatTime';
 
 import * as styles from './TimeDisplay.styles';
 
-export default function TimeDisplay({ tickStore, tickInterval, loaded, last }) {
+export default function TimeDisplay({ loaded, player, tickInterval }) {
+  const { ticks, tickStore } = player;
+
   const showTime = loaded && tickInterval !== null;
 
   const currentLabelRef = useRef('—');
@@ -39,7 +41,7 @@ export default function TimeDisplay({ tickStore, tickInterval, loaded, last }) {
     <Tooltip title='Demo timeline (not in-game clock)' arrow>
       <Typography sx={styles.time}>
         {currentLabel}
-        <Box color='text.secondary' component='span'>{' / '}{showTime ? formatTime(last * tickInterval) : '—'}</Box>
+        <Box color='text.secondary' component='span'>{' / '}{showTime ? formatTime(ticks.last * tickInterval) : '—'}</Box>
       </Typography>
     </Tooltip>
   );

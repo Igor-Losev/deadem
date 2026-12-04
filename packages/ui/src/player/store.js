@@ -1,8 +1,9 @@
 import { useRef, useSyncExternalStore } from 'react';
 
-export function createTickStore(initial = -1) {
-  let current = initial;
+export function createStore(initial) {
   const listeners = new Set();
+
+  let current = initial;
 
   return {
     getCurrent: () => current,
@@ -22,17 +23,17 @@ export function createTickStore(initial = -1) {
   };
 }
 
-export function useCurrentTick(tickStore, active = true) {
-  const frozenRef = useRef(tickStore.getCurrent());
+export function useStore(store, active = true) {
+  const frozenRef = useRef(store.getCurrent());
 
-  const tick = useSyncExternalStore(
-    tickStore.subscribe,
-    active ? tickStore.getCurrent : () => frozenRef.current
+  const value = useSyncExternalStore(
+    store.subscribe,
+    active ? store.getCurrent : () => frozenRef.current
   );
 
   if (active) {
-    frozenRef.current = tick;
+    frozenRef.current = value;
   }
 
-  return tick;
+  return value;
 }

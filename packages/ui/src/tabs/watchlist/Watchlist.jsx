@@ -2,7 +2,7 @@ import VisibilityIcon from '@mui/icons-material/Visibility';
 import { useMemo, useState } from 'react';
 
 import EmptyState from '../../components/EmptyState';
-import { useCurrentTick } from '../../player/tickStore';
+import { useStore } from '../../player/store';
 import ListTitle from '../ListTitle';
 import SplitPanel from '../SplitPanel';
 
@@ -10,15 +10,19 @@ import ChangeList from './ChangeList';
 import FieldList from './FieldList';
 import useFieldChanges, { NO_CHANGES } from './useFieldChanges';
 
-export default function Watchlist({ active, blob, contentVersion, demo, fields, library, onEntityOpen, onFieldToggle, onSeek, playing, seeking, tickStore }) {
+export default function Watchlist({ active, contentVersion, demoFile, fields, onEntityOpen, onFieldToggle, playing, seeking }) {
+  const { blob, library, player } = demoFile;
+
   const [ selectedId, setSelectedId ] = useState(null);
 
   const changes = useFieldChanges(blob, library, fields, active);
-  const tick = useCurrentTick(tickStore, active);
-  const loadedTick = useCurrentTick(tickStore, active && !seeking);
+  const tick = useStore(player.tickStore, active);
+  const loadedTick = useStore(player.tickStore, active && !seeking);
+
+  const demo = player.getDemo();
 
   const values = useMemo(
-    () => fields.map(({ handle, key }) => demo?.getEntityByHandle(handle)?.getField(key)),
+    () => fields.map(({ handle, key }) => demo.getEntityByHandle(handle)?.getField(key)),
     [ contentVersion, demo, fields, loadedTick ]
   );
 
@@ -38,10 +42,10 @@ export default function Watchlist({ active, blob, contentVersion, demo, fields, 
         changes={changes[selectedField.id] ?? NO_CHANGES}
         field={selectedField}
         onEntityOpen={onEntityOpen}
-        onSeek={onSeek}
+        onSeek={(value) => player.seek(value)}
         playing={playing}
         tick={tick}
-        tickInterval={demo?.server?.tickInterval}
+        tickInterval={demo.server?.tickInterval}
       />
     </SplitPanel>
   );
