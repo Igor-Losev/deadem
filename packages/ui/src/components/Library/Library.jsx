@@ -1,6 +1,6 @@
 import DownloadIcon from '@mui/icons-material/Download';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
-import { Box, IconButton, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TableSortLabel, Tooltip, Typography } from '@mui/material';
+import { Box, IconButton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TableSortLabel, Tooltip, Typography } from '@mui/material';
 import { useMemo, useState } from 'react';
 
 import DemoFile from '@deademx/examples-common/data/DemoFile.js';
@@ -92,7 +92,7 @@ function renderMatch(file) {
 const COLUMNS = [
   { key: 'id', label: 'Match', getValue: (file) => getMatchSortValue(file), renderValue: (file) => renderMatch(file) },
   { key: 'game', label: 'Game', getValue: (file) => file.game.code, renderValue: (file) => file.game.code.toUpperCase() },
-  { key: 'gameBuild', label: 'Game Build', getValue: (file) => getGameBuildSortValue(file), renderValue: (file) => file.gameBuild ?? '-' },
+  { key: 'gameBuild', label: 'Build', getValue: (file) => getGameBuildSortValue(file), renderValue: (file) => file.gameBuild ?? '-' },
   { key: 'source', label: 'Source', getValue: (file) => file.source.code, renderValue: (file) => file.source.code },
   { key: 'date', label: 'Date', getValue: (file) => file.meta?.date ?? '', renderValue: (file) => file.meta?.date ?? '-', sx: { whiteSpace: 'nowrap' } },
   { key: 'mode', label: 'Mode', getValue: (file) => file.meta?.mode ?? 'Normal', renderValue: (file) => file.meta?.mode ?? 'Normal' },
@@ -145,7 +145,7 @@ export default function Library({ onDemoOpen }) {
   };
 
   return (
-    <TableContainer component={Paper} elevation={0}>
+    <TableContainer>
       <Table stickyHeader size='small'>
         <TableHead>
           <TableRow>
@@ -179,7 +179,7 @@ export default function Library({ onDemoOpen }) {
                 </TableCell>
               ))}
               <TableCell align='center' sx={ACTIONS_CELL_SX}>
-                <Tooltip title={getIsReplay(file) ? 'Open in Parser' : 'The player opens replays only'} arrow>
+                <Tooltip title={getIsReplay(file) ? 'Open' : 'The player opens replays only'} arrow>
                   <span>
                     <IconButton
                       disabled={!getIsReplay(file)}

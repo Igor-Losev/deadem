@@ -7,25 +7,26 @@ import KeyboardIcon from '@mui/icons-material/Keyboard';
 import PauseCircleOutlineIcon from '@mui/icons-material/PauseCircleOutline';
 import StorageIcon from '@mui/icons-material/Storage';
 import VisibilityIcon from '@mui/icons-material/Visibility';
-import { Alert, Box, Chip, Paper, Snackbar, Tooltip, Typography } from '@mui/material';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Alert, Box, Chip, Paper, Snackbar, Tooltip } from '@mui/material';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
+import DropOverlay from './../DropOverlay/DropOverlay';
 import Navigation from './../Navigation/Navigation';
 
+import Blueprint from './components/Blueprint/Blueprint';
 import BottomBar from './components/BottomBar/BottomBar';
 import Cs2GameInfo from './components/BottomBar/Cs2GameInfo';
 import DiffExplorer from './components/EntityDiff/DiffExplorer';
 import EntityExplorer from './components/EntityExplorer/EntityExplorer';
 import FreezeToggle from './components/FreezeToggle/FreezeToggle';
+import Home from './components/Home/Home';
 import InfoExplorer from './components/InfoExplorer/InfoExplorer';
 import LoadingCard from './components/LoadingCard/LoadingCard';
 import MatchSummary from './components/MatchSummary/MatchSummary';
 import PacketExplorer from './components/PacketExplorer/PacketExplorer';
-import ParserLanding from './components/ParserLanding/ParserLanding';
 import SelectGameCard from './components/SelectGameCard/SelectGameCard';
 import StringTables from './components/StringTables/StringTables';
 import TabHelp from './components/TabHelp/TabHelp';
-import UploadForm from './components/UploadForm/UploadForm';
 import UserCommands from './components/UserCommands/UserCommands';
 import Watchlist from './components/Watchlist/Watchlist';
 
@@ -33,7 +34,7 @@ import usePlayer from './hooks/usePlayer';
 import useWatchlist from './hooks/useWatchlist';
 
 import { TAB_LABELS } from './tabLabels';
-import { COLORS, FONT_SIZE, ICON_SIZE } from './theme';
+import { COLORS, FONT_SIZE, ICON_SIZE, SCREEN_CENTER_SX } from './theme';
 
 const BOTTOM_BAR_HEIGHT = 64;
 const CS2_GAME_INFO_HEIGHT = 32;
@@ -111,7 +112,7 @@ function TabPanel({ active, children }) {
   return <Box display={active ? 'contents' : 'none'}>{frozen.current}</Box>;
 }
 
-export default function Parser({ isVisible = true, openRequest = null }) {
+export default function Parser() {
   const [tabIndex, setTabIndex] = useState(0);
   const [frozen, setFrozen] = useState(false);
   const [library, setLibrary] = useState(null);
@@ -137,28 +138,11 @@ export default function Parser({ isVisible = true, openRequest = null }) {
     handlePlayClicked, handlePauseClicked, handleRateChange,
     handleNextTick, handlePrevTick, handleSeek,
     handleSeekToStart, handleSeekToEnd
-  } = usePlayer(library, setLibrary, isVisible && !(frozen && summaryActive));
+  } = usePlayer(library, setLibrary, !(frozen && summaryActive));
 
   const { handleFieldToggled, watchedFields } = useWatchlist(loadedBlob);
 
   const opening = loading !== null || undetectedBlob !== null;
-
-  const handledOpenRequestRef = useRef(null);
-
-  useEffect(() => {
-    if (openRequest === null || openRequest === handledOpenRequestRef.current) {
-      return;
-    }
-
-    handledOpenRequestRef.current = openRequest;
-    setTabIndex(0);
-
-    if (openRequest.file) {
-      handleFileOpened(openRequest.file);
-    } else {
-      handleUrlOpened(openRequest.url, openRequest.name);
-    }
-  }, [ openRequest, handleFileOpened, handleUrlOpened ]);
 
   const bottomBarOffset = BOTTOM_BAR_HEIGHT + SEEK_BAR_HEIGHT + (isCs2 ? CS2_GAME_INFO_HEIGHT : 0);
 
@@ -217,6 +201,11 @@ export default function Parser({ isVisible = true, openRequest = null }) {
     [isCs2, demo, fileHeader, seeking, tickStore]
   );
 
+  const handleFileDropped = (file) => {
+    setTabIndex(0);
+    handleFileOpened(file);
+  };
+
   const handleReset = () => {
     handleResetClicked();
     setTabIndex(0);
@@ -241,10 +230,12 @@ export default function Parser({ isVisible = true, openRequest = null }) {
         </Alert>
       </Snackbar>
 
+      {(!fileName || opening) && <Blueprint />}
+
       {fileName ? (
         <>
           {opening && (
-            <Box alignItems='center' display='flex' flex={1} justifyContent='center'>
+            <Box sx={SCREEN_CENTER_SX}>
               {loading === null
                 ? <SelectGameCard name={fileName} onCancel={handleReset} onSelect={handleLibrarySelected} />
                 : <LoadingCard loading={loading} name={fileName} onCancel={handleReset} />}
@@ -324,15 +315,10 @@ export default function Parser({ isVisible = true, openRequest = null }) {
           </Box>
         </>
       ) : (
-        <>
-          <Box alignItems='center' display='flex' flexDirection='column' gap={1} mb={2}>
-            <UploadForm onFileChange={handleFileChanged} ref={fileInputRef} />
-            <Typography color='text.secondary' variant='body2'>or drop a .dem file anywhere on the page</Typography>
-          </Box>
-
-          <ParserLanding />
-        </>
+        <Home fileInputRef={fileInputRef} onDemoOpen={handleUrlOpened} onFileChange={handleFileChanged} />
       )}
+
+      <DropOverlay onFileDrop={handleFileDropped} />
     </>
   );
 }

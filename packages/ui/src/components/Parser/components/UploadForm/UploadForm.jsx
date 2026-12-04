@@ -1,24 +1,37 @@
 import UploadFileIcon from '@mui/icons-material/UploadFile';
-import { Button, Tooltip } from '@mui/material';
+import { Button } from '@mui/material';
+import { alpha } from '@mui/material/styles';
 import { forwardRef } from 'react';
 
-import { BORDER_RADIUS_PX } from '../../theme';
+import { BORDER_RADIUS_PX, COLORS, FONT_SIZE } from '../../theme';
 
-const BUTTON_SX = { borderRadius: `${BORDER_RADIUS_PX.large}px`, boxShadow: '0 10px 28px rgba(0, 0, 0, 0.2)', minHeight: 36, width: 172 };
+const FIELD_SX = {
+  backgroundColor: COLORS.accentBackground,
+  borderColor: COLORS.accent,
+  borderRadius: `${BORDER_RADIUS_PX.large}px`,
+  color: 'text.primary',
+  fontSize: FONT_SIZE.lg,
+  fontWeight: 400,
+  height: 48,
+  maxWidth: '100%',
+  px: 2.5,
+  textTransform: 'none',
+  width: 400,
+  '&:hover': { backgroundColor: alpha(COLORS.accent, 0.2), borderColor: COLORS.accent },
+  '& .MuiButton-startIcon': { color: COLORS.accent, ml: 0, mr: 1.5 }
+};
 
 const UploadForm = forwardRef(({ onFileChange }, ref) => (
-  <Tooltip title='Deadlock, Dota 2 or Counter-Strike 2 .dem file' arrow>
-    <Button color='secondary' component='label' startIcon={<UploadFileIcon />} sx={BUTTON_SX} tabIndex={-1} variant='contained'>
-      Inspect
-      <input
-        accept='.dem'
-        hidden
-        onChange={onFileChange}
-        ref={ref}
-        type='file'
-      />
-    </Button>
-  </Tooltip>
+  <Button component='label' startIcon={<UploadFileIcon />} sx={FIELD_SX} tabIndex={-1} variant='outlined'>
+    Choose a .dem file or drop it here
+    <input
+      accept='.dem'
+      hidden
+      onChange={onFileChange}
+      ref={ref}
+      type='file'
+    />
+  </Button>
 ));
 
 export default UploadForm;

@@ -26,6 +26,7 @@ export const SURFACE_COLORS = {
   page: '#0f0f1a',
   pageGradient: 'linear-gradient(145deg, #0f0f1a 0%, #1a1a2e 40%, #16213e 100%)',
   panel: 'rgba(36, 36, 58, 0.84)',
+  panelOpaque: '#222238',
   raised: '#2d2d45',
   sunken: '#151522',
   header: 'rgba(255, 255, 255, 0.025)',
@@ -96,6 +97,19 @@ export const COUNT_BADGE_STYLE = {
 };
 
 export const TYPE_BADGE_STYLE = { ...COUNT_BADGE_STYLE, backgroundColor: SURFACE_COLORS.element, color: COLORS.jsonString };
+
+/**
+ * Covers the whole screen, so that the content is exactly in the middle of it.
+ */
+export const SCREEN_CENTER_SX = {
+  alignItems: 'center',
+  display: 'flex',
+  inset: 0,
+  justifyContent: 'center',
+  pointerEvents: 'none',
+  position: 'fixed',
+  '& > *': { pointerEvents: 'auto' }
+};
 
 export const POPUP_SX = {
   backgroundColor: SURFACE_COLORS.raised,
