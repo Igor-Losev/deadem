@@ -66,6 +66,33 @@ describe('BitReader.readBit()', () => {
     });
 });
 
+describe('BitReader.readBitsAsUInt()', () => {
+    describe('When reading 1 to 31 bits from every bit offset', () => {
+        test('It should return the same bits as readBit()', () => {
+            const buffer = new Uint8Array([ 0x8b, 0x51, 0xd4, 0xff, 0x35 ]);
+
+            for (let offset = 0; offset < 8; offset++) {
+                for (let length = 1; length <= 31; length++) {
+                    const reader = new BitReader(buffer);
+                    const bitByBit = new BitReader(buffer);
+
+                    reader.move(offset);
+                    bitByBit.move(offset);
+
+                    let expected = 0;
+
+                    for (let i = 0; i < length; i++) {
+                        expected += bitByBit.readBit() ? 2 ** i : 0;
+                    }
+
+                    expect(reader.readBitsAsUInt(length)).toBe(expected);
+                    expect(reader.getReadCount()).toBe(offset + length);
+                }
+            }
+        });
+    });
+});
+
 describe('BitReader.readFloat32()', () => {
     const isNegativeZero = x => x === 0 && (1 / x) === -Infinity;
     const isPositiveZero = x => x === 0 && (1 / x) === +Infinity;
