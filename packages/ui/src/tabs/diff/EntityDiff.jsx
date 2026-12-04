@@ -3,25 +3,13 @@ import SearchOffIcon from '@mui/icons-material/SearchOff';
 import { memo } from 'react';
 
 import EmptyState from '../../components/EmptyState';
-import { ENTITY_LINK_STYLE, TYPE_BADGE_STYLE } from '../../theme';
+import * as shared from '../../shared.styles';
 import { matchesNumericFilter } from '../entities/entities';
 import { TAB_LABELS } from '../tabLabels';
-import { jsonReplacer } from '../utils';
 
-import {
-  ARROW_STYLE,
-  BLOCK_STYLE,
-  CHIP_STYLE,
-  CLASS_STYLE,
-  FIELD_STYLE,
-  HEAD_STYLE,
-  INDEX_STYLE,
-  LIST_STYLE,
-  NAME_STYLE,
-  NEXT_STYLE,
-  PREV_STYLE,
-  VALUE_STYLE
-} from './diffStyles';
+import Change from './Change';
+import * as styles from './diff.styles';
+import formatValue from './formatValue';
 
 const OPERATION_ORDER = { CREATE: 0, DELETE: 1, LEAVE: 2, UPDATE: 3 };
 
@@ -55,28 +43,6 @@ function filterEvents(events, filter) {
   return filtered;
 }
 
-export function formatValue(value) {
-  if (value === undefined) {
-    return '∅';
-  }
-
-  if (typeof value === 'bigint') {
-    return `${value}n`;
-  }
-
-  if (Array.isArray(value) || ArrayBuffer.isView(value)) {
-    const items = Array.isArray(value) ? value : Array.from(value);
-
-    return `[${items.map(formatValue).join(', ')}]`;
-  }
-
-  if (value !== null && typeof value === 'object') {
-    return JSON.stringify(value, jsonReplacer);
-  }
-
-  return String(value);
-}
-
 function EntityDiff({ diff, filter, onEntityOpen }) {
   if (diff.fullSnapshot) {
     return <EmptyState icon={InboxOutlinedIcon} text={`Full snapshot — too big to diff. See the ${TAB_LABELS.entities} tab for the full state.`} />;
@@ -97,33 +63,23 @@ function EntityDiff({ diff, filter, onEntityOpen }) {
   }
 
   return (
-    <div style={LIST_STYLE}>
+    <div style={styles.list}>
       {events.map((event, position) => (
-        <div key={`${event.index}-${event.serial}-${position}`} style={BLOCK_STYLE}>
-          <div style={HEAD_STYLE}>
-            <span style={CHIP_STYLE[event.operation] || CHIP_STYLE.UPDATE}>{event.operation}</span>
-            <span style={CLASS_STYLE}>{event.className}</span>
-            <span style={INDEX_STYLE}>
+        <div key={`${event.index}-${event.serial}-${position}`} style={styles.block}>
+          <div style={styles.head}>
+            <span style={styles.getChip(event.operation)}>{event.operation}</span>
+            <span style={styles.className}>{event.className}</span>
+            <span style={styles.index}>
               index={event.operation === 'DELETE'
                 ? event.index
-                : <span onClick={() => onEntityOpen(event.handle)} style={ENTITY_LINK_STYLE} title='Open entity'>{event.index}</span>}
+                : <span onClick={() => onEntityOpen(event.handle)} style={shared.entityLink} title='Open entity'>{event.index}</span>}
             </span>
           </div>
 
           {event.fields.map((field) => (
-            <div key={field.name} style={FIELD_STYLE}>
-              <span style={NAME_STYLE}>{field.name}<span style={{ ...TYPE_BADGE_STYLE, marginLeft: 3 }}>{field.type}</span>:</span>
-              <span style={VALUE_STYLE}>
-                {field.previous === undefined ? (
-                  <span style={NEXT_STYLE}>{formatValue(field.next)}</span>
-                ) : (
-                  <>
-                    <span style={PREV_STYLE}>{formatValue(field.previous)}</span>
-                    <span style={ARROW_STYLE}> → </span>
-                    <span style={NEXT_STYLE}>{formatValue(field.next)}</span>
-                  </>
-                )}
-              </span>
+            <div key={field.name} style={styles.field}>
+              <span style={styles.name}>{field.name}<span style={styles.type}>{field.type}</span>:</span>
+              <Change next={formatValue(field.next)} previous={field.previous === undefined ? null : formatValue(field.previous)} />
             </div>
           ))}
         </div>

@@ -1,50 +1,40 @@
 import { Box } from '@mui/material';
 
 import ListRow from '../../components/ListRow';
-import { BORDER_COLORS, COLORS, FONT_MONO, FONT_SIZE, TEXT_COLORS } from '../../theme';
-import { toPlainObject } from '../utils';
+import * as shared from '../../shared.styles';
 
-const KEY_WIDTH = 200;
-const KEY_WIDTH_MIN = 90;
-const INDENT = 16;
-
-const GROUP_STYLE = {
-  borderLeft: `1px solid ${BORDER_COLORS.subtle}`,
-  marginLeft: 6,
-  paddingLeft: 10
-};
-
-const ROW_STYLE = { display: 'flex', gap: 8, padding: '1px 0' };
+import * as styles from './StatePanel.styles';
+import toPlainObject from './toPlainObject';
 
 function formatScalar(value) {
   if (typeof value === 'string') {
-    return { color: COLORS.jsonString, text: value };
+    return { kind: 'string', text: value };
   }
 
   if (typeof value === 'boolean') {
-    return { color: COLORS.jsonBoolean, text: String(value) };
+    return { kind: 'boolean', text: String(value) };
   }
 
   if (typeof value === 'number') {
-    return { color: COLORS.jsonNumber, text: Number.isInteger(value) ? value.toLocaleString('en-US') : value.toFixed(4) };
+    return { kind: 'number', text: Number.isInteger(value) ? value.toLocaleString('en-US') : value.toFixed(4) };
   }
 
   if (typeof value === 'bigint') {
-    return { color: COLORS.jsonNumber, text: value.toLocaleString('en-US') };
+    return { kind: 'number', text: value.toLocaleString('en-US') };
   }
 
   if (value instanceof Uint8Array) {
     return {
-      color: TEXT_COLORS.tertiary,
+      kind: 'empty',
       text: value.length === 0 ? 'empty' : Array.from(value, (byte) => byte.toString(16).padStart(2, '0')).join(' ')
     };
   }
 
   if (value !== null && typeof value === 'object') {
-    return { color: TEXT_COLORS.tertiary, text: 'empty' };
+    return { kind: 'empty', text: 'empty' };
   }
 
-  return { color: TEXT_COLORS.tertiary, text: String(value) };
+  return { kind: 'empty', text: String(value) };
 }
 
 function formatBits(value) {
@@ -65,18 +55,14 @@ function formatBits(value) {
 }
 
 function Leaf({ depth, name, value }) {
-  const scalar = formatScalar(value);
+  const { kind, text } = formatScalar(value);
   const bits = name.startsWith('buttonstate') ? formatBits(value) : null;
 
   return (
-    <ListRow style={ROW_STYLE}>
-      <span style={{ color: TEXT_COLORS.secondary, flexShrink: 0, width: Math.max(KEY_WIDTH - depth * INDENT, KEY_WIDTH_MIN) }}>
-        {name}
-      </span>
-      <span style={{ color: scalar.color, minWidth: 0, overflowWrap: 'anywhere' }}>
-        {scalar.text}
-      </span>
-      {bits !== null && <span style={{ color: TEXT_COLORS.tertiary, flexShrink: 0 }}>{bits}</span>}
+    <ListRow style={styles.row}>
+      <span style={styles.getKey(depth)}>{name}</span>
+      <span style={{ ...styles.value, ...shared.value[kind] }}>{text}</span>
+      {bits !== null && <span style={styles.bits}>{bits}</span>}
     </ListRow>
   );
 }
@@ -97,15 +83,12 @@ function Node({ depth, name, value }) {
   }
 
   return (
-    <Box sx={{ marginTop: depth === 0 ? 1.25 : 0.5 }}>
-      <div style={{ color: COLORS.jsonKey, fontWeight: 600 }}>
-        {name}
-        <span style={{ color: TEXT_COLORS.tertiary, fontWeight: 400 }}>
-          {Array.isArray(value) ? ` [${entries.length}]` : ''}
-        </span>
+    <Box mt={depth === 0 ? 1.25 : 0.5}>
+      <div style={styles.groupName}>
+        {name}{Array.isArray(value) && <span style={styles.groupSize}> [{entries.length}]</span>}
       </div>
 
-      <div style={GROUP_STYLE}>
+      <div style={styles.group}>
         {entries.map(([ key, item ]) => (
           <Node key={key} depth={depth + 1} name={key} value={item} />
         ))}
@@ -116,7 +99,7 @@ function Node({ depth, name, value }) {
 
 export default function StatePanel({ state }) {
   return (
-    <Box sx={{ flex: 1, fontFamily: FONT_MONO, fontSize: FONT_SIZE.sm, lineHeight: 1.6, overflow: 'auto', padding: '4px 14px 14px' }}>
+    <Box sx={styles.panel}>
       {Object.entries(toPlainObject(state)).map(([ key, value ]) => (
         <Node key={key} depth={0} name={key} value={value} />
       ))}

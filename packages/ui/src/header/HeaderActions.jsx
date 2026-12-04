@@ -2,9 +2,8 @@ import GitHubIcon from '@mui/icons-material/GitHub';
 import { Box, IconButton, Link } from '@mui/material';
 import { useState } from 'react';
 
-import { FONT_SIZE, ICON_SIZE } from '../theme';
-
 import Dancer from './Dancer';
+import * as styles from './HeaderActions.styles';
 
 const REPO_URL = 'https://github.com/Igor-Losev/deadem';
 const RELEASES_URL = `${REPO_URL}/releases`;
@@ -16,21 +15,15 @@ export default function HeaderActions({ version }) {
   const deactivate = () => setActive(false);
 
   return (
-    <Box alignItems='center' display='flex' flex={1} gap={1} justifyContent='flex-end'>
+    <Box sx={styles.actions}>
       <Dancer active={active} />
       <Link
-        color='text.secondary'
-        fontSize={FONT_SIZE.lg}
         href={RELEASES_URL}
         onBlur={deactivate}
         onFocus={activate}
         onMouseEnter={activate}
         onMouseLeave={deactivate}
-        sx={{
-          '&:hover': { color: 'text.primary' },
-          transition: 'color 120ms ease',
-          whiteSpace: 'nowrap'
-        }}
+        sx={styles.version}
         target='_blank'
         underline='none'
       >
@@ -44,17 +37,10 @@ export default function HeaderActions({ version }) {
         onMouseEnter={activate}
         onMouseLeave={deactivate}
         size='small'
-        sx={{
-          height: 36,
-          width: 36,
-          '& svg': { transition: 'color 120ms ease' },
-          '&:hover svg, &:focus-visible svg': {
-            color: 'text.primary'
-          }
-        }}
+        sx={styles.repository}
         target='_blank'
       >
-        <GitHubIcon sx={{ fontSize: ICON_SIZE.lg }} />
+        <GitHubIcon />
       </IconButton>
     </Box>
   );

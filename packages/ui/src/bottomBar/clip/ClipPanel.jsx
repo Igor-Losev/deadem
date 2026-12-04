@@ -6,17 +6,11 @@ import PopupHeader from '../../components/PopupHeader';
 import TeamDot from '../../components/TeamDot';
 import { getTeamPlayers, TEAMS } from '../../games/teams';
 import { formatTime } from '../../player/formatTime';
-import { BAR_PANEL_SX, COLORS, FONT_SIZE, ICON_SIZE, POPUP_FOOTER_SX, POPUP_SX, TOOLBAR_BUTTON_SX } from '../../theme';
+import * as shared from '../../shared.styles';
 
+import * as styles from './ClipPanel.styles';
 import saveFile from './saveFile';
 import useCutter from './useCutter';
-
-const PANEL_SX = { ...POPUP_SX, ...BAR_PANEL_SX, right: '-1px' };
-const FIELDS_SX = { alignItems: 'center', display: 'grid', gap: 1, gridTemplateColumns: 'auto minmax(0, 1fr) auto', p: 1.5 };
-const CAMERA_SX = { gridColumn: 'span 2' };
-const NOTE_SX = { display: 'flex', gap: 1, gridColumn: '1 / -1', mt: 0.5 };
-const ERROR_SX = { color: 'error.main', gridColumn: '1 / -1' };
-const TIME_SX = { color: 'text.tertiary', fontSize: FONT_SIZE.md };
 
 function TickField({ label, lastTick, onChange, tickInterval, tickStore, value }) {
   return (
@@ -29,12 +23,12 @@ function TickField({ label, lastTick, onChange, tickInterval, tickStore, value }
         size='small'
         slotProps={{
           htmlInput: { 'aria-label': label },
-          input: { endAdornment: <InputAdornment disableTypography position='end' sx={TIME_SX}>{formatTime(value * tickInterval)}</InputAdornment> }
+          input: { endAdornment: <InputAdornment disableTypography position='end' sx={styles.time}>{formatTime(value * tickInterval)}</InputAdornment> }
         }}
         value={value}
       />
 
-      <Button color='inherit' onClick={() => onChange(Math.max(tickStore.getCurrent(), 0))} sx={TOOLBAR_BUTTON_SX} title='Use the current tick'>Current</Button>
+      <Button color='inherit' onClick={() => onChange(Math.max(tickStore.getCurrent(), 0))} sx={shared.toolbarButton} title='Use the current tick'>Current</Button>
     </>
   );
 }
@@ -49,7 +43,7 @@ function CameraField({ onChange, slot, tracks }) {
         select
         size='small'
         slotProps={{ select: { displayEmpty: true, inputProps: { 'aria-label': 'Camera' } } }}
-        sx={CAMERA_SX}
+        sx={styles.camera}
         value={slot ?? ''}
       >
         <MenuItem dense value=''>Game default</MenuItem>
@@ -87,10 +81,10 @@ export default function ClipPanel({ blob, clip, fileName, library, onChange, onC
   };
 
   return (
-    <Paper elevation={0} sx={PANEL_SX}>
+    <Paper elevation={0} sx={styles.panel}>
       <PopupHeader badge='Experimental' onClose={onClose} title='Clip' />
 
-      <Box sx={FIELDS_SX}>
+      <Box sx={styles.fields}>
         <TickField
           label='From'
           lastTick={ticks.last}
@@ -109,15 +103,15 @@ export default function ClipPanel({ blob, clip, fileName, library, onChange, onC
         />
         <CameraField onChange={(slot) => onChange({ ...clip, slot })} slot={clip.slot} tracks={tracks} />
 
-        <Box sx={NOTE_SX}>
-          <InfoOutlinedIcon sx={{ color: COLORS.accent, fontSize: ICON_SIZE.md }} />
+        <Box sx={styles.note}>
+          <InfoOutlinedIcon color='primary' fontSize='small' />
           Tip: start a few seconds before the moment and end a few seconds after.
         </Box>
 
-        {error !== null && <Box sx={ERROR_SX}>{error}</Box>}
+        {error !== null && <Box sx={styles.error}>{error}</Box>}
       </Box>
 
-      <Box sx={POPUP_FOOTER_SX}>
+      <Box sx={shared.popupFooter}>
         <Button color='secondary' disableElevation disabled={from >= to || cutting} onClick={handleDownload} variant='contained'>
           {cutting ? 'Cutting…' : downloadLabel}
         </Button>

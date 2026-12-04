@@ -1,4 +1,4 @@
-import { jsonReplacer } from '../utils';
+import jsonReplacer from '../jsonReplacer';
 
 import { buildTypeMap, normalizeFieldKey } from './schema';
 

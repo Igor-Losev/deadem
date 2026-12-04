@@ -1,67 +1,27 @@
 import { useEffect, useState } from 'react';
 
 import ListRow from '../../components/ListRow';
-import { BORDER_COLORS, COLORS, COUNT_BADGE_STYLE, FONT_SIZE, TEXT_COLORS } from '../../theme';
+import * as shared from '../../shared.styles';
 
 import { getEntityId, matchesNumericFilter } from './entities';
-
-const ROW_STYLE = {
-  alignItems: 'center',
-  display: 'flex',
-  fontSize: FONT_SIZE.md,
-  gap: 6,
-  lineHeight: '24px',
-  padding: '3px 8px',
-  userSelect: 'none'
-};
-const ENTITY_ROW_STYLE = { ...ROW_STYLE, paddingLeft: 16 };
+import * as styles from './EntityTree.styles';
 
 function ChevronIcon({ open }) {
   return (
-    <svg
-      height='16'
-      style={{
-        flexShrink: 0,
-        transform: open ? 'rotate(90deg)' : 'none',
-        transition: 'transform 0.15s'
-      }}
-      viewBox='0 0 16 16'
-      width='16'
-    >
-      <path
-        d='M6 3.5L10.5 8 6 12.5'
-        fill='none'
-        stroke={TEXT_COLORS.tertiary}
-        strokeLinecap='round'
-        strokeLinejoin='round'
-        strokeWidth='1.5'
-      />
+    <svg height='16' style={open ? styles.openChevron : styles.chevron} viewBox='0 0 16 16' width='16'>
+      <path d='M6 3.5L10.5 8 6 12.5' />
     </svg>
   );
 }
 
 function EntityRow({ entity, index, isSelected, onClick }) {
   return (
-    <ListRow onClick={onClick} selected={isSelected} style={ENTITY_ROW_STYLE}>
-      <span
-        style={{
-          backgroundColor: entity.active ? COLORS.success : BORDER_COLORS.strong,
-          borderRadius: '50%',
-          flexShrink: 0,
-          height: 7,
-          width: 7
-        }}
-      />
-      <span style={{ color: TEXT_COLORS.tertiary, fontSize: FONT_SIZE.md }}>#{index + 1}</span>
-      <span style={{ fontSize: FONT_SIZE.md }}>
-        index=<span style={{ color: COLORS.jsonNumber }}>{entity.index}</span>
-      </span>
-      <span style={{ color: TEXT_COLORS.tertiary, fontSize: FONT_SIZE.md }}>
-        serial=<span style={{ color: TEXT_COLORS.secondary }}>{entity.serial}</span>
-      </span>
-      <span style={{ color: TEXT_COLORS.tertiary, fontSize: FONT_SIZE.md }}>
-        handle=<span style={{ color: TEXT_COLORS.secondary }}>{entity.handle}</span>
-      </span>
+    <ListRow onClick={onClick} selected={isSelected} style={styles.entityRow}>
+      <span style={entity.active ? styles.activeDot : styles.dot} />
+      <span style={styles.label}>#{index + 1}</span>
+      <span>index=<span style={shared.value.number}>{entity.index}</span></span>
+      <span style={styles.label}>serial=<span style={styles.value}>{entity.serial}</span></span>
+      <span style={styles.label}>handle=<span style={styles.value}>{entity.handle}</span></span>
     </ListRow>
   );
 }
@@ -107,15 +67,15 @@ export default function EntityTree({ entityClasses, entityContainers, numericFil
 
         return (
           <div key={classId}>
-            <ListRow onClick={() => toggleExpand(classId)} style={ROW_STYLE}>
+            <ListRow onClick={() => toggleExpand(classId)} style={styles.row}>
               <ChevronIcon open={isExpanded} />
-              <span style={{ color: COLORS.entityClass, fontWeight: 600 }}>{entityClass.name}</span>
-              <span style={{ color: TEXT_COLORS.tertiary, fontSize: FONT_SIZE.sm }}>id {classId}</span>
-              <span style={COUNT_BADGE_STYLE}>{entities.length}</span>
+              <span style={styles.className}>{entityClass.name}</span>
+              <span style={styles.classId}>id {classId}</span>
+              <span style={shared.badge}>{entities.length}</span>
             </ListRow>
 
             {isExpanded && (
-              <div style={{ borderLeft: `1px dashed ${BORDER_COLORS.strong}`, marginLeft: 15 }}>
+              <div style={styles.entities}>
                 {entities.map((entity, entityIndex) => {
                   const entityId = getEntityId(entity);
 

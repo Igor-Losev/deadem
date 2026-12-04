@@ -1,24 +1,10 @@
 import FilterListIcon from '@mui/icons-material/FilterList';
 import { Box, Button, ClickAwayListener, Paper, SvgIcon, Typography } from '@mui/material';
-import { alpha } from '@mui/material/styles';
 import { useState } from 'react';
 
-import { BAR_PANEL_SX, COLORS, ICON_SIZE, TOOLBAR_BUTTON_SX } from '../../theme';
-
+import * as styles from './EventFilter.styles';
 import { EVENT_TYPES } from './eventTypes';
 import PlayerFilter from './PlayerFilter';
-
-const BUTTON_SX = { ...TOOLBAR_BUTTON_SX, maxWidth: 200 };
-const PANEL_SX = { ...BAR_PANEL_SX, left: '-1px', overflow: 'hidden' };
-const TYPES_SX = { display: 'flex', gap: 1, p: 1.5 };
-const TYPE_SX = { ...TOOLBAR_BUTTON_SX, flex: 1, gap: 0.75, px: 1 };
-const VISIBLE_TYPE_SX = {
-  ...TYPE_SX,
-  backgroundColor: COLORS.accentBackground,
-  borderColor: alpha(COLORS.accent, 0.34),
-  color: 'text.primary',
-  '&:hover': { backgroundColor: alpha(COLORS.accent, 0.17), borderColor: alpha(COLORS.accent, 0.45) }
-};
 
 export default function EventFilter({ hiddenTypes, onSelectionChange, onTypeToggle, selection, tracks }) {
   const [open, setOpen] = useState(false);
@@ -31,22 +17,22 @@ export default function EventFilter({ hiddenTypes, onSelectionChange, onTypeTogg
   return (
     <ClickAwayListener onClickAway={handleClosed}>
       <div onKeyDown={({ key }) => key === 'Escape' && handleClosed()}>
-        <Button color='inherit' disabled={tracks.length === 0} onClick={() => setOpen(!open)} startIcon={<FilterListIcon />} sx={BUTTON_SX}>
+        <Button color='inherit' disabled={tracks.length === 0} onClick={() => setOpen(!open)} startIcon={<FilterListIcon />} sx={styles.button}>
           <Typography component='span' noWrap variant='inherit'>{playerTypes.length > 0 ? `Events: ${selection.name}` : 'Events'}</Typography>
         </Button>
 
         {open && (
-          <Paper elevation={0} sx={PANEL_SX}>
+          <Paper elevation={0} sx={styles.panel}>
             {playerTypes.length > 0 && <PlayerFilter onChange={onSelectionChange} selection={selection} tracks={tracks} types={playerTypes} />}
 
-            <Box sx={TYPES_SX}>
+            <Box sx={styles.types}>
               {types.map((type) => {
                 const { color, icon, title } = EVENT_TYPES[type];
                 const visible = !hiddenTypes.includes(type);
 
                 return (
-                  <Button aria-pressed={visible} color='inherit' key={type} onClick={() => onTypeToggle(type)} sx={visible ? VISIBLE_TYPE_SX : TYPE_SX}>
-                    <SvgIcon sx={{ color: visible ? color : 'inherit', fontSize: ICON_SIZE.sm }}><path d={icon} /></SvgIcon>
+                  <Button aria-pressed={visible} color='inherit' key={type} onClick={() => onTypeToggle(type)} sx={visible ? styles.visibleType : styles.type}>
+                    <SvgIcon htmlColor={visible ? color : undefined} sx={styles.icon}><path d={icon} /></SvgIcon>
                     {title}
                   </Button>
                 );

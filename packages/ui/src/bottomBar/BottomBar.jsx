@@ -4,8 +4,9 @@ import { memo, useMemo, useState } from 'react';
 
 import getGame from '../games/getGame';
 import { TEAMS } from '../games/teams';
-import { BORDER_RADIUS_PX, TOOLBAR_BUTTON_SX } from '../theme';
+import * as shared from '../shared.styles';
 
+import * as styles from './BottomBar.styles';
 import { createClip, getClipRange } from './clip/clip';
 import ClipPanel from './clip/ClipPanel';
 import Controls, { PlaybackSpeed } from './Controls';
@@ -16,8 +17,6 @@ import getSelectedTracks from './timeline/getSelectedTracks';
 import SeekBar from './timeline/SeekBar';
 import useTimeline from './timeline/useTimeline';
 
-const CONTROLS_SX = { alignItems: 'center', display: 'flex', gap: 2, overflowX: 'auto', px: 2 };
-const SIDE_SX = { alignItems: 'center', display: 'flex', flex: 1, gap: 2, justifyContent: 'space-between' };
 const DEFAULT_TICKS = { first: -1, last: -1 };
 
 function BottomBar({
@@ -66,21 +65,8 @@ function BottomBar({
   };
 
   return (
-    <Container maxWidth={false} sx={{ bottom: 0, left: 0, position: 'fixed', right: 0, zIndex: 'appBar' }}>
-      <Box
-        component={Paper}
-        elevation={0}
-        sx={{
-          borderBottom: 0,
-          borderBottomLeftRadius: 0,
-          borderBottomRightRadius: 0,
-          borderTopLeftRadius: `${BORDER_RADIUS_PX.large}px`,
-          borderTopRightRadius: `${BORDER_RADIUS_PX.large}px`,
-          display: 'flex',
-          flexDirection: 'column',
-          position: 'relative'
-        }}
-      >
+    <Container maxWidth={false} sx={styles.container}>
+      <Paper elevation={0} sx={styles.bar}>
         {clip !== null && (
           <ClipPanel
             blob={blob}
@@ -109,8 +95,8 @@ function BottomBar({
           playing={playing}
         />
 
-        <Box height={height} sx={CONTROLS_SX}>
-          <Box sx={SIDE_SX}>
+        <Box height={height} sx={styles.controls}>
+          <Box sx={styles.side}>
             <EventFilter
               hiddenTypes={hiddenTypes}
               onSelectionChange={setSelection}
@@ -136,18 +122,18 @@ function BottomBar({
             seeking={seeking}
           />
 
-          <Box sx={SIDE_SX}>
+          <Box sx={styles.side}>
             <TimeDisplay tickStore={tickStore} tickInterval={tickInterval} loaded={loaded} last={ticks.last} />
 
             <Box display='flex' gap={1}>
               <PlaybackSpeed disabled={!loaded || seeking} onRateChange={onRateChange} rate={rate} />
-              <Button color='inherit' disabled={!loaded || tickInterval === null} onClick={handleClipToggled} startIcon={<ContentCutIcon />} sx={TOOLBAR_BUTTON_SX}>
+              <Button color='inherit' disabled={!loaded || tickInterval === null} onClick={handleClipToggled} startIcon={<ContentCutIcon />} sx={shared.toolbarButton}>
                 Clip
               </Button>
             </Box>
           </Box>
         </Box>
-      </Box>
+      </Paper>
     </Container>
   );
 }

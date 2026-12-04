@@ -4,9 +4,9 @@ import { useMemo } from 'react';
 
 import DetailModal from '../../components/DetailModal';
 import EmptyState from '../../components/EmptyState';
-import { FONT_SIZE, TEXT_COLORS } from '../../theme';
-import { HighlightedJson } from '../utils';
+import HighlightedJson from '../HighlightedJson';
 
+import * as styles from './EntryDetailModal.styles';
 import { HEX_PREVIEW_BYTES, formatBytesHex, formatBytesHexFull, stringifyValue } from './format';
 
 export default function EntryDetailModal({ entry, onClose, tableCode }) {
@@ -35,17 +35,13 @@ export default function EntryDetailModal({ entry, onClose, tableCode }) {
         </Box>
       ) : isBytes ? (
         <>
-          <Typography sx={{ color: 'text.secondary', fontSize: FONT_SIZE.xs, mb: 1 }}>
+          <Typography sx={styles.size}>
             {value.length.toLocaleString('en-US')} bytes{bytesPreview.truncated ? ` (showing first ${HEX_PREVIEW_BYTES})` : ''}
           </Typography>
-          <pre style={{ color: TEXT_COLORS.primary, fontSize: FONT_SIZE.sm, lineHeight: 1.65, margin: 0 }}>
-            {bytesPreview.hex}
-          </pre>
+          <pre>{bytesPreview.hex}</pre>
         </>
       ) : (
-        <pre style={{ color: TEXT_COLORS.primary, fontSize: FONT_SIZE.sm, lineHeight: 1.65, margin: 0 }}>
-          <HighlightedJson json={json} />
-        </pre>
+        <pre><HighlightedJson json={json} /></pre>
       )}
     </DetailModal>
   );

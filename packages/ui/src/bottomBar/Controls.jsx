@@ -9,18 +9,9 @@ import { memo, useState } from 'react';
 
 import ActionButton from '../components/ActionButton';
 import { PLAYBACK_RATES } from '../player/config';
-import { FONT_SIZE, ICON_SIZE, TOOLBAR_BUTTON_SX } from '../theme';
+import * as shared from '../shared.styles';
 
-const PLAY_BUTTON_SX = {
-  mx: 0.5,
-  p: '6px',
-  '&, &.Mui-disabled': { backgroundColor: 'secondary.main', color: 'secondary.contrastText' },
-  '&:hover': { backgroundColor: 'secondary.dark' }
-};
-const PLAY_ICON_SX = { fontSize: ICON_SIZE.lg };
-const RATE_ITEM_SX = { fontSize: FONT_SIZE.md, fontVariantNumeric: 'tabular-nums', justifyContent: 'center' };
-const RATE_MENU_ANCHOR_ORIGIN = { horizontal: 'center', vertical: 'top' };
-const RATE_MENU_TRANSFORM_ORIGIN = { horizontal: 'center', vertical: 'bottom' };
+import * as styles from './Controls.styles';
 
 const Controls = memo(function Controls({
   disabled,
@@ -39,17 +30,17 @@ const Controls = memo(function Controls({
 
   return (
     <Box alignItems='center' display='flex' gap={0.5}>
-      <ActionButton disabled={!loaded || seeking} icon={SkipPreviousIcon} iconSize={ICON_SIZE.xl} onClick={onSeekToStart} title='Skip to Start' />
-      <ActionButton disabled={disabled} icon={ChevronLeftIcon} iconSize={ICON_SIZE.xl} onClick={onPrevTick} title='Previous Tick' />
+      <ActionButton disabled={!loaded || seeking} icon={SkipPreviousIcon} iconSize='xl' onClick={onSeekToStart} title='Skip to Start' />
+      <ActionButton disabled={disabled} icon={ChevronLeftIcon} iconSize='xl' onClick={onPrevTick} title='Previous Tick' />
 
       <Tooltip arrow title={playTitle}>
-        <IconButton aria-label={playTitle} disabled={disabled && !playing} onClick={playing ? onPauseClick : onPlayClick} sx={PLAY_BUTTON_SX}>
-          <PlayIcon sx={PLAY_ICON_SX} />
+        <IconButton aria-label={playTitle} disabled={disabled && !playing} onClick={playing ? onPauseClick : onPlayClick} sx={styles.playButton}>
+          <PlayIcon />
         </IconButton>
       </Tooltip>
 
-      <ActionButton disabled={disabled} icon={ChevronRightIcon} iconSize={ICON_SIZE.xl} onClick={onNextTick} title='Next Tick' />
-      <ActionButton disabled={!loaded || seeking} icon={SkipNextIcon} iconSize={ICON_SIZE.xl} onClick={onSeekToEnd} title='Skip to End' />
+      <ActionButton disabled={disabled} icon={ChevronRightIcon} iconSize='xl' onClick={onNextTick} title='Next Tick' />
+      <ActionButton disabled={!loaded || seeking} icon={SkipNextIcon} iconSize='xl' onClick={onSeekToEnd} title='Skip to End' />
     </Box>
   );
 });
@@ -68,18 +59,18 @@ const PlaybackSpeed = memo(function PlaybackSpeed({ disabled, onRateChange, rate
   return (
     <>
       <Tooltip arrow title='Playback Speed'>
-        <Button color='inherit' disabled={disabled} onClick={handleMenuOpened} sx={TOOLBAR_BUTTON_SX}>{rate}x</Button>
+        <Button color='inherit' disabled={disabled} onClick={handleMenuOpened} sx={shared.toolbarButton}>{rate}x</Button>
       </Tooltip>
 
       <Menu
         anchorEl={menuAnchor}
-        anchorOrigin={RATE_MENU_ANCHOR_ORIGIN}
+        anchorOrigin={{ horizontal: 'center', vertical: 'top' }}
         onClose={handleMenuClosed}
         open={menuAnchor !== null}
-        transformOrigin={RATE_MENU_TRANSFORM_ORIGIN}
+        transformOrigin={{ horizontal: 'center', vertical: 'bottom' }}
       >
         {PLAYBACK_RATES.map((value) => (
-          <MenuItem dense key={value} onClick={() => handleRateSelected(value)} selected={value === rate} sx={RATE_ITEM_SX}>
+          <MenuItem dense key={value} onClick={() => handleRateSelected(value)} selected={value === rate} sx={styles.rateItem}>
             {value}x
           </MenuItem>
         ))}

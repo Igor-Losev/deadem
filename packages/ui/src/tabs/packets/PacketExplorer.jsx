@@ -10,10 +10,14 @@ import EmptyState from '../../components/EmptyState';
 import FilterField from '../../components/FilterField';
 import PanelToolbar from '../../components/PanelToolbar';
 import { PACKET_HISTORY_SIZE } from '../../player/config';
-import { COLORS, COUNT_BADGE_STYLE, FONT_MONO, FONT_SIZE, ICON_SIZE, LINK_BUTTON_SX, SURFACE_COLORS, TEXT_COLORS } from '../../theme';
+import * as shared from '../../shared.styles';
+import compare from '../compare';
+import HighlightedJson from '../HighlightedJson';
+import jsonReplacer from '../jsonReplacer';
 import { MESSAGE_TARGET_TABS } from '../messageTargets';
 import { TAB_LABELS } from '../tabLabels';
-import { HighlightedJson, compare, jsonReplacer } from '../utils';
+
+import * as styles from './PacketExplorer.styles';
 
 const COLUMNS = [
   { header: 'Sequence', value: (packet) => packet.sequence, selector: (packet) => packet.sequence },
@@ -23,16 +27,6 @@ const COLUMNS = [
 
 const BYTES_PREVIEW_LENGTH = 256;
 const COLLAPSED_TYPE_COUNT = 3;
-
-const ROW_SX = { cursor: 'pointer', '&.expanded > td': { borderBottom: 'unset' } };
-const MESSAGES_CELL_SX = { maxWidth: 0, width: '100%' };
-const MESSAGES_LINE_SX = { alignItems: 'center', display: 'flex', fontFamily: FONT_MONO, fontSize: FONT_SIZE.sm, gap: 0.75, minWidth: 0 };
-const MESSAGES_TEXT_SX = { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
-const EXPAND_BUTTON_SX = { flexShrink: 0, ml: -0.5, padding: '2px', transition: 'transform 150ms', '&[aria-expanded="true"]': { transform: 'rotate(90deg)' } };
-const BREAKDOWN_CELL_SX = { backgroundColor: SURFACE_COLORS.sunken, px: 2, py: 1.25 };
-const MESSAGE_COUNT_STYLE = { color: COLORS.jsonNumber };
-const MESSAGE_MATCH_STYLE = { color: COLORS.accent };
-const MESSAGE_MUTED_STYLE = { color: TEXT_COLORS.tertiary };
 
 function matchesFilter(packet, lowerFilter) {
   if (packet.type.code.toLowerCase().includes(lowerFilter)) {
@@ -94,14 +88,6 @@ function getMessageTypeSummary(packet) {
     .sort((left, right) => right.count - left.count || left.code.localeCompare(right.code));
 }
 
-const BREAKDOWN_ROWS_PER_COLUMN = 8;
-const TARGET_LINK_SX = { ...LINK_BUTTON_SX, flexShrink: 0, fontSize: FONT_SIZE.xs };
-const BREAKDOWN_MAX_COLUMNS = 4;
-
-const BREAKDOWN_ITEM_SX = { alignItems: 'baseline', display: 'flex', gap: 1.25, minWidth: 0 };
-const BREAKDOWN_CODE_SX = { color: 'text.primary', fontFamily: FONT_MONO, fontSize: FONT_SIZE.sm, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
-const BREAKDOWN_COUNT_SX = { color: COLORS.jsonNumber, flexShrink: 0, fontFamily: FONT_MONO, fontSize: FONT_SIZE.sm, fontVariantNumeric: 'tabular-nums', minWidth: '3ch', textAlign: 'right' };
-
 function formatMessageSummary(summary) {
   return summary.map((row) => row.count > 1 ? `${row.code} ×${row.count}` : row.code).join('\n');
 }
@@ -116,35 +102,21 @@ function orderByMatch(summary, lowerFilter) {
   return [ ...matched, ...summary.filter((row) => !matched.includes(row)) ];
 }
 
-function getBreakdownGridSx(typeCount) {
-  const columns = Math.min(BREAKDOWN_MAX_COLUMNS, Math.ceil(typeCount / BREAKDOWN_ROWS_PER_COLUMN));
-  const rows = Math.ceil(typeCount / columns);
-
-  return {
-    columnGap: 5,
-    display: 'grid',
-    gridAutoFlow: { md: 'column' },
-    gridTemplateColumns: { xs: 'minmax(0, max-content)', md: `repeat(${columns}, minmax(0, max-content))` },
-    gridTemplateRows: { md: `repeat(${rows}, auto)` },
-    rowGap: 0.25
-  };
-}
-
 function MessageGrid({ hasDiff, onDiffOpen, onTabOpen, summary }) {
   return (
-    <Box sx={getBreakdownGridSx(summary.length)}>
+    <Box sx={styles.getBreakdown(summary.length)}>
       {summary.map((row) => {
         const target = MESSAGE_TARGET_TABS[row.code] ?? null;
 
         return (
-          <Box key={row.code} sx={BREAKDOWN_ITEM_SX}>
-            <Typography sx={BREAKDOWN_COUNT_SX}>{row.count.toLocaleString('en-US')}</Typography>
-            <Typography sx={BREAKDOWN_CODE_SX} title={row.code}>{row.code}</Typography>
+          <Box key={row.code} sx={styles.message}>
+            <Typography sx={styles.messageCount}>{row.count.toLocaleString('en-US')}</Typography>
+            <Typography noWrap sx={styles.messageCode} title={row.code}>{row.code}</Typography>
             {target !== null && (
               <Box
                 component='button'
                 onClick={() => hasDiff ? onDiffOpen(target) : onTabOpen(target)}
-                sx={TARGET_LINK_SX}
+                sx={styles.targetLink}
                 title={hasDiff ? `Show what changed in ${TAB_LABELS[target]} at this tick` : `The engine builds ${TAB_LABELS[target]} from this message`}
                 type='button'
               >
@@ -160,28 +132,28 @@ function MessageGrid({ hasDiff, onDiffOpen, onTabOpen, summary }) {
 
 function MessagesCell({ expanded, lowerFilter, summary }) {
   if (summary.length === 0) {
-    return <TableCell sx={MESSAGES_CELL_SX}><span style={MESSAGE_MUTED_STYLE}>—</span></TableCell>;
+    return <TableCell sx={styles.messagesCell}><span style={shared.value.empty}>—</span></TableCell>;
   }
 
   const visible = orderByMatch(summary, lowerFilter).slice(0, COLLAPSED_TYPE_COUNT);
   const hiddenCount = summary.length - visible.length;
 
   return (
-    <TableCell sx={MESSAGES_CELL_SX}>
-      <Box sx={MESSAGES_LINE_SX}>
-        <IconButton aria-expanded={expanded} aria-label={expanded ? 'Collapse messages' : 'Expand messages'} sx={EXPAND_BUTTON_SX}>
-          <KeyboardArrowRightIcon sx={{ fontSize: ICON_SIZE.md }} />
+    <TableCell sx={styles.messagesCell}>
+      <Box sx={styles.messages}>
+        <IconButton aria-expanded={expanded} aria-label={expanded ? 'Collapse messages' : 'Expand messages'} sx={styles.expandButton}>
+          <KeyboardArrowRightIcon fontSize='small' />
         </IconButton>
-        <Box component='span' sx={MESSAGES_TEXT_SX} title={formatMessageSummary(summary)}>
+        <Box component='span' sx={shared.ellipsis} title={formatMessageSummary(summary)}>
           {visible.map((row, position) => (
             <Fragment key={row.code}>
-              {position > 0 && <span style={MESSAGE_MUTED_STYLE}> · </span>}
-              <span style={getIsMatch(row, lowerFilter) ? MESSAGE_MATCH_STYLE : undefined}>{row.code}</span>
-              {row.count > 1 && <span style={MESSAGE_COUNT_STYLE}> ×{row.count}</span>}
+              {position > 0 && <span style={shared.value.empty}> · </span>}
+              <span style={getIsMatch(row, lowerFilter) ? styles.match : undefined}>{row.code}</span>
+              {row.count > 1 && <span style={shared.value.number}> ×{row.count}</span>}
             </Fragment>
           ))}
         </Box>
-        {hiddenCount > 0 && <span style={COUNT_BADGE_STYLE}>+{hiddenCount}</span>}
+        {hiddenCount > 0 && <span style={shared.badge}>+{hiddenCount}</span>}
       </Box>
     </TableCell>
   );
@@ -193,7 +165,7 @@ const PacketTable = memo(function PacketTable({ diffTick, expandedSequences, low
       <TableHead>
         <TableRow>
           {COLUMNS.map((column) => (
-            <TableCell key={column.header} sx={{ fontWeight: 'bold' }}>
+            <TableCell key={column.header}>
               <TableSortLabel
                 active={orderBy === column.header}
                 direction={orderBy === column.header ? order : 'asc'}
@@ -203,8 +175,8 @@ const PacketTable = memo(function PacketTable({ diffTick, expandedSequences, low
               </TableSortLabel>
             </TableCell>
           ))}
-          <TableCell sx={{ fontWeight: 'bold' }}>Messages</TableCell>
-          <TableCell align='center' sx={{ fontWeight: 'bold' }}>Data</TableCell>
+          <TableCell>Messages</TableCell>
+          <TableCell align='center'>Data</TableCell>
         </TableRow>
       </TableHead>
 
@@ -226,20 +198,20 @@ const PacketTable = memo(function PacketTable({ diffTick, expandedSequences, low
                   className={expanded ? 'expanded' : undefined}
                   hover={hasMessages}
                   onClick={hasMessages ? () => onToggle(demoPacket.sequence) : undefined}
-                  sx={hasMessages ? ROW_SX : undefined}
+                  sx={hasMessages ? styles.row : undefined}
                 >
                   {COLUMNS.map((column) => <TableCell key={column.header}>{column.selector(demoPacket)}</TableCell>)}
                   <MessagesCell expanded={expanded} lowerFilter={lowerFilter} summary={summary} />
                   <TableCell align='center'>
-                    <IconButton onClick={handleInspectClicked} sx={{ padding: '3px' }}>
-                      <ManageSearchIcon sx={{ fontSize: ICON_SIZE.md }} />
+                    <IconButton onClick={handleInspectClicked} sx={styles.inspectButton}>
+                      <ManageSearchIcon fontSize='small' />
                     </IconButton>
                   </TableCell>
                 </TableRow>
 
                 {expanded && (
                   <TableRow>
-                    <TableCell colSpan={COLUMNS.length + 2} sx={BREAKDOWN_CELL_SX}>
+                    <TableCell colSpan={COLUMNS.length + 2} sx={styles.breakdownCell}>
                       <MessageGrid hasDiff={demoPacket.tick === diffTick} onDiffOpen={onDiffOpen} onTabOpen={onTabOpen} summary={summary} />
                     </TableCell>
                   </TableRow>
@@ -345,18 +317,7 @@ export default function PacketExplorer({ diffTick, exampleMessageType, filterReq
           onClose={handleModalClosed}
           title={packet.type.code}
         >
-          <pre
-            style={{
-              color: TEXT_COLORS.primary,
-              fontSize: FONT_SIZE.sm,
-              lineHeight: 1.65,
-              margin: 0,
-              overflowWrap: 'anywhere',
-              whiteSpace: 'pre-wrap'
-            }}
-          >
-            <HighlightedJson json={packetPreview} />
-          </pre>
+          <pre style={styles.packetJson}><HighlightedJson json={packetPreview} /></pre>
         </DetailModal>
       )}
     </Box>

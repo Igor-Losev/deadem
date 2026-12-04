@@ -1,16 +1,20 @@
 import { Box, Tab, Tabs } from '@mui/material';
 
-export default function Navigation({ active, actions = null, onChange, tabs, tabsProps }) {
+import * as styles from './Navigation.styles';
+
+export default function Navigation({ actions = null, active, dense = false, onChange, tabs, variant = 'scrollable' }) {
   return (
-    <Box alignItems='center' display='flex' gap={1} sx={{ borderBottom: 1, borderColor: 'divider' }}>
-      <Tabs onChange={onChange} value={active} {...tabsProps} sx={{ flex: 'auto', minWidth: 0, ...tabsProps?.sx }}>
-        {tabs.map((tab, index) => (
+    <Box sx={styles.navigation}>
+      <Tabs allowScrollButtonsMobile onChange={onChange} scrollButtons='auto' sx={dense ? styles.denseTabs : styles.tabs} value={active} variant={variant}>
+        {tabs.map(({ icon, key, label }, index) => (
           <Tab
             aria-controls={`tabpanel-${index}`}
+            icon={icon}
             iconPosition='start'
-            id={tab.key}
-            key={tab.key}
-            {...tab.props}
+            id={key}
+            key={key}
+            label={label}
+            sx={dense ? styles.denseTab : styles.tab}
             value={index}
           />
         ))}

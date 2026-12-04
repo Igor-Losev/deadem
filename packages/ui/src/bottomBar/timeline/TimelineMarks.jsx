@@ -1,35 +1,22 @@
 import { Box } from '@mui/material';
 import { memo } from 'react';
 
-import { SURFACE_COLORS } from '../../theme';
-
 import { EVENT_TYPES } from './eventTypes';
 import getTickPercent from './getTickPercent';
-
-const MARKS_SX = {
-  height: 16,
-  left: 0,
-  pointerEvents: 'none',
-  position: 'absolute',
-  right: 0,
-  top: 6,
-  '& svg': { cursor: 'pointer', height: 16, marginLeft: '-8px', pointerEvents: 'auto', position: 'absolute', transformOrigin: 'bottom', transition: 'transform 120ms', userSelect: 'none', width: 16 },
-  '& svg:has(text)': { zIndex: 1 },
-  '& svg:hover': { transform: 'scale(1.25)', zIndex: 2 }
-};
+import * as styles from './TimelineMarks.styles';
 
 function NumberMark({ color, number }) {
   return (
     <>
       <rect fill={color} height='24' rx='6' width='24' />
-      <text fill={SURFACE_COLORS.page} fontSize='15' fontWeight='700' textAnchor='middle' x='12' y='17.5'>{number}</text>
+      <text x='12' y='17.5'>{number}</text>
     </>
   );
 }
 
 function TimelineMarks({ onClick, onHover, ticks, tracks }) {
   return (
-    <Box sx={MARKS_SX}>
+    <Box sx={styles.marks}>
       {tracks.map((track) => {
         const { color, getLabel, icon, numbered } = EVENT_TYPES[track.type];
 

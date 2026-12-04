@@ -2,9 +2,8 @@ import { Box, Button, Popover, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 
 import { useCurrentTick } from '../player/tickStore';
-import { FONT_SIZE, POPUP_SX, TEXT_COLORS } from '../theme';
 
-const PANEL_SX = { ...POPUP_SX, flexDirection: 'row', gap: 1, p: 1.5 };
+import * as styles from './TickJumper.styles';
 
 export default function TickJumper({ ticks, tickStore, loaded, onSeek }) {
   const [anchor, setAnchor] = useState(null);
@@ -31,22 +30,8 @@ export default function TickJumper({ ticks, tickStore, loaded, onSeek }) {
 
   return (
     <>
-      <Typography
-        color='text.primary'
-        fontSize={FONT_SIZE.lg}
-        onClick={loaded ? handleOpen : undefined}
-        sx={{
-          cursor: loaded ? 'pointer' : 'default',
-          fontVariantNumeric: 'tabular-nums',
-          textDecoration: loaded ? `underline dashed ${TEXT_COLORS.disabled}` : 'none',
-          textUnderlineOffset: '4px'
-        }}
-      >
-        {loaded ? current : '—'}
-      </Typography>
-      <Typography color='text.secondary' fontSize={FONT_SIZE.lg} sx={{ fontVariantNumeric: 'tabular-nums' }}>
-        &nbsp;/ {loaded ? ticks.last : '—'}
-      </Typography>
+      <Typography onClick={loaded ? handleOpen : undefined} sx={loaded ? styles.currentTick : styles.tick}>{loaded ? current : '—'}</Typography>
+      <Typography sx={styles.tick}>&nbsp;/ {loaded ? ticks.last : '—'}</Typography>
 
       <Popover
         anchorEl={anchor}
@@ -55,7 +40,7 @@ export default function TickJumper({ ticks, tickStore, loaded, onSeek }) {
         open={Boolean(anchor)}
         transformOrigin={{ vertical: 'bottom', horizontal: 'center' }}
       >
-        <Box sx={PANEL_SX}>
+        <Box sx={styles.panel}>
           <TextField
             autoFocus
             size='small'
@@ -63,7 +48,7 @@ export default function TickJumper({ ticks, tickStore, loaded, onSeek }) {
             onChange={(event) => setValue(event.target.value.replace(/[^0-9-]/g, ''))}
             onKeyDown={(event) => { if (event.key === 'Enter') { handleApply(); } }}
             slotProps={{ htmlInput: { 'aria-label': 'Tick' } }}
-            sx={{ width: 110 }}
+            sx={styles.input}
           />
           <Button color='secondary' disableElevation onClick={handleApply} variant='contained'>Go</Button>
         </Box>

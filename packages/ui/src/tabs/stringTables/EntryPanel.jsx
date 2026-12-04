@@ -7,61 +7,25 @@ import FilterField from '../../components/FilterField';
 import ListRow from '../../components/ListRow';
 import PanelToolbar from '../../components/PanelToolbar';
 import VirtualList from '../../components/VirtualList';
-import { BORDER_COLORS, COLUMN_HEADER_STYLE, FONT_MONO, FONT_SIZE, TEXT_COLORS } from '../../theme';
-import { HighlightedJson } from '../utils';
+import * as shared from '../../shared.styles';
+import HighlightedJson from '../HighlightedJson';
 
 import EntryDetailModal from './EntryDetailModal';
-import { VALUE_COLOR_BY_KIND, getValuePreview } from './format';
+import * as styles from './EntryPanel.styles';
+import { getValuePreview } from './format';
 
-const COLUMN_GAP = 10;
-const ID_COLUMN_WIDTH = 44;
 const COLUMN_MIN_CHARS = 6;
 const COLUMN_MAX_CHARS = 64;
 const COLUMN_PADDING_CHARS = 1;
 
-function EntryRow({ entry, keyColumnStyle, onClick, style, valueColumnStyle }) {
-  const preview = getValuePreview(entry.value);
+function EntryRow({ entry, keyStyle, onClick, style, valueStyle }) {
+  const { kind, text } = getValuePreview(entry.value);
 
   return (
-    <ListRow
-      onClick={onClick}
-      style={{
-        alignItems: 'center',
-        display: 'flex',
-        gap: COLUMN_GAP,
-        padding: '0 12px',
-        ...style
-      }}
-    >
-      <span style={{ color: TEXT_COLORS.tertiary, flexShrink: 0, fontFamily: FONT_MONO, fontSize: FONT_SIZE.sm, width: ID_COLUMN_WIDTH }}>
-        {entry.id}
-      </span>
-      <span
-        style={{
-          color: TEXT_COLORS.primary,
-          fontFamily: FONT_MONO,
-          fontSize: FONT_SIZE.sm,
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          whiteSpace: 'nowrap',
-          ...keyColumnStyle
-        }}
-      >
-        {entry.key || '—'}
-      </span>
-      <span
-        style={{
-          color: preview.kind === 'object' ? undefined : VALUE_COLOR_BY_KIND[preview.kind],
-          fontFamily: FONT_MONO,
-          fontSize: FONT_SIZE.sm,
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          whiteSpace: 'nowrap',
-          ...valueColumnStyle
-        }}
-      >
-        {preview.kind === 'object' ? <HighlightedJson json={preview.text} /> : preview.text}
-      </span>
+    <ListRow onClick={onClick} style={style}>
+      <span style={styles.slot}>{entry.id}</span>
+      <span style={keyStyle}>{entry.key || '—'}</span>
+      <span style={{ ...valueStyle, ...shared.value[kind] }}>{kind === 'object' ? <HighlightedJson json={text} /> : text}</span>
     </ListRow>
   );
 }
@@ -84,8 +48,8 @@ export default function EntryPanel({ contentVersion, table }) {
     return Math.min(longest, COLUMN_MAX_CHARS) + COLUMN_PADDING_CHARS;
   }, [entries]);
 
-  const keyColumnStyle = { flex: `0 1 ${keyColumnChars}ch`, minWidth: `${COLUMN_MIN_CHARS}ch` };
-  const valueColumnStyle = { flex: `1 1 ${valueColumnChars}ch`, minWidth: `${COLUMN_MIN_CHARS}ch` };
+  const keyStyle = styles.getKey(keyColumnChars, COLUMN_MIN_CHARS);
+  const valueStyle = styles.getValue(valueColumnChars, COLUMN_MIN_CHARS);
 
   const trimmedFilter = filter.trim();
   const idFilter = /^\d+$/.test(trimmedFilter) ? trimmedFilter : null;
@@ -112,26 +76,14 @@ export default function EntryPanel({ contentVersion, table }) {
         <FilterField onChange={setFilter} placeholder='Filter by key or id...' value={filter} />
       </PanelToolbar>
 
-      <Box
-        alignItems='center'
-        display='flex'
-        gap={`${COLUMN_GAP}px`}
-        sx={{
-          borderBottom: `1px solid ${BORDER_COLORS.subtle}`,
-          height: 24,
-          px: 1.5
-        }}
-      >
-        <span style={{ ...COLUMN_HEADER_STYLE, width: ID_COLUMN_WIDTH }}>Slot</span>
-        <span style={{ ...COLUMN_HEADER_STYLE, ...keyColumnStyle }}>Key</span>
-        <span style={{ ...COLUMN_HEADER_STYLE, ...valueColumnStyle }}>Value</span>
+      <Box sx={shared.columnHeaders}>
+        <span style={styles.slot}>Slot</span>
+        <span style={keyStyle}>Key</span>
+        <span style={valueStyle}>Value</span>
       </Box>
 
       {filteredEntries.length === 0 ? (
-        <EmptyState
-          icon={SearchOffIcon}
-          text={entries.length === 0 ? 'No entries' : 'No entries match your filter'}
-        />
+        <EmptyState icon={SearchOffIcon} text={entries.length === 0 ? 'No entries' : 'No entries match your filter'} />
       ) : (
         <VirtualList
           key={trimmedFilter}
@@ -143,10 +95,10 @@ export default function EntryPanel({ contentVersion, table }) {
               <EntryRow
                 key={entry.id}
                 entry={entry}
-                keyColumnStyle={keyColumnStyle}
+                keyStyle={keyStyle}
                 onClick={() => setSelectedEntryId(entry.id)}
                 style={style}
-                valueColumnStyle={valueColumnStyle}
+                valueStyle={valueStyle}
               />
             );
           }}

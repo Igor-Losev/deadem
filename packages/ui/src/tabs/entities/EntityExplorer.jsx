@@ -1,18 +1,15 @@
 import CategoryIcon from '@mui/icons-material/Category';
 import DataObjectIcon from '@mui/icons-material/DataObject';
 import SearchOffIcon from '@mui/icons-material/SearchOff';
-import { Box, Divider } from '@mui/material';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import EmptyState from '../../components/EmptyState';
 import FilterField from '../../components/FilterField';
-import PanelToolbar from '../../components/PanelToolbar';
+import SplitPanel from '../SplitPanel';
 
 import { buildTypedFields, getEntityId, groupEntities, matchesNumericFilter, stringifyEntity } from './entities';
 import EntityDetails from './EntityDetails';
 import EntityTree from './EntityTree';
-
-const TREE_MAX_WIDTH_PX = 540;
 
 const NO_CHANGED_FIELDS = new Set();
 
@@ -136,64 +133,35 @@ export default function EntityExplorer({ demo, contentVersion, entityDiff, onEnt
     return entityClasses.filter((entityClass) => entityClass.name.toLowerCase().includes(lower));
   }, [entityClasses, entityContainers, trimmedFilter, numericFilter]);
 
-  const hasEntities = entityClasses.length > 0;
-
-  if (!hasEntities) {
-    return (
-      <Box color='text.primary' display='flex' minHeight={0}>
-        <EmptyState
-          icon={CategoryIcon}
-          text='No entities at this tick. Press Play or move the timeline forward.'
-        />
-      </Box>
-    );
+  if (entityClasses.length === 0) {
+    return <EmptyState icon={CategoryIcon} text='No entities at this tick. Press Play or move the timeline forward.' />;
   }
 
   return (
-    <Box color='text.primary' display='flex' minHeight={0}>
-      <Box display='flex' flex={1} flexDirection='column' maxWidth={TREE_MAX_WIDTH_PX} overflow='hidden'>
-        <PanelToolbar>
-          <FilterField icon={CategoryIcon} onChange={setFilter} placeholder='Filter by class, index or handle...' value={filter} />
-        </PanelToolbar>
-        <Box flex={1} overflow='auto'>
-          {filteredClasses.length > 0 ? (
-            <EntityTree
-              entityClasses={filteredClasses}
-              entityContainers={entityContainers}
-              numericFilter={numericFilter}
-              onEntityClick={handleEntityClick}
-              selectedEntityId={selectedEntityId}
-            />
-          ) : (
-            <EmptyState
-              icon={SearchOffIcon}
-              text='No classes match your filter'
-            />
-          )}
-        </Box>
-      </Box>
-
-      <Divider orientation='vertical' flexItem />
-
-      <Box display='flex' flex={1} flexDirection='column' minWidth={0}>
-        {selectedEntity ? (
-          <EntityDetails
-            changedFieldNames={changedFieldNames}
-            entity={selectedEntity}
-            typedFields={typedFields}
-            copied={copied}
-            onCopy={handleCopyClicked}
-            onHandleClick={onEntityOpen}
-            onWatchToggle={handleWatchToggled}
-            watchedKeys={watchedKeys}
-          />
-        ) : (
-          <EmptyState
-            icon={DataObjectIcon}
-            text='Select an entity to view properties'
-          />
-        )}
-      </Box>
-    </Box>
+    <SplitPanel
+      list={filteredClasses.length > 0 ? (
+        <EntityTree
+          entityClasses={filteredClasses}
+          entityContainers={entityContainers}
+          numericFilter={numericFilter}
+          onEntityClick={handleEntityClick}
+          selectedEntityId={selectedEntityId}
+        />
+      ) : <EmptyState icon={SearchOffIcon} text='No classes match your filter' />}
+      toolbar={<FilterField icon={CategoryIcon} onChange={setFilter} placeholder='Filter by class, index or handle...' value={filter} />}
+    >
+      {selectedEntity ? (
+        <EntityDetails
+          changedFieldNames={changedFieldNames}
+          entity={selectedEntity}
+          typedFields={typedFields}
+          copied={copied}
+          onCopy={handleCopyClicked}
+          onHandleClick={onEntityOpen}
+          onWatchToggle={handleWatchToggled}
+          watchedKeys={watchedKeys}
+        />
+      ) : <EmptyState icon={DataObjectIcon} text='Select an entity to view properties' />}
+    </SplitPanel>
   );
 }

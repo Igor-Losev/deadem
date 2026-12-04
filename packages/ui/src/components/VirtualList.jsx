@@ -1,8 +1,9 @@
 import { Box } from '@mui/material';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
+import * as styles from './VirtualList.styles';
+
 const OVERSCAN = 10;
-const ROW_HEIGHT = 26;
 
 /**
  * Renders only the rows in view, and scrolls to the active row when it changes.
@@ -35,26 +36,26 @@ export default function VirtualList({ activeIndex = -1, count, playing = false, 
     }
 
     const { clientHeight, scrollTop: top } = scrollNode;
-    const getIsInView = (index) => index * ROW_HEIGHT >= top && (index + 1) * ROW_HEIGHT <= top + clientHeight;
+    const getIsInView = (index) => index * styles.ROW_HEIGHT >= top && (index + 1) * styles.ROW_HEIGHT <= top + clientHeight;
 
     if (!getIsInView(activeIndex) && (!playing || getIsInView(lastActiveIndexRef.current))) {
-      scrollNode.scrollTop = activeIndex * ROW_HEIGHT - clientHeight / 2;
+      scrollNode.scrollTop = activeIndex * styles.ROW_HEIGHT - clientHeight / 2;
     }
 
     lastActiveIndexRef.current = activeIndex;
   }, [ activeIndex, playing, scrollNode ]);
 
-  const startIndex = Math.max(0, Math.floor(scrollTop / ROW_HEIGHT) - OVERSCAN);
-  const endIndex = Math.min(count, Math.ceil((scrollTop + viewportHeight) / ROW_HEIGHT) + OVERSCAN);
+  const startIndex = Math.max(0, Math.floor(scrollTop / styles.ROW_HEIGHT) - OVERSCAN);
+  const endIndex = Math.min(count, Math.ceil((scrollTop + viewportHeight) / styles.ROW_HEIGHT) + OVERSCAN);
   const rows = [ ];
 
   for (let index = startIndex; index < endIndex; index++) {
-    rows.push(renderRow(index, { height: ROW_HEIGHT, left: 0, position: 'absolute', right: 0, top: index * ROW_HEIGHT }));
+    rows.push(renderRow(index, { ...styles.row, top: index * styles.ROW_HEIGHT }));
   }
 
   return (
-    <Box onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)} ref={setScrollNode} sx={{ flex: 1, overflow: 'auto' }}>
-      <div style={{ height: count * ROW_HEIGHT, position: 'relative' }}>
+    <Box flex={1} onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)} overflow='auto' ref={setScrollNode}>
+      <div style={{ height: count * styles.ROW_HEIGHT, position: 'relative' }}>
         {rows}
       </div>
     </Box>

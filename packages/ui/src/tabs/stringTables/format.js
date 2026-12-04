@@ -1,17 +1,8 @@
-import { COLORS, TEXT_COLORS } from '../../theme';
-import { jsonReplacer } from '../utils';
+import jsonReplacer from '../jsonReplacer';
 
 const PREVIEW_MAX_LENGTH = 160;
 export const HEX_PREVIEW_BYTES = 512;
 const HEX_BYTES_PER_LINE = 16;
-
-export const VALUE_COLOR_BY_KIND = {
-  empty: TEXT_COLORS.tertiary,
-  bytes: TEXT_COLORS.tertiary,
-  string: COLORS.jsonString,
-  number: COLORS.jsonNumber,
-  boolean: COLORS.jsonBoolean
-};
 
 export function stringifyValue(value) {
   return JSON.stringify(value, jsonReplacer, 2);
@@ -25,7 +16,7 @@ export function getValuePreview(value) {
   if (value instanceof Uint8Array) {
     const count = value.length;
 
-    return { kind: 'bytes', text: `${count.toLocaleString('en-US')} byte${count === 1 ? '' : 's'}` };
+    return { kind: 'empty', text: `${count.toLocaleString('en-US')} byte${count === 1 ? '' : 's'}` };
   }
 
   if (typeof value === 'string') {

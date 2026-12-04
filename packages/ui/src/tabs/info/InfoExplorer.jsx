@@ -2,13 +2,8 @@ import { Box } from '@mui/material';
 
 import { formatTime } from '../../player/formatTime';
 
+import * as styles from './InfoExplorer.styles';
 import Widget, { formatValue } from './Widget';
-
-const CARD_COLUMN_WIDTH_PX = 340;
-const CARD_GAP_PX = 24;
-
-const LAYOUT_SX = { columnGap: `${CARD_GAP_PX}px`, columnWidth: `${CARD_COLUMN_WIDTH_PX}px`, p: 2 };
-const CARD_SX = { breakInside: 'avoid', mb: `${CARD_GAP_PX}px` };
 
 function formatFixedNumber(value, digits) {
   if (typeof value !== 'number') {
@@ -98,9 +93,9 @@ export default function InfoExplorer({ demo, fileHeader, fileName, ticks }) {
   ];
 
   return (
-    <Box sx={LAYOUT_SX}>
+    <Box sx={styles.layout}>
       {cards.map((card) => (
-        <Box key={card.header} sx={CARD_SX}>
+        <Box key={card.header} sx={styles.card}>
           <Widget columns={card.columns} data={card.data} header={card.header} />
         </Box>
       ))}

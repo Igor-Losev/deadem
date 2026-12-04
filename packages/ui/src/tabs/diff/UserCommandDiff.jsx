@@ -6,20 +6,11 @@ import EmptyState from '../../components/EmptyState';
 import { DIFF_MAX_ROWS } from '../../player/config';
 import { TAB_LABELS } from '../tabLabels';
 import resolvePlayerName from '../userCommands/resolvePlayerName';
-import { toPlainObject } from '../utils';
+import toPlainObject from '../userCommands/toPlainObject';
 
-import {
-  BLOCK_STYLE,
-  CHIP_STYLE,
-  CLASS_STYLE,
-  FIELD_STYLE,
-  HEAD_STYLE,
-  INDEX_STYLE,
-  LIST_STYLE,
-  NAME_STYLE,
-  NEXT_STYLE
-} from './diffStyles';
-import { formatValue } from './EntityDiff';
+import Change from './Change';
+import * as styles from './diff.styles';
+import formatValue from './formatValue';
 
 function flattenChanges(value, path, fields) {
   if (value === null || typeof value !== 'object' || ArrayBuffer.isView(value)) {
@@ -43,9 +34,9 @@ function buildCommands(events, demo) {
     return {
       fields: flattenChanges(toPlainObject(changes), '', [ ]),
       gap: commandEvent.gap,
-      keyframe: changes === command.state,
       name: demo === null ? null : resolvePlayerName(demo, command),
       number,
+      operation: changes === command.state ? 'KEYFRAME' : 'DELTA',
       slot: command.slot
     };
   });
@@ -105,21 +96,21 @@ function UserCommandDiff({ demo, diff, filter }) {
   }
 
   return (
-    <div style={LIST_STYLE}>
+    <div style={styles.list}>
       {visible.map((command, position) => (
-        <div key={`${command.slot}-${command.number}-${position}`} style={BLOCK_STYLE}>
-          <div style={HEAD_STYLE}>
-            <span style={command.keyframe ? CHIP_STYLE.KEYFRAME : CHIP_STYLE.DELTA}>{command.keyframe ? 'KEYFRAME' : 'DELTA'}</span>
-            <span style={CLASS_STYLE}>{command.name ?? '—'}</span>
-            <span style={INDEX_STYLE}>
+        <div key={`${command.slot}-${command.number}-${position}`} style={styles.block}>
+          <div style={styles.head}>
+            <span style={styles.getChip(command.operation)}>{command.operation}</span>
+            <span style={styles.className}>{command.name ?? '—'}</span>
+            <span style={styles.index}>
               slot={command.slot} cmd={command.number}{command.gap > 0 ? ` gap=${command.gap}` : ''}
             </span>
           </div>
 
           {command.fields.map((field) => (
-            <div key={field.path} style={FIELD_STYLE}>
-              <span style={NAME_STYLE}>{field.path}:</span>
-              <span style={NEXT_STYLE}>{formatValue(field.value)}</span>
+            <div key={field.path} style={styles.field}>
+              <span style={styles.name}>{field.path}:</span>
+              <Change next={formatValue(field.value)} />
             </div>
           ))}
         </div>

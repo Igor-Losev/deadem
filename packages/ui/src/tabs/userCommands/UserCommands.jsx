@@ -1,18 +1,21 @@
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import KeyboardIcon from '@mui/icons-material/Keyboard';
 import TouchAppIcon from '@mui/icons-material/TouchApp';
-import { Box, Divider, Typography } from '@mui/material';
+import { Box } from '@mui/material';
 import { useCallback, useMemo, useState } from 'react';
 
 import ActionButton from '../../components/ActionButton';
 import EmptyState from '../../components/EmptyState';
 import PanelToolbar from '../../components/PanelToolbar';
-import { FONT_SIZE } from '../../theme';
-import { jsonReplacer, toPlainObject } from '../utils';
+import * as shared from '../../shared.styles';
+import jsonReplacer from '../jsonReplacer';
+import ListTitle from '../ListTitle';
+import SideList from '../SideList';
+import SplitPanel from '../SplitPanel';
 
 import resolvePlayerName from './resolvePlayerName';
-import SlotList from './SlotList';
 import StatePanel from './StatePanel';
+import toPlainObject from './toPlainObject';
 
 export default function UserCommands({ contentVersion, demo }) {
   const [selectedSlot, setSelectedSlot] = useState(null);
@@ -49,41 +52,31 @@ export default function UserCommands({ contentVersion, demo }) {
   }, [selected]);
 
   if (rows.length === 0) {
-    return (
-      <Box color='text.primary' display='flex' minHeight={0}>
-        <EmptyState
-          icon={KeyboardIcon}
-          text='No user commands at this tick'
-        />
-      </Box>
-    );
+    return <EmptyState icon={KeyboardIcon} text='No user commands at this tick' />;
   }
 
+  const items = rows.map(({ name, slot }) => ({
+    key: slot,
+    subtitle: name === null ? null : `slot ${slot}`,
+    title: name ?? `Slot ${slot}`
+  }));
+
   return (
-    <Box color='text.primary' display='flex' minHeight={0}>
-      <SlotList onSelect={handleSelect} rows={rows} selectedSlot={selectedSlot} />
+    <SplitPanel
+      list={<SideList items={items} onSelect={handleSelect} selectedKey={selectedSlot} />}
+      narrow
+      toolbar={<ListTitle count={rows.length} title='Players' />}
+    >
+      {selected ? (
+        <>
+          <PanelToolbar>
+            <Box flex={1} sx={shared.panelTitle}>{selected.name ?? `Slot ${selected.slot}`}</Box>
+            <ActionButton icon={ContentCopyIcon} onClick={handleCopyClicked} title={copied ? 'Copied!' : 'Copy JSON'} />
+          </PanelToolbar>
 
-      <Divider orientation='vertical' flexItem />
-
-      <Box display='flex' flex={1} flexDirection='column' minWidth={0} overflow='hidden'>
-        {selected ? (
-          <>
-            <PanelToolbar>
-              <Typography flex={1} fontSize={FONT_SIZE.md} fontWeight={600} minWidth={0} noWrap>
-                {selected.name ?? `Slot ${selected.slot}`}
-              </Typography>
-              <ActionButton icon={ContentCopyIcon} onClick={handleCopyClicked} title={copied ? 'Copied!' : 'Copy JSON'} />
-            </PanelToolbar>
-
-            <StatePanel key={selected.slot} state={selected.command.state} />
-          </>
-        ) : (
-          <EmptyState
-            icon={TouchAppIcon}
-            text='Select a player to view the current input state'
-          />
-        )}
-      </Box>
-    </Box>
+          <StatePanel key={selected.slot} state={selected.command.state} />
+        </>
+      ) : <EmptyState icon={TouchAppIcon} text='Select a player to view the current input state' />}
+    </SplitPanel>
   );
 }

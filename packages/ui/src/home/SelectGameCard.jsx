@@ -3,15 +3,14 @@ import { Button } from '@mui/material';
 
 import PopupCard from '../components/PopupCard';
 import { LIBRARIES } from '../libraries/libraries';
-import { TOOLBAR_BUTTON_SX } from '../theme';
 
-const GAME_SX = { ...TOOLBAR_BUTTON_SX, color: 'text.primary', justifyContent: 'space-between' };
+import * as styles from './SelectGameCard.styles';
 
 export default function SelectGameCard({ name, onCancel, onSelect }) {
   return (
     <PopupCard
       actions={LIBRARIES.map((library) => (
-        <Button color='inherit' endIcon={<ChevronRightIcon />} key={library.key} onClick={() => onSelect(library)} sx={GAME_SX}>{library.gameLabel}</Button>
+        <Button color='inherit' endIcon={<ChevronRightIcon />} key={library.key} onClick={() => onSelect(library)} sx={styles.game}>{library.gameLabel}</Button>
       ))}
       fileName={name}
       onCancel={onCancel}

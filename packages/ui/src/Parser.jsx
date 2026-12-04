@@ -18,7 +18,9 @@ import DropOverlay from './home/DropOverlay';
 import Home from './home/Home';
 import LoadingCard from './home/LoadingCard';
 import SelectGameCard from './home/SelectGameCard';
+import * as styles from './Parser.styles';
 import usePlayer from './player/usePlayer';
+import * as shared from './shared.styles';
 import DiffExplorer from './tabs/diff/DiffExplorer';
 import EntityExplorer from './tabs/entities/EntityExplorer';
 import FreezeToggle from './tabs/FreezeToggle';
@@ -31,77 +33,20 @@ import { TAB_LABELS } from './tabs/tabLabels';
 import UserCommands from './tabs/userCommands/UserCommands';
 import useWatchlist from './tabs/watchlist/useWatchlist';
 import Watchlist from './tabs/watchlist/Watchlist';
-import { COLORS, FONT_SIZE, ICON_SIZE, SCREEN_CENTER_SX } from './theme';
 
 const BOTTOM_BAR_HEIGHT = 64;
 const CS2_GAME_INFO_HEIGHT = 32;
 const SEEK_BAR_HEIGHT = 34;
 
-const FILE_CHIP_SX = { flexShrink: 1000, fontSize: FONT_SIZE.md, maxWidth: 200, minWidth: 72, mr: 1 };
-const PAUSED_UPDATES_CHIP_SX = {
-  backgroundColor: COLORS.accentBackground,
-  color: COLORS.accent,
-  fontSize: FONT_SIZE.sm,
-  fontWeight: 600,
-  height: 28,
-  '& .MuiChip-icon': { color: COLORS.accent, fontSize: ICON_SIZE.sm, marginLeft: '10px', marginRight: '-4px' },
-  '& .MuiChip-label': { paddingLeft: '12px', paddingRight: '12px' }
-};
-const TAB_STYLE = {
-  fontSize: FONT_SIZE.md,
-  minHeight: '50px',
-  '& .MuiTab-iconWrapper': { fontSize: ICON_SIZE.md },
-  '@media (max-width: 1440px)': { minWidth: 0, '& .MuiTab-iconWrapper': { display: 'none' } }
-};
-
 const TABS = [
-  {
-    key: 'summary',
-    live: true,
-    overflow: 'auto',
-    props: { icon: <GroupsIcon />, label: TAB_LABELS.summary, sx: TAB_STYLE }
-  },
-  {
-    key: 'packets',
-    overflow: null,
-    updatesWhenPaused: true,
-    props: { icon: <EmailIcon />, label: TAB_LABELS.packets, sx: TAB_STYLE }
-  },
-  {
-    key: 'entities',
-    overflow: null,
-    updatesWhenPaused: true,
-    props: { icon: <CategoryIcon />, label: TAB_LABELS.entities, sx: TAB_STYLE }
-  },
-  {
-    key: 'watchlist',
-    live: true,
-    overflow: null,
-    props: { icon: <VisibilityIcon />, label: TAB_LABELS.watchlist, sx: TAB_STYLE }
-  },
-  {
-    key: 'stringtables',
-    overflow: null,
-    updatesWhenPaused: true,
-    props: { icon: <StorageIcon />, label: TAB_LABELS.stringtables, sx: TAB_STYLE }
-  },
-  {
-    key: 'usercommands',
-    overflow: null,
-    updatesWhenPaused: true,
-    props: { icon: <KeyboardIcon />, label: TAB_LABELS.usercommands, sx: TAB_STYLE }
-  },
-  {
-    key: 'diff',
-    overflow: null,
-    updatesWhenPaused: true,
-    props: { icon: <CompareArrowsIcon />, label: TAB_LABELS.diff, sx: TAB_STYLE }
-  },
-  {
-    key: 'info',
-    overflow: 'auto',
-    props: { icon: <InfoIcon />, label: TAB_LABELS.info, sx: TAB_STYLE }
-  }
+  { key: 'summary', icon: <GroupsIcon />, label: TAB_LABELS.summary, live: true, overflow: 'auto' },
+  { key: 'packets', icon: <EmailIcon />, label: TAB_LABELS.packets, updatesWhenPaused: true },
+  { key: 'entities', icon: <CategoryIcon />, label: TAB_LABELS.entities, updatesWhenPaused: true },
+  { key: 'watchlist', icon: <VisibilityIcon />, label: TAB_LABELS.watchlist, live: true },
+  { key: 'stringtables', icon: <StorageIcon />, label: TAB_LABELS.stringtables, updatesWhenPaused: true },
+  { key: 'usercommands', icon: <KeyboardIcon />, label: TAB_LABELS.usercommands, updatesWhenPaused: true },
+  { key: 'diff', icon: <CompareArrowsIcon />, label: TAB_LABELS.diff, updatesWhenPaused: true },
+  { key: 'info', icon: <InfoIcon />, label: TAB_LABELS.info, overflow: 'auto' }
 ];
 
 function TabPanel({ active, children }) {
@@ -222,14 +167,7 @@ export default function Parser() {
         onClose={clearPlayerError}
         open={Boolean(playerError)}
       >
-        <Alert
-          onClose={clearPlayerError}
-          severity='error'
-          sx={{ alignItems: 'center', width: '100%' }}
-          variant='filled'
-        >
-          {playerError?.message}
-        </Alert>
+        <Alert onClose={clearPlayerError} severity='error' sx={styles.error} variant='filled'>{playerError?.message}</Alert>
       </Snackbar>
 
       {(!fileName || opening) && <Blueprint />}
@@ -237,7 +175,7 @@ export default function Parser() {
       {fileName ? (
         <>
           {opening && (
-            <Box sx={SCREEN_CENTER_SX}>
+            <Box sx={shared.screenCenter}>
               {loading === null
                 ? <SelectGameCard name={fileName} onCancel={handleReset} onSelect={handleLibrarySelected} />
                 : <LoadingCard loading={loading} name={fileName} onCancel={handleReset} />}
@@ -252,17 +190,16 @@ export default function Parser() {
                     {summaryActive && <FreezeToggle frozen={frozen} onToggle={handleFreezeToggled} />}
                     {playing && tabs[activeTab].updatesWhenPaused && (
                       <Tooltip arrow title={`This tab refreshes on pause, step and seek. ${TAB_LABELS.summary} and ${TAB_LABELS.watchlist} update live.`}>
-                        <Chip icon={<PauseCircleOutlineIcon />} label='Updates on pause' size='small' sx={PAUSED_UPDATES_CHIP_SX} />
+                        <Chip icon={<PauseCircleOutlineIcon />} label='Updates on pause' size='small' sx={styles.pausedUpdatesChip} />
                       </Tooltip>
                     )}
                     <TabHelp onPacketsFilter={handlePacketsFiltered} onTabOpen={handleTabOpened} tabKey={tabs[activeTab].key} tabKeys={tabKeys} />
-                    <Chip label={fileName} onDelete={handleReset} sx={FILE_CHIP_SX} title={fileName} variant='outlined' />
+                    <Chip label={fileName} onDelete={handleReset} sx={styles.fileChip} title={fileName} variant='outlined' />
                   </>
                 }
                 active={activeTab}
                 onChange={handleTabChanged}
                 tabs={tabs}
-                tabsProps={{ allowScrollButtonsMobile: true, scrollButtons: 'auto', sx: { minHeight: '50px' }, variant: 'scrollable' }}
               />
 
               <Box display='flex' flexDirection='column' minHeight={0} overflow={tabs[activeTab].overflow}>

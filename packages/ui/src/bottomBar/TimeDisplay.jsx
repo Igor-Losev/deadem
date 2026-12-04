@@ -1,8 +1,9 @@
-import { Tooltip, Typography } from '@mui/material';
+import { Box, Tooltip, Typography } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
 
 import { formatTime } from '../player/formatTime';
-import { FONT_SIZE } from '../theme';
+
+import * as styles from './TimeDisplay.styles';
 
 export default function TimeDisplay({ tickStore, tickInterval, loaded, last }) {
   const showTime = loaded && tickInterval !== null;
@@ -36,15 +37,9 @@ export default function TimeDisplay({ tickStore, tickInterval, loaded, last }) {
 
   return (
     <Tooltip title='Demo timeline (not in-game clock)' arrow>
-      <Typography
-        color='text.primary'
-        fontSize={FONT_SIZE.lg}
-        sx={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}
-      >
+      <Typography sx={styles.time}>
         {currentLabel}
-        <Typography component='span' color='text.secondary' fontSize={FONT_SIZE.lg}>
-          {' / '}{showTime ? formatTime(last * tickInterval) : '—'}
-        </Typography>
+        <Box color='text.secondary' component='span'>{' / '}{showTime ? formatTime(last * tickInterval) : '—'}</Box>
       </Typography>
     </Tooltip>
   );

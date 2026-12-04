@@ -2,11 +2,9 @@ import DownloadIcon from '@mui/icons-material/Download';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import { Box, IconButton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TableSortLabel, Tooltip, Typography } from '@mui/material';
 import { useMemo, useState } from 'react';
-
 import DemoFile from '@deademx/examples-common/data/DemoFile.js';
 
-import { ICON_SIZE, ROW_COLORS } from '../theme';
-
+import * as styles from './Library.styles';
 import OpenDemoModal from './OpenDemoModal';
 
 const FILES = DemoFile.getAll().reverse();
@@ -78,13 +76,9 @@ function renderMatch(file) {
   const title = `${match.team1} vs ${match.team2}`;
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }}>
+    <Box sx={styles.match}>
       <span>{title}</span>
-      {subtitle && (
-        <Typography component='span' variant='caption' sx={{ color: 'text.secondary' }}>
-          {subtitle}
-        </Typography>
-      )}
+      {subtitle && <Typography color='text.secondary' component='span' variant='caption'>{subtitle}</Typography>}
     </Box>
   );
 }
@@ -94,15 +88,10 @@ const COLUMNS = [
   { key: 'game', label: 'Game', getValue: (file) => file.game.code, renderValue: (file) => file.game.code.toUpperCase() },
   { key: 'gameBuild', label: 'Build', getValue: (file) => getGameBuildSortValue(file), renderValue: (file) => file.gameBuild ?? '-' },
   { key: 'source', label: 'Source', getValue: (file) => file.source.code, renderValue: (file) => file.source.code },
-  { key: 'date', label: 'Date', getValue: (file) => file.meta?.date ?? '', renderValue: (file) => file.meta?.date ?? '-', sx: { whiteSpace: 'nowrap' } },
+  { key: 'date', label: 'Date', getValue: (file) => file.meta?.date ?? '', renderValue: (file) => file.meta?.date ?? '-', sx: styles.date },
   { key: 'mode', label: 'Mode', getValue: (file) => file.meta?.mode ?? 'Normal', renderValue: (file) => file.meta?.mode ?? 'Normal' },
   { key: 'size', label: 'Size', getValue: (file) => file.meta?.size ?? -1, renderValue: (file) => formatSize(file.meta?.size) }
 ];
-
-const ACTIONS_CELL_SX = { whiteSpace: 'nowrap' };
-const ROW_SX = {
-  '&:hover': { backgroundColor: ROW_COLORS.hover }
-};
 
 export default function Library({ onDemoOpen }) {
   const [sortBy, setSortBy] = useState('date');
@@ -149,12 +138,12 @@ export default function Library({ onDemoOpen }) {
       <Table stickyHeader size='small'>
         <TableHead>
           <TableRow>
-            <TableCell sx={{ fontWeight: 'bold', width: 40 }}>#</TableCell>
+            <TableCell>#</TableCell>
             {COLUMNS.map((column) => (
               <TableCell
                 key={column.key}
                 sortDirection={sortBy === column.key ? sortDirection : false}
-                sx={{ fontWeight: 'bold', ...column.sx }}
+                sx={column.sx}
               >
                 <TableSortLabel
                   active={sortBy === column.key}
@@ -165,20 +154,20 @@ export default function Library({ onDemoOpen }) {
                 </TableSortLabel>
               </TableCell>
             ))}
-            <TableCell align='center' sx={{ fontWeight: 'bold', width: 88 }}>Actions</TableCell>
+            <TableCell align='center'>Actions</TableCell>
           </TableRow>
         </TableHead>
 
         <TableBody>
           {files.map((file, index) => (
-            <TableRow key={`${file.id}-${file.source.code}`} sx={ROW_SX}>
-              <TableCell sx={{ color: 'text.secondary' }}>{index + 1}</TableCell>
+            <TableRow key={`${file.id}-${file.source.code}`} sx={styles.row}>
+              <TableCell sx={styles.position}>{index + 1}</TableCell>
               {COLUMNS.map((column) => (
                 <TableCell key={column.key} sx={column.sx}>
                   {column.renderValue ? column.renderValue(file) : column.getValue(file)}
                 </TableCell>
               ))}
-              <TableCell align='center' sx={ACTIONS_CELL_SX}>
+              <TableCell align='center' sx={styles.actions}>
                 <Tooltip title={getIsReplay(file) ? 'Open' : 'The player opens replays only'} arrow>
                   <span>
                     <IconButton
@@ -186,7 +175,7 @@ export default function Library({ onDemoOpen }) {
                       onClick={() => setPendingFile(file)}
                       size='small'
                     >
-                      <PlayArrowIcon sx={{ fontSize: ICON_SIZE.md }} />
+                      <PlayArrowIcon fontSize='small' />
                     </IconButton>
                   </span>
                 </Tooltip>
@@ -196,7 +185,7 @@ export default function Library({ onDemoOpen }) {
                     size='small'
                     target='_blank'
                   >
-                    <DownloadIcon sx={{ fontSize: ICON_SIZE.md }} />
+                    <DownloadIcon fontSize='small' />
                   </IconButton>
                 </Tooltip>
               </TableCell>
