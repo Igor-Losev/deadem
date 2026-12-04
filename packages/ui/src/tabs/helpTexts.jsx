@@ -105,7 +105,7 @@ export const HELP_TEXTS = {
       <p>Facts about the recording and the parser:</p>
       <ul>
         <li><strong>Recording</strong> and <strong>Build</strong>: the map, the server and the game version, from the file header ({code('DEM_FileHeader')}).</li>
-        <li><strong>Server</strong>: the tick rate and the limits, from {code('svc_ServerInfo')}.</li>
+        <li><strong>Server</strong>: the tick interval and the limits, from {code('svc_ServerInfo')}.</li>
         <li><strong>Parser State</strong>: what the parser holds now, such as classes, {tab('entities')} and {tab('stringTables')}.</li>
       </ul>
     </>

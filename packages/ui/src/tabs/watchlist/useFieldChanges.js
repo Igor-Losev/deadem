@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-export const NO_CHANGES = { complete: false, ticks: [ ], values: [ ] };
+export const NO_CHANGES = { complete: false, progress: 0, ticks: [ ], values: [ ] };
 
 /**
  * A new search repeats the changes that are already known, they are skipped.
@@ -8,13 +8,18 @@ export const NO_CHANGES = { complete: false, ticks: [ ], values: [ ] };
 function appendChanges({ ticks, values }, part) {
   const known = ticks.length - part.start;
 
-  return { complete: part.complete, ticks: ticks.concat(part.ticks.slice(known)), values: values.concat(part.values.slice(known)) };
+  return {
+    complete: part.complete,
+    progress: part.progress,
+    ticks: ticks.concat(part.ticks.slice(known)),
+    values: values.concat(part.values.slice(known))
+  };
 }
 
 /**
  * Opening the tab starts one search for the changes of all new fields. It goes on after the tab is closed.
  */
-export default function useFieldChanges(blob, gameCode, fields, active) {
+export default function useFieldChanges({ blob, game, player }, fields, active) {
   const [ changes, setChanges ] = useState({});
   const [ openedFields, setOpenedFields ] = useState([ ]);
 
@@ -47,10 +52,10 @@ export default function useFieldChanges(blob, gameCode, fields, active) {
 
       return next;
     });
-    worker.postMessage({ blob, fields: newFields, gameCode });
+    worker.postMessage({ blob, fields: newFields, gameCode: game.code, lastTick: player.ticks.last });
 
     return () => worker.terminate();
-  }, [ blob, gameCode, newFieldIds ]);
+  }, [ blob, game, newFieldIds, player ]);
 
   return changes;
 }

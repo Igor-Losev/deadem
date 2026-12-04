@@ -1,11 +1,21 @@
+import { mdiEye } from '@mdi/js';
 import { Box } from '@mui/material';
 
 import ListRow from '../../components/ListRow';
+import VirtualList from '../../components/VirtualList';
 import * as shared from '../../shared.styles';
 import formatValue from '../formatValue';
 import getValueKind from '../getValueKind';
 
 import * as styles from './FieldList.styles';
+
+function WatchButton({ onClick, watched }) {
+  return (
+    <button onClick={onClick} style={watched ? styles.watchedButton : styles.watchButton} title={watched ? 'Remove from Watchlist' : 'Add to Watchlist'} type='button'>
+      <svg fill='currentColor' height='14' viewBox='0 0 24 24' width='14'><path d={mdiEye} /></svg>
+    </button>
+  );
+}
 
 function FieldValue({ field: { linked, value }, onEntityOpen }) {
   if (linked) {
@@ -17,39 +27,31 @@ function FieldValue({ field: { linked, value }, onEntityOpen }) {
   return <span style={shared.value[kind]}>{kind === 'empty' ? '—' : formatValue(value)}</span>;
 }
 
-/**
- * One handler serves all eyes, because they are drawn with styles: an entity can have thousands of fields.
- */
 export default function FieldList({ changedKeys, entity, fields, onEntityOpen, onWatchToggle, watchedFields }) {
-  const { class: { name: className }, handle, index } = entity;
+  const { class: { name: className }, handle, index: entityIndex } = entity;
 
-  const getFieldId = (key) => `${handle}:${key}`;
   const watchedIds = new Set(watchedFields.map(({ id }) => id));
 
-  const handleClicked = ({ clientX, currentTarget, target }) => {
-    const position = [ ...currentTarget.children ].indexOf(target);
+  const renderField = (index, style) => {
+    const field = fields[index];
+    const { key, type } = field;
+    const id = `${handle}:${key}`;
+    const changed = changedKeys.has(key);
+    const watched = watchedIds.has(id);
 
-    if (position !== -1 && clientX < target.getBoundingClientRect().left + styles.EYE_AREA_WIDTH) {
-      const { key } = fields[position];
-
-      onWatchToggle({ className, handle, id: getFieldId(key), index, key });
-    }
+    return (
+      <ListRow key={key} selected={watched} style={{ ...style, ...changed ? styles.changedRow : styles.row }}>
+        <WatchButton onClick={() => onWatchToggle({ className, handle, id, index: entityIndex, key })} watched={watched} />
+        <span style={changed ? styles.changedKey : styles.key}>{key}</span>
+        <span style={shared.typeBadge}>{type}</span>
+        <span style={styles.value}><FieldValue field={field} onEntityOpen={onEntityOpen} /></span>
+      </ListRow>
+    );
   };
 
   return (
-    <Box onClick={handleClicked} sx={styles.list}>
-      {fields.map((field) => {
-        const { key, type } = field;
-        const changed = changedKeys.has(key);
-
-        return (
-          <ListRow key={key} selected={watchedIds.has(getFieldId(key))} style={changed ? styles.changedRow : styles.row}>
-            <span style={changed ? styles.changedKey : styles.key}>{key}</span>
-            <span style={shared.typeBadge}>{type}</span>
-            <span style={styles.value}><FieldValue field={field} onEntityOpen={onEntityOpen} /></span>
-          </ListRow>
-        );
-      })}
+    <Box sx={styles.list}>
+      <VirtualList count={fields.length} renderRow={renderField} />
     </Box>
   );
 }

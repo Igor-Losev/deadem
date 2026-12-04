@@ -45,8 +45,9 @@ export default function VirtualList({ activeIndex = -1, count, playing = false, 
     lastActiveIndexRef.current = activeIndex;
   }, [ activeIndex, playing, scrollNode ]);
 
-  const startIndex = Math.max(0, Math.floor(scrollTop / styles.ROW_HEIGHT) - OVERSCAN);
-  const endIndex = Math.min(count, Math.ceil((scrollTop + viewportHeight) / styles.ROW_HEIGHT) + OVERSCAN);
+  const visibleTop = Math.min(scrollTop, count * styles.ROW_HEIGHT - viewportHeight);
+  const startIndex = Math.max(0, Math.floor(visibleTop / styles.ROW_HEIGHT) - OVERSCAN);
+  const endIndex = Math.min(count, Math.ceil((visibleTop + viewportHeight) / styles.ROW_HEIGHT) + OVERSCAN);
   const rows = [ ];
 
   for (let index = startIndex; index < endIndex; index++) {

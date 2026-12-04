@@ -1,9 +1,7 @@
 import InboxOutlinedIcon from '@mui/icons-material/InboxOutlined';
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
-import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
-import { Box } from '@mui/material';
+import SearchIcon from '@mui/icons-material/Search';
+import { Box, LinearProgress } from '@mui/material';
 
-import ActionButton from '../../components/ActionButton';
 import EmptyState from '../../components/EmptyState';
 import ListRow from '../../components/ListRow';
 import PanelToolbar from '../../components/PanelToolbar';
@@ -16,10 +14,19 @@ import formatValue from '../formatValue';
 
 import * as styles from './ChangeList.styles';
 
-export default function ChangeList({ changes: { complete, ticks, values }, field, onEntityOpen, onSeek, playing, tick, tickInterval }) {
+function SearchProgress({ percent }) {
+  return (
+    <Box sx={styles.search}>
+      <LinearProgress sx={styles.searchBar} value={percent} variant='determinate' />
+      <SearchIcon sx={styles.searchIcon} />
+      Searching
+      <Box ml='auto'>{percent}%</Box>
+    </Box>
+  );
+}
+
+export default function ChangeList({ changes: { complete, progress, ticks, values }, field, onEntityOpen, player, playing, tick }) {
   const position = ticks.findLastIndex((changeTick) => changeTick <= tick);
-  const previous = ticks[position] === tick ? position - 1 : position;
-  const next = position + 1;
 
   return (
     <>
@@ -29,10 +36,7 @@ export default function ChangeList({ changes: { complete, ticks, values }, field
           index=<span onClick={() => onEntityOpen(field.handle)} style={shared.entityLink} title='Open entity'>{field.index}</span>
         </span>
         <span style={shared.badge}>{ticks.length.toLocaleString('en-US')}</span>
-        {!complete && <span style={styles.status}>Searching…</span>}
-        <Box flex={1} />
-        <ActionButton disabled={previous < 0} icon={KeyboardArrowUpIcon} iconSize='md' onClick={() => onSeek(ticks[previous])} title='Previous change' />
-        <ActionButton disabled={next === ticks.length} icon={KeyboardArrowDownIcon} iconSize='md' onClick={() => onSeek(ticks[next])} title='Next change' />
+        {!complete && <SearchProgress percent={Math.round(progress * 100)} />}
       </PanelToolbar>
 
       <Box sx={shared.columnHeaders}>
@@ -49,9 +53,9 @@ export default function ChangeList({ changes: { complete, ticks, values }, field
           count={ticks.length}
           playing={playing}
           renderRow={(index, style) => (
-            <ListRow key={index} onClick={() => onSeek(ticks[index])} selected={index === position} style={style}>
+            <ListRow key={index} onClick={() => player.seek(ticks[index])} selected={index === position} style={style}>
               <span style={styles.tickValue}>{ticks[index]}</span>
-              <span style={styles.timeValue}>{formatTime(ticks[index] * tickInterval)}</span>
+              <span style={styles.timeValue}>{formatTime(ticks[index] * player.ticks.interval)}</span>
               <span style={styles.change}>
                 <Change next={formatValue(values[index])} previous={index > 0 ? formatValue(values[index - 1]) : null} />
               </span>
