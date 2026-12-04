@@ -2,7 +2,6 @@ import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { Box, Button, InputAdornment, MenuItem, Paper, TextField } from '@mui/material';
 
 import PopupHeader from '../../components/PopupHeader';
-import TeamDot from '../../components/TeamDot';
 import { getTeamPlayers, TEAMS } from '../../games/teams';
 import { formatTime } from '../../player/formatTime';
 import * as shared from '../../shared.styles';
@@ -45,11 +44,8 @@ function CameraField({ onChange, slot, tracks }) {
         value={slot ?? ''}
       >
         <MenuItem dense value=''>Game default</MenuItem>
-        {TEAMS.flatMap(({ team }) => getTeamPlayers(tracks, team)).map(({ key, name, slot: playerSlot, team }) => (
-          <MenuItem dense key={key} value={playerSlot}>
-            <TeamDot team={team} />
-            {name}
-          </MenuItem>
+        {TEAMS.flatMap(({ team }) => getTeamPlayers(tracks, team)).map(({ key, name, slot: playerSlot }) => (
+          <MenuItem dense key={key} value={playerSlot}>{name}</MenuItem>
         ))}
       </TextField>
     </>

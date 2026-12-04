@@ -8,7 +8,7 @@ import * as styles from './Home.styles';
 import LibraryModal from './LibraryModal';
 import UploadForm from './UploadForm';
 
-const DOCUMENTATION_URL = 'https://github.com/Igor-Losev/deadem/blob/main/README.md';
+const DOCUMENTATION_URL = 'https://github.com/Igor-Losev/deadem/blob/main/packages/engine/README.md';
 
 export default function Home({ onDemoOpen, onFileOpen }) {
   const [ libraryOpened, setLibraryOpened ] = useState(false);

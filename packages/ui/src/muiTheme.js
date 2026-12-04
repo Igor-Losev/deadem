@@ -110,6 +110,13 @@ export default createTheme({
         }
       }
     },
+    MuiTabs: {
+      styleOverrides: {
+        indicator: {
+          transitionProperty: 'left, width'
+        }
+      }
+    },
     MuiChip: {
       styleOverrides: {
         outlined: {

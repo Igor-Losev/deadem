@@ -5,28 +5,30 @@ import { useState } from 'react';
 import DemoFile from '@deademx/examples-common/data/DemoFile.js';
 
 import HeaderCells from '../components/HeaderCells';
+import Navigation from '../components/Navigation';
 import RowCells from '../components/RowCells';
 import useSort from '../components/useSort';
+import { GAMES } from '../games/games';
 
 import formatMegabytes from './formatMegabytes';
 import * as styles from './Library.styles';
 import MatchName from './MatchName';
 import OpenDemoModal from './OpenDemoModal';
 
-const FILES = DemoFile.getAll().sort((left, right) => String(right.id).localeCompare(String(left.id)));
+const TOURNAMENT_FILES = DemoFile.getAll().filter(({ meta }) => meta?.match);
+
+const SORTED_GAMES = [ ...GAMES ].sort((left, right) => left.name.localeCompare(right.name));
+const TABS = SORTED_GAMES.map(({ code, name }) => ({ key: `library-${code}`, label: name }));
 
 const COLUMNS = [
-  { getValue: getMatchName, header: 'Match', render: (file) => <MatchName file={file} /> },
-  { getValue: ({ game }) => game.code.toUpperCase(), header: 'Game' },
-  { getValue: ({ gameBuild }) => String(gameBuild ?? ''), header: 'Build', render: ({ gameBuild }) => gameBuild ?? '-' },
-  { getValue: ({ source }) => source.code, header: 'Source' },
-  { descending: true, getValue: ({ meta }) => meta?.date ?? '', header: 'Date', render: ({ meta }) => meta?.date ?? '-', sx: styles.date },
-  { getValue: ({ meta }) => meta?.mode ?? 'Normal', header: 'Mode' },
-  { getValue: ({ meta }) => meta?.size ?? 0, header: 'Size', render: getSize }
+  { getValue: getMatchName, header: 'Match', render: ({ meta }) => <MatchName match={meta.match} />, sx: styles.match },
+  { getValue: ({ gameBuild }) => String(gameBuild ?? ''), header: 'Build', render: ({ gameBuild }) => gameBuild ?? '-', sx: styles.detail },
+  { descending: true, getValue: ({ meta }) => meta.date, header: 'Date', sx: styles.detail },
+  { getValue: ({ meta }) => meta.size, header: 'Size', render: getSize, sx: styles.detail }
 ];
 
-function getMatchName({ id, meta }) {
-  return meta?.match ? `${meta.match.team1} vs ${meta.match.team2}` : String(id);
+function getMatchName({ meta: { match } }) {
+  return `${match.team1} vs ${match.team2}`;
 }
 
 function getPath(file) {
@@ -34,18 +36,14 @@ function getPath(file) {
 }
 
 function getSize({ meta }) {
-  return meta?.size ? `${formatMegabytes(meta.size)} MB` : '-';
+  return `${formatMegabytes(meta.size)} MB`;
 }
 
 function Actions({ file, onOpen }) {
-  const isReplay = file.source.code === 'REPLAY';
-
   return (
     <>
-      <Tooltip arrow title={isReplay ? 'Open' : 'The player opens replays only'}>
-        <span>
-          <IconButton disabled={!isReplay} onClick={onOpen} size='small'><PlayArrowIcon fontSize='small' /></IconButton>
-        </span>
+      <Tooltip arrow title='Open'>
+        <IconButton onClick={onOpen} size='small'><PlayArrowIcon fontSize='small' /></IconButton>
       </Tooltip>
       <Tooltip arrow title='Download .dem file'>
         <IconButton href={`https://deadem.com${getPath(file)}`} size='small' target='_blank'><DownloadIcon fontSize='small' /></IconButton>
@@ -55,9 +53,13 @@ function Actions({ file, onOpen }) {
 }
 
 export default function Library({ onDemoOpen }) {
+  const [ gameIndex, setGameIndex ] = useState(0);
   const [ pendingFile, setPendingFile ] = useState(null);
 
-  const { sort, sortedRows } = useSort(FILES, COLUMNS, 'Date');
+  const { sort, sortedRows } = useSort(TOURNAMENT_FILES, COLUMNS, 'Date');
+
+  const { code } = SORTED_GAMES[gameIndex];
+  const files = sortedRows.filter(({ game }) => game.code === code);
 
   const handleOpenConfirmed = () => {
     onDemoOpen(getPath(pendingFile), pendingFile.getFileName());
@@ -65,26 +67,30 @@ export default function Library({ onDemoOpen }) {
   };
 
   return (
-    <TableContainer>
-      <Table size='small' stickyHeader>
-        <TableHead>
-          <TableRow>
-            <TableCell>#</TableCell>
-            <HeaderCells columns={COLUMNS} sort={sort} />
-            <TableCell align='center'>Actions</TableCell>
-          </TableRow>
-        </TableHead>
+    <>
+      <Navigation active={gameIndex} dense onChange={(event, index) => setGameIndex(index)} tabs={TABS} />
 
-        <TableBody>
-          {sortedRows.map((file, index) => (
-            <TableRow key={`${file.id}-${file.source.code}`} sx={styles.row}>
-              <TableCell sx={styles.position}>{index + 1}</TableCell>
-              <RowCells columns={COLUMNS} row={file} />
-              <TableCell align='center' sx={styles.actions}><Actions file={file} onOpen={() => setPendingFile(file)} /></TableCell>
+      <TableContainer key={code}>
+        <Table size='small' stickyHeader>
+          <TableHead>
+            <TableRow>
+              <TableCell>#</TableCell>
+              <HeaderCells columns={COLUMNS} sort={sort} />
+              <TableCell align='center'>Actions</TableCell>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHead>
+
+          <TableBody>
+            {files.map((file, index) => (
+              <TableRow key={file.id} sx={styles.row}>
+                <TableCell sx={styles.position}>{index + 1}</TableCell>
+                <RowCells columns={COLUMNS} row={file} />
+                <TableCell align='center' sx={styles.actions}><Actions file={file} onOpen={() => setPendingFile(file)} /></TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
 
       {pendingFile !== null && (
         <OpenDemoModal
@@ -94,6 +100,6 @@ export default function Library({ onDemoOpen }) {
           size={getSize(pendingFile)}
         />
       )}
-    </TableContainer>
+    </>
   );
 }

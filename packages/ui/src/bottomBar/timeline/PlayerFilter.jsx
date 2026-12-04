@@ -2,7 +2,6 @@ import { Box, SvgIcon } from '@mui/material';
 
 import ListRow from '../../components/ListRow';
 import Navigation from '../../components/Navigation';
-import TeamDot from '../../components/TeamDot';
 import { getTeamPlayers, TEAMS } from '../../games/teams';
 
 import { EVENT_TYPES } from './eventTypes';
@@ -26,10 +25,7 @@ export default function PlayerFilter({ onChange, selection, tracks, types }) {
   const teamIndex = TEAMS.findIndex(({ team }) => team === selection.team);
   const team = TEAMS[teamIndex];
 
-  const tabs = TEAMS.map((item) => ({
-    key: `events-team-${item.team}`,
-    label: <span><TeamDot team={item.team} />{item.name}</span>
-  }));
+  const tabs = TEAMS.map((item) => ({ key: `events-team-${item.team}`, label: item.name }));
 
   return (
     <>

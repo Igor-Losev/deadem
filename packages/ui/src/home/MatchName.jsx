@@ -2,12 +2,7 @@ import { Box, Typography } from '@mui/material';
 
 import * as styles from './MatchName.styles';
 
-export default function MatchName({ file: { id, meta } }) {
-  if (!meta?.match) {
-    return id;
-  }
-
-  const { event, map, mapNumber, team1, team2 } = meta.match;
+export default function MatchName({ match: { event, map, mapNumber, team1, team2 } }) {
   const details = [ mapNumber && `m${mapNumber}`, map, event ].filter(Boolean).join(' · ');
 
   return (
