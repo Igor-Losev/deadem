@@ -1,0 +1,8 @@
+import { Parser } from '@deademx/deadlock';
+
+import DemoFile from '@deademx/examples-common/data/DemoFile.js';
+import FingerprintRunner from '@deademx/examples-common/data/FingerprintRunner.js';
+
+const runner = new FingerprintRunner(Parser, DemoFile.DEADLOCK_REPLAY_75438101, [ 'CCitadelPlayerController' ], 3840);
+
+await runner.run();
