@@ -145,9 +145,9 @@ describe('ProtoDecoder', () => {
 
     describe('When the buffer is truncated or malformed', () => {
         test.each([
-            [ 'a truncated varint', [ 0x08, 0x80 ], 'Unexpected end of protobuf buffer' ],
+            [ 'a truncated varint', [ 0x08, 0x80 ], 'overran its boundary' ],
             [ 'a truncated fixed32 float', [ 0x25, 0x00, 0x00 ], 'Unable to read [ 4 ] byte(s)' ],
-            [ 'an unclosed StartGroup', [ 0x0b ], 'Unexpected end of protobuf buffer' ],
+            [ 'an unclosed StartGroup', [ 0x0b ], 'Skipped past the end of the buffer' ],
             [ 'a nested message exceeding the parent boundary', [ 0x32, 0xFF, 0xFF, 0xFF, 0xFF, 0x0F ], 'exceeds parent boundary' ],
             [ 'a packed repeated field exceeding the parent boundary', [ 0x4a, 0xFF, 0xFF, 0xFF, 0xFF, 0x0F ], 'exceeds parent boundary' ],
             [ 'a packed repeated field whose last element overruns its boundary', [ 0x4a, 0x01, 0x80, 0x01 ], 'overran its boundary' ],

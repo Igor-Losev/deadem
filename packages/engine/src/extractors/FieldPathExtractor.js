@@ -52,11 +52,6 @@ class FieldPathExtractor {
             const code = bitReader.readBitsAsUInt(bits);
 
             const bitsUsed = BITS_TABLE[code];
-
-            if (bitsUsed > bits) {
-                throw new Error(`Truncated field path Huffman code: needed [ ${bitsUsed} ] bit(s), only [ ${bits} ] left`);
-            }
-
             const operation = OPERATIONS[OPS_TABLE[code]];
 
             bitReader.moveBack(bits - bitsUsed);
@@ -72,10 +67,6 @@ class FieldPathExtractor {
             /** @type {Function} */ (operation.executor)(bitReader, builder);
 
             ids[count++] = builder.build().id;
-        }
-
-        if (bitReader.getUnreadCount() < 0) {
-            throw new Error('Field path payload overran buffer');
         }
 
         ids.length = count;

@@ -78,10 +78,6 @@ class ProtoWireReader {
         for (let i = 0; i < MAXIMUM_VAR_INT_64_BYTES; i++) {
             const byte = buffer[this._offset++];
 
-            if (byte === undefined) {
-                throw new Error('Unexpected end of protobuf buffer while reading UVarInt32');
-            }
-
             if (offset < 32) {
                 result |= (byte & 0x7f) << offset;
             }
@@ -108,10 +104,6 @@ class ProtoWireReader {
 
         for (let i = 0; i < MAXIMUM_VAR_INT_64_BYTES; i++) {
             const byte = buffer[this._offset++];
-
-            if (byte === undefined) {
-                throw new Error('Unexpected end of protobuf buffer while reading UVarInt64');
-            }
 
             result |= BigInt(byte & 0x7f) << offset;
 

@@ -39,10 +39,6 @@ class MessagePacketRawExtractor {
             const type = this._bitReader.readUVarInt();
             const size = this._bitReader.readUVarInt32();
 
-            if (this._bitReader.getUnreadCount() < 0) {
-                throw new Error('Message packet header overran buffer');
-            }
-
             if (filter !== null && !filter(type)) {
                 this._bitReader.move(size * BitReader.BITS_PER_BYTE);
 

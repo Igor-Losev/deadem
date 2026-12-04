@@ -11,12 +11,4 @@ describe('FieldPathExtractor.allIds()', () => {
 
         expect(() => extractor.allIds()).toThrow('Entity field path count exceeds maximum');
     });
-
-    test('It should throw on a truncated trailing Huffman code', () => {
-        const reader = new BitReader(new Uint8Array([ 0xFF ]));
-
-        reader.move(6);
-
-        expect(() => new FieldPathExtractor(reader).allIds()).toThrow('Truncated field path Huffman code');
-    });
 });

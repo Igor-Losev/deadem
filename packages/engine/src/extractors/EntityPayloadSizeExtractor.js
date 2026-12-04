@@ -28,14 +28,6 @@ class EntityPayloadSizeExtractor {
             for (;;) {
                 const byte = this._buffer[i++];
 
-                if (byte === undefined) {
-                    throw new Error('Unexpected end of serializedEntities buffer');
-                }
-
-                if (shift === 28 && (byte & 0xF0) !== 0) {
-                    throw new Error('Entity payload size varint overflows 32 bits');
-                }
-
                 value |= (byte & 0x7F) << shift;
 
                 if ((byte & 0x80) === 0) {
