@@ -27,7 +27,7 @@ export default createTheme({
     borderRadius: BORDER_RADIUS_PX.small
   },
   typography: {
-    fontFamily: '\'Inter\', -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, sans-serif',
+    fontFamily: '\'Inter Variable\', -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, sans-serif',
     body2: {
       fontSize: FONT_SIZE.md
     }
