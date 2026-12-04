@@ -10,7 +10,7 @@ import MessagePacketType from '../src/data/enums/MessagePacketType.js';
 
 import PacketCodec from '../src/schema/PacketCodec.js';
 
-import PlayerPacketIndex from '../src/player/PlayerPacketIndex.js';
+import PlayerPacketIndexBuilder from '../src/player/PlayerPacketIndexBuilder.js';
 
 let nextSequence = 0;
 
@@ -130,11 +130,23 @@ function createMessageDemoPacket(packet, messagePackets) {
 }
 
 /**
+ * @param {PacketCodec} codec
+ * @param {Array<object>} packets
+ */
+function buildIndex(codec, packets) {
+    const builder = new PlayerPacketIndexBuilder(codec);
+
+    packets.forEach(packet => builder.add(packet));
+
+    return builder.build();
+}
+
+/**
  * Creates an index from a flat list of [tick, ...] values.
  * Each tick produces one DEM_Packet (typeId=7).
  */
 function createIndex(ticks) {
-    return new PlayerPacketIndex(createCodec(), ticks.map(t => createPacket(t)));
+    return buildIndex(createCodec(), ticks.map(t => createPacket(t)));
 }
 
 describe('PlayerPacketIndex', () => {
@@ -261,7 +273,7 @@ describe('PlayerPacketIndex', () => {
                 createPacket(300)
             ];
 
-            const index = new PlayerPacketIndex(createCodec(), packets);
+            const index = buildIndex(createCodec(), packets);
 
             const plan = index.getSeekPlan(200);
 
@@ -278,7 +290,7 @@ describe('PlayerPacketIndex', () => {
                 createPacket(300)
             ];
 
-            const index = new PlayerPacketIndex(createCodec(), packets);
+            const index = buildIndex(createCodec(), packets);
 
             const plan = index.getSeekPlan(300);
 
@@ -317,7 +329,7 @@ describe('PlayerPacketIndex', () => {
                 [ packets[2], { demoPacket: createMessageDemoPacket(packets[2], [ updateMessage ]) } ]
             ]));
 
-            const index = new PlayerPacketIndex(stub, packets);
+            const index = buildIndex(stub, packets);
 
             const firstPlan = index.getSeekPlan(150);
             const secondPlan = index.getSeekPlan(250);
@@ -362,7 +374,7 @@ describe('PlayerPacketIndex', () => {
                 } ]
             ]));
 
-            const index = new PlayerPacketIndex(stub, packets);
+            const index = buildIndex(stub, packets);
             const plan = index.getSeekPlan(200);
 
             expect(stub.decodeDemoPacketRaw).not.toHaveBeenCalledWith(packets[1], expect.anything());
@@ -391,7 +403,7 @@ describe('PlayerPacketIndex', () => {
                 [ packets[0], { isBootstrap: true } ]
             ]));
 
-            const index = new PlayerPacketIndex(stub, packets);
+            const index = buildIndex(stub, packets);
 
             const plan = index.getSeekPlan(200);
 
@@ -411,7 +423,7 @@ describe('PlayerPacketIndex', () => {
                 [ packets[0], { isBootstrap: true } ]
             ]));
 
-            const index = new PlayerPacketIndex(stub, packets);
+            const index = buildIndex(stub, packets);
 
             expect(index.firstTick).toBe(1);
             expect(index.lastTick).toBe(2);
@@ -435,7 +447,7 @@ describe('PlayerPacketIndex', () => {
                 [ packets[0], { isBootstrap: true } ]
             ]));
 
-            const index = new PlayerPacketIndex(stub, packets);
+            const index = buildIndex(stub, packets);
 
             const atStart = index.getSeekPlan(0);
             const beforeSecondKeyframe = index.getSeekPlan(10);
@@ -461,7 +473,7 @@ describe('PlayerPacketIndex', () => {
                 [ packets[0], { isBootstrap: true } ]
             ]));
 
-            const index = new PlayerPacketIndex(stub, packets);
+            const index = buildIndex(stub, packets);
 
             expect(index.getSeekPlan(20)).toEqual({ bootstrap: [ 0 ], stringTables: null, from: 1, to: 3 });
         });
@@ -478,7 +490,7 @@ describe('PlayerPacketIndex', () => {
                 [ packets[0], { isBootstrap: true } ]
             ]));
 
-            const index = new PlayerPacketIndex(stub, packets);
+            const index = buildIndex(stub, packets);
 
             expect(index.getSeekPlan(-1)).toEqual({ bootstrap: [ 0 ], stringTables: null, from: 1, to: 3 });
             expect(index.getSeekPlan(0)).toEqual({ bootstrap: [ 0 ], stringTables: null, from: 1, to: 3 });

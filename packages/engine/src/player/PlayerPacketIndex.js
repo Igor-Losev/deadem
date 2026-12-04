@@ -7,8 +7,6 @@ import DemoFormat from '../data/DemoFormat.js';
 
 import DemoPacketType from '../data/enums/DemoPacketType.js';
 
-import StringTableAccumulator from '../processing/StringTableAccumulator.js';
-
 import PacketCodec from '../schema/PacketCodec.js';
 
 class PlayerPacketIndex {
@@ -25,7 +23,7 @@ class PlayerPacketIndex {
     _packets;
 
     /** @private @type {Map<number, Array<StringTable>>} */
-    _stringTableSnapshots = new Map();
+    _stringTableSnapshots;
 
     /** @private */
     _tickOffsets = new Int32Array(0);
@@ -44,13 +42,16 @@ class PlayerPacketIndex {
      * @constructor
      * @param {PacketCodec} codec
      * @param {Array<DemoPacketRaw>} packets
+     * @param {Map<number, Array<StringTable>>} stringTableSnapshots - String tables before each `DEM_FULL_PACKET`, by packet index.
      */
-    constructor(codec, packets) {
+    constructor(codec, packets, stringTableSnapshots) {
         Assert.isTrue(codec instanceof PacketCodec, 'Invalid codec: expected an instance of PacketCodec');
         Assert.isTrue(Array.isArray(packets), 'packets must be an array');
+        Assert.isTrue(stringTableSnapshots instanceof Map, 'Invalid stringTableSnapshots: expected an instance of Map');
 
         this._codec = codec;
         this._packets = packets;
+        this._stringTableSnapshots = stringTableSnapshots;
 
         this._build();
     }
@@ -228,8 +229,6 @@ class PlayerPacketIndex {
      * @protected
      */
     _build() {
-        const accumulator = new StringTableAccumulator(this._codec);
-
         let start = -1;
         let firstTick = DemoFormat.INITIAL_TICK;
 
@@ -249,14 +248,9 @@ class PlayerPacketIndex {
 
                 if (isSeekable) {
                     this._keyframes.push(i);
-                    this._stringTableSnapshots.set(i, accumulator.getSnapshot());
                 }
-            } else {
-                accumulator.process(packet);
             }
         }
-
-        accumulator.reset();
 
         const uniqueTicks = [ ];
         const tickOffsets = [ ];
