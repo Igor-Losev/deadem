@@ -40,7 +40,7 @@ const BOTTOM_BAR_HEIGHT = 64;
 const CS2_GAME_INFO_HEIGHT = 32;
 const SEEK_BAR_HEIGHT = 34;
 
-const FILE_CHIP_SX = { fontSize: FONT_SIZE.md, maxWidth: 320 };
+const FILE_CHIP_SX = { flexShrink: 1000, fontSize: FONT_SIZE.md, maxWidth: 200, minWidth: 72, mr: 1 };
 const PAUSED_UPDATES_CHIP_SX = {
   backgroundColor: COLORS.accentBackground,
   color: COLORS.accent,
@@ -50,7 +50,12 @@ const PAUSED_UPDATES_CHIP_SX = {
   '& .MuiChip-icon': { color: COLORS.accent, fontSize: ICON_SIZE.sm, marginLeft: '10px', marginRight: '-4px' },
   '& .MuiChip-label': { paddingLeft: '12px', paddingRight: '12px' }
 };
-const TAB_STYLE = { fontSize: FONT_SIZE.md, minHeight: '50px', '& .MuiTab-iconWrapper': { fontSize: ICON_SIZE.md } };
+const TAB_STYLE = {
+  fontSize: FONT_SIZE.md,
+  minHeight: '50px',
+  '& .MuiTab-iconWrapper': { fontSize: ICON_SIZE.md },
+  '@media (max-width: 1440px)': { minWidth: 0, '& .MuiTab-iconWrapper': { display: 'none' } }
+};
 
 const TABS = [
   {
@@ -246,7 +251,7 @@ export default function Parser() {
             <Box component={Paper} display='flex' flexDirection='column' marginBottom={`${bottomBarOffset}px`} minHeight={0}>
               <Navigation
                 actions={
-                  <Box alignItems='center' display='flex' gap={1} pr={1}>
+                  <>
                     {summaryActive && <FreezeToggle frozen={frozen} onToggle={handleFreezeToggled} />}
                     {playing && tabs[activeTab].updatesWhenPaused && (
                       <Tooltip arrow title={`This tab refreshes on pause, step and seek. ${TAB_LABELS.summary} and ${TAB_LABELS.watchlist} update live.`}>
@@ -254,8 +259,8 @@ export default function Parser() {
                       </Tooltip>
                     )}
                     <TabHelp onPacketsFilter={handlePacketsFiltered} onTabOpen={handleTabOpened} tabKey={tabs[activeTab].key} tabKeys={tabKeys} />
-                    <Chip label={fileName} onDelete={handleReset} sx={FILE_CHIP_SX} variant='outlined' />
-                  </Box>
+                    <Chip label={fileName} onDelete={handleReset} sx={FILE_CHIP_SX} title={fileName} variant='outlined' />
+                  </>
                 }
                 active={activeTab}
                 onChange={handleTabChanged}
