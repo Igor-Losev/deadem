@@ -41,6 +41,7 @@ export default function EntityDetails({ contentVersion, demo, entity, entityDiff
         </Box>
         {changedKeys.size > 0 && (
           <Chip
+            component='button'
             label={`${changedKeys.size.toLocaleString('en-US')} changed`}
             onClick={() => setChangedOnly(!changedOnly)}
             size='small'

@@ -10,23 +10,26 @@ import { memo } from 'react';
 import ActionButton from '../components/ActionButton';
 
 import * as styles from './Controls.styles';
+import usePlaybackKeys from './usePlaybackKeys';
 
 function Controls({ disabled, player, playing }) {
   const PlayIcon = playing ? PauseIcon : PlayArrowIcon;
-  const playTitle = playing ? 'Pause' : 'Play';
+  const playTitle = playing ? 'Pause (Space)' : 'Play (Space)';
+
+  usePlaybackKeys(player, disabled);
 
   return (
     <Box sx={styles.controls}>
       <ActionButton disabled={disabled} icon={SkipPreviousIcon} iconSize='xl' onClick={() => player.seek(player.ticks.first)} title='Skip to Start' />
-      <ActionButton disabled={disabled || playing} icon={ChevronLeftIcon} iconSize='xl' onClick={() => player.prevTick()} title='Previous Tick' />
+      <ActionButton disabled={disabled || playing} icon={ChevronLeftIcon} iconSize='xl' onClick={() => player.prevTick()} title='Previous Tick (←)' />
 
       <Tooltip arrow title={playTitle}>
-        <IconButton aria-label={playTitle} disabled={disabled} onClick={() => playing ? player.pause() : player.play()} sx={styles.playButton}>
+        <IconButton aria-label={playTitle} disabled={disabled} onClick={() => player.togglePlayback()} sx={styles.playButton}>
           <PlayIcon />
         </IconButton>
       </Tooltip>
 
-      <ActionButton disabled={disabled || playing} icon={ChevronRightIcon} iconSize='xl' onClick={() => player.nextTick()} title='Next Tick' />
+      <ActionButton disabled={disabled || playing} icon={ChevronRightIcon} iconSize='xl' onClick={() => player.nextTick()} title='Next Tick (→)' />
       <ActionButton disabled={disabled} icon={SkipNextIcon} iconSize='xl' onClick={() => player.seek(player.ticks.last)} title='Skip to End' />
     </Box>
   );

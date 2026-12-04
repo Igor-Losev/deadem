@@ -83,7 +83,7 @@ class DemoPlayer {
   }
 
   nextTick() {
-    if (this._stateStore.getCurrent().seeking) {
+    if (!this._getIsIdle()) {
       return;
     }
 
@@ -103,15 +103,13 @@ class DemoPlayer {
   }
 
   play() {
-    const { playing, seeking } = this._stateStore.getCurrent();
-
-    if (!playing && !seeking) {
+    if (this._getIsIdle()) {
       this._startPlayback();
     }
   }
 
   async prevTick() {
-    if (this._stateStore.getCurrent().seeking) {
+    if (!this._getIsIdle()) {
       return;
     }
 
@@ -181,6 +179,14 @@ class DemoPlayer {
     }
   }
 
+  togglePlayback() {
+    if (this._stateStore.getCurrent().playing) {
+      this.pause();
+    } else {
+      this.play();
+    }
+  }
+
   /** @private */
   _advanceTo(tick) {
     let hasNext = true;
@@ -188,6 +194,13 @@ class DemoPlayer {
     while (hasNext && this._player.getCurrentTick() < tick) {
       hasNext = this._player.nextTick();
     }
+  }
+
+  /** @private */
+  _getIsIdle() {
+    const { playing, seeking } = this._stateStore.getCurrent();
+
+    return !playing && !seeking;
   }
 
   /**
