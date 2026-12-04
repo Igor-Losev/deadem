@@ -1,8 +1,8 @@
 export const MESSAGE_TARGET_TABS = {
-  svc_ClearAllStringTables: 'stringtables',
-  svc_CreateStringTable: 'stringtables',
+  svc_ClearAllStringTables: 'stringTables',
+  svc_CreateStringTable: 'stringTables',
   svc_PacketEntities: 'entities',
-  svc_UpdateStringTable: 'stringtables',
-  svc_UserCmdKeyframe: 'usercommands',
-  svc_UserCmds: 'usercommands'
+  svc_UpdateStringTable: 'stringTables',
+  svc_UserCmdKeyframe: 'userCommands',
+  svc_UserCmds: 'userCommands'
 };

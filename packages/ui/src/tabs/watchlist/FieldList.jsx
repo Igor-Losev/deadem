@@ -4,7 +4,7 @@ import ActionButton from '../../components/ActionButton';
 import ListRow from '../../components/ListRow';
 import * as shared from '../../shared.styles';
 import * as diff from '../diff/diff.styles';
-import formatValue from '../diff/formatValue';
+import formatValue from '../formatValue';
 
 import * as styles from './FieldList.styles';
 

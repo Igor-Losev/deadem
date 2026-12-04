@@ -1,10 +1,9 @@
-import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import KeyboardIcon from '@mui/icons-material/Keyboard';
 import TouchAppIcon from '@mui/icons-material/TouchApp';
 import { Box } from '@mui/material';
-import { useCallback, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
-import ActionButton from '../../components/ActionButton';
+import CopyButton from '../../components/CopyButton';
 import EmptyState from '../../components/EmptyState';
 import PanelToolbar from '../../components/PanelToolbar';
 import * as shared from '../../shared.styles';
@@ -17,59 +16,46 @@ import resolvePlayerName from './resolvePlayerName';
 import StatePanel from './StatePanel';
 import toPlainObject from './toPlainObject';
 
+function getItems(demo) {
+  return demo.getUserCommands().map((command) => {
+    const name = resolvePlayerName(demo, command);
+
+    return {
+      key: command.slot,
+      state: command.state,
+      subtitle: name === null ? null : `slot ${command.slot}`,
+      title: name ?? `Slot ${command.slot}`
+    };
+  });
+}
+
 export default function UserCommands({ contentVersion, demo }) {
-  const [selectedSlot, setSelectedSlot] = useState(null);
-  const [copied, setCopied] = useState(false);
+  const [ selectedSlot, setSelectedSlot ] = useState(null);
 
-  const rows = useMemo(
-    () => demo.getUserCommands().map((command) => ({ command, name: resolvePlayerName(demo, command), slot: command.slot })),
-    [demo, contentVersion]
-  );
+  const items = useMemo(() => getItems(demo), [ contentVersion, demo ]);
 
-  const selected = selectedSlot !== null ? rows.find((row) => row.slot === selectedSlot) ?? null : null;
-
-  const handleSelect = (slot) => {
-    setSelectedSlot(slot);
-    setCopied(false);
-  };
-
-  const handleCopyClicked = useCallback(() => {
-    if (selected === null) {
-      return;
-    }
-
-    navigator.clipboard.writeText(JSON.stringify(toPlainObject(selected.command.state), jsonReplacer, 2)).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    });
-  }, [selected]);
-
-  if (rows.length === 0) {
+  if (items.length === 0) {
     return <EmptyState icon={KeyboardIcon} text='No user commands at this tick' />;
   }
 
-  const items = rows.map(({ name, slot }) => ({
-    key: slot,
-    subtitle: name === null ? null : `slot ${slot}`,
-    title: name ?? `Slot ${slot}`
-  }));
+  const selected = items.find(({ key }) => key === selectedSlot);
 
   return (
     <SplitPanel
-      list={<SideList items={items} onSelect={handleSelect} selectedKey={selectedSlot} />}
+      list={<SideList items={items} onSelect={setSelectedSlot} selectedKey={selectedSlot} />}
       narrow
-      toolbar={<ListTitle count={rows.length} title='Players' />}
+      toolbar={<ListTitle count={items.length} title='Players' />}
     >
-      {selected ? (
+      {selected === undefined ? <EmptyState icon={TouchAppIcon} text='Select a player to view the current input state' /> : (
         <>
           <PanelToolbar>
-            <Box flex={1} sx={shared.panelTitle}>{selected.name ?? `Slot ${selected.slot}`}</Box>
-            <ActionButton icon={ContentCopyIcon} onClick={handleCopyClicked} title={copied ? 'Copied!' : 'Copy JSON'} />
+            <Box flex={1} sx={shared.panelTitle}>{selected.title}</Box>
+            <CopyButton getText={() => JSON.stringify(toPlainObject(selected.state), jsonReplacer, 2)} key={selected.key} title='Copy JSON' />
           </PanelToolbar>
 
-          <StatePanel key={selected.slot} state={selected.command.state} />
+          <StatePanel key={selected.key} state={selected.state} />
         </>
-      ) : <EmptyState icon={TouchAppIcon} text='Select a player to view the current input state' />}
+      )}
     </SplitPanel>
   );
 }

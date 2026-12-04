@@ -2,18 +2,13 @@ import { Box, LinearProgress } from '@mui/material';
 
 import PopupCard from '../components/PopupCard';
 
+import formatMegabytes from './formatMegabytes';
 import * as styles from './LoadingCard.styles';
-
-const BYTES_PER_MEGABYTE = 1024 * 1024;
 
 const STAGES = {
   download: { status: 'Starting the download', title: 'Downloading demo' },
   read: { status: 'Reading the file', title: 'Opening demo' }
 };
-
-function formatMegabytes(bytes) {
-  return (bytes / BYTES_PER_MEGABYTE).toFixed(0);
-}
 
 export default function LoadingCard({ loading, name, onCancel }) {
   const { loadedBytes, stage, totalBytes } = loading;

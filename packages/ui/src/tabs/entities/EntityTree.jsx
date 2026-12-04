@@ -1,12 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import ListRow from '../../components/ListRow';
 import * as shared from '../../shared.styles';
 
-import { getEntityId, matchesNumericFilter } from './entities';
 import * as styles from './EntityTree.styles';
 
-function ChevronIcon({ open }) {
+function Chevron({ open }) {
   return (
     <svg height='16' style={open ? styles.openChevron : styles.chevron} viewBox='0 0 16 16' width='16'>
       <path d='M6 3.5L10.5 8 6 12.5' />
@@ -14,11 +13,11 @@ function ChevronIcon({ open }) {
   );
 }
 
-function EntityRow({ entity, index, isSelected, onClick }) {
+function EntityRow({ entity, number, onClick, selected }) {
   return (
-    <ListRow onClick={onClick} selected={isSelected} style={styles.entityRow}>
+    <ListRow onClick={onClick} selected={selected} style={styles.entityRow}>
       <span style={entity.active ? styles.activeDot : styles.dot} />
-      <span style={styles.label}>#{index + 1}</span>
+      <span style={styles.label}>#{number}</span>
       <span>index=<span style={shared.value.number}>{entity.index}</span></span>
       <span style={styles.label}>serial=<span style={styles.value}>{entity.serial}</span></span>
       <span style={styles.label}>handle=<span style={styles.value}>{entity.handle}</span></span>
@@ -26,74 +25,44 @@ function EntityRow({ entity, index, isSelected, onClick }) {
   );
 }
 
-export default function EntityTree({ entityClasses, entityContainers, numericFilter = null, onEntityClick, selectedEntityId }) {
-  const [expanded, setExpanded] = useState(new Set());
-  const [filterToggled, setFilterToggled] = useState(new Set());
+/**
+ * A search by id opens the classes with one match. It does not affect the classes that were opened without it.
+ */
+export default function EntityTree({ groups, onSelect, query, selectedHandle }) {
+  const [ toggledKeys, setToggledKeys ] = useState([ ]);
 
-  const isFiltering = numericFilter !== null;
+  const searchedId = query.getIsId() ? query.text : '';
 
-  useEffect(() => {
-    setFilterToggled(new Set());
-  }, [numericFilter]);
+  const toggle = (key) => setToggledKeys(toggledKeys.includes(key) ? toggledKeys.filter((toggled) => toggled !== key) : [ ...toggledKeys, key ]);
 
-  const toggleExpand = (classId) => {
-    const setState = isFiltering ? setFilterToggled : setExpanded;
+  return groups.map(({ entities, id, name }) => {
+    const key = `${searchedId}:${id}`;
+    const openedBySearch = searchedId !== '' && entities.length === 1;
+    const open = openedBySearch !== toggledKeys.includes(key);
 
-    setState((previous) => {
-      const next = new Set(previous);
+    return (
+      <div key={id}>
+        <ListRow onClick={() => toggle(key)} style={styles.row}>
+          <Chevron open={open} />
+          <span style={styles.className}>{name}</span>
+          <span style={styles.classId}>id {id}</span>
+          <span style={shared.badge}>{entities.length}</span>
+        </ListRow>
 
-      if (next.has(classId)) {
-        next.delete(classId);
-      } else {
-        next.add(classId);
-      }
-
-      return next;
-    });
-  };
-
-  return (
-    <div>
-      {entityClasses.map((entityClass) => {
-        const allEntities = entityContainers.byClass.get(entityClass);
-
-        const entities = numericFilter !== null
-          ? allEntities.filter((entity) => matchesNumericFilter(entity, numericFilter))
-          : allEntities;
-        const classId = entityClass.id;
-        const isExpanded = isFiltering
-          ? (entities.length === 1) !== filterToggled.has(classId)
-          : expanded.has(classId);
-
-        return (
-          <div key={classId}>
-            <ListRow onClick={() => toggleExpand(classId)} style={styles.row}>
-              <ChevronIcon open={isExpanded} />
-              <span style={styles.className}>{entityClass.name}</span>
-              <span style={styles.classId}>id {classId}</span>
-              <span style={shared.badge}>{entities.length}</span>
-            </ListRow>
-
-            {isExpanded && (
-              <div style={styles.entities}>
-                {entities.map((entity, entityIndex) => {
-                  const entityId = getEntityId(entity);
-
-                  return (
-                    <EntityRow
-                      key={entityId}
-                      entity={entity}
-                      index={entityIndex}
-                      isSelected={entityId === selectedEntityId}
-                      onClick={() => onEntityClick(entityId)}
-                    />
-                  );
-                })}
-              </div>
-            )}
+        {open && (
+          <div style={styles.entities}>
+            {entities.map((entity, index) => (
+              <EntityRow
+                entity={entity}
+                key={entity.handle}
+                number={index + 1}
+                onClick={() => onSelect(entity.handle)}
+                selected={entity.handle === selectedHandle}
+              />
+            ))}
           </div>
-        );
-      })}
-    </div>
-  );
+        )}
+      </div>
+    );
+  });
 }

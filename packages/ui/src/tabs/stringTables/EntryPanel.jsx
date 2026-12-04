@@ -9,66 +9,40 @@ import PanelToolbar from '../../components/PanelToolbar';
 import VirtualList from '../../components/VirtualList';
 import * as shared from '../../shared.styles';
 import HighlightedJson from '../HighlightedJson';
+import Query from '../Query';
 
 import EntryDetailModal from './EntryDetailModal';
 import * as styles from './EntryPanel.styles';
-import { getValuePreview } from './format';
+import getValuePreview from './getValuePreview';
 
-const COLUMN_MIN_CHARS = 6;
-const COLUMN_MAX_CHARS = 64;
-const COLUMN_PADDING_CHARS = 1;
+function getLongest(texts) {
+  return texts.reduce((longest, { length }) => Math.max(longest, length), 0);
+}
 
-function EntryRow({ entry, keyStyle, onClick, style, valueStyle }) {
-  const { kind, text } = getValuePreview(entry.value);
+function EntryRow({ entry: { id, key, value }, keyStyle, onClick, style, valueStyle }) {
+  const { kind, text } = getValuePreview(value);
 
   return (
     <ListRow onClick={onClick} style={style}>
-      <span style={styles.slot}>{entry.id}</span>
-      <span style={keyStyle}>{entry.key || '—'}</span>
+      <span style={styles.slot}>{id}</span>
+      <span style={keyStyle}>{key || '—'}</span>
       <span style={{ ...valueStyle, ...shared.value[kind] }}>{kind === 'object' ? <HighlightedJson json={text} /> : text}</span>
     </ListRow>
   );
 }
 
 export default function EntryPanel({ contentVersion, table }) {
-  const [filter, setFilter] = useState('');
-  const [selectedEntryId, setSelectedEntryId] = useState(null);
+  const [ filter, setFilter ] = useState('');
+  const [ selectedId, setSelectedId ] = useState(null);
 
-  const entries = useMemo(() => table.getEntries(), [table, contentVersion]);
+  const entries = useMemo(() => table.getEntries(), [ contentVersion, table ]);
+  const keyStyle = useMemo(() => styles.getKey(getLongest(entries.map(({ key }) => key))), [ entries ]);
+  const valueStyle = useMemo(() => styles.getValue(getLongest(entries.map(({ value }) => getValuePreview(value).text))), [ entries ]);
 
-  const keyColumnChars = useMemo(() => {
-    const longest = entries.reduce((max, entry) => Math.max(max, (entry.key || '—').length), COLUMN_MIN_CHARS);
+  const query = useMemo(() => new Query(filter), [ filter ]);
+  const visibleEntries = useMemo(() => entries.filter(({ id, key }) => query.matches(key, id)), [ entries, query ]);
 
-    return Math.min(longest, COLUMN_MAX_CHARS) + COLUMN_PADDING_CHARS;
-  }, [entries]);
-
-  const valueColumnChars = useMemo(() => {
-    const longest = entries.reduce((max, entry) => Math.max(max, getValuePreview(entry.value).text.length), COLUMN_MIN_CHARS);
-
-    return Math.min(longest, COLUMN_MAX_CHARS) + COLUMN_PADDING_CHARS;
-  }, [entries]);
-
-  const keyStyle = styles.getKey(keyColumnChars, COLUMN_MIN_CHARS);
-  const valueStyle = styles.getValue(valueColumnChars, COLUMN_MIN_CHARS);
-
-  const trimmedFilter = filter.trim();
-  const idFilter = /^\d+$/.test(trimmedFilter) ? trimmedFilter : null;
-
-  const filteredEntries = useMemo(() => {
-    if (!trimmedFilter) {
-      return entries;
-    }
-
-    if (idFilter !== null) {
-      return entries.filter((entry) => String(entry.id).startsWith(idFilter));
-    }
-
-    const lower = trimmedFilter.toLowerCase();
-
-    return entries.filter((entry) => entry.key.toLowerCase().includes(lower));
-  }, [entries, trimmedFilter, idFilter]);
-
-  const selectedEntry = selectedEntryId !== null ? table.getEntryById(selectedEntryId) : null;
+  const selectedEntry = selectedId === null ? null : table.getEntryById(selectedId);
 
   return (
     <>
@@ -82,32 +56,21 @@ export default function EntryPanel({ contentVersion, table }) {
         <span style={valueStyle}>Value</span>
       </Box>
 
-      {filteredEntries.length === 0 ? (
+      {visibleEntries.length === 0 ? (
         <EmptyState icon={SearchOffIcon} text={entries.length === 0 ? 'No entries' : 'No entries match your filter'} />
       ) : (
         <VirtualList
-          key={trimmedFilter}
-          count={filteredEntries.length}
+          count={visibleEntries.length}
+          key={query.text}
           renderRow={(index, style) => {
-            const entry = filteredEntries[index];
+            const entry = visibleEntries[index];
 
-            return (
-              <EntryRow
-                key={entry.id}
-                entry={entry}
-                keyStyle={keyStyle}
-                onClick={() => setSelectedEntryId(entry.id)}
-                style={style}
-                valueStyle={valueStyle}
-              />
-            );
+            return <EntryRow entry={entry} key={entry.id} keyStyle={keyStyle} onClick={() => setSelectedId(entry.id)} style={style} valueStyle={valueStyle} />;
           }}
         />
       )}
 
-      {selectedEntry && (
-        <EntryDetailModal entry={selectedEntry} onClose={() => setSelectedEntryId(null)} tableCode={table.type.code} />
-      )}
+      {selectedEntry !== null && <EntryDetailModal entry={selectedEntry} onClose={() => setSelectedId(null)} tableCode={table.type.code} />}
     </>
   );
 }

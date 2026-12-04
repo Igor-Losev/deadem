@@ -12,7 +12,7 @@ import { formatTime } from '../../player/formatTime';
 import * as shared from '../../shared.styles';
 import Change from '../diff/Change';
 import * as diff from '../diff/diff.styles';
-import formatValue from '../diff/formatValue';
+import formatValue from '../formatValue';
 
 import * as styles from './ChangeList.styles';
 

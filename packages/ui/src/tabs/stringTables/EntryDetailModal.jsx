@@ -5,44 +5,60 @@ import { useMemo } from 'react';
 import DetailModal from '../../components/DetailModal';
 import EmptyState from '../../components/EmptyState';
 import HighlightedJson from '../HighlightedJson';
+import jsonReplacer from '../jsonReplacer';
+import toHex from '../toHex';
 
 import * as styles from './EntryDetailModal.styles';
-import { HEX_PREVIEW_BYTES, formatBytesHex, formatBytesHexFull, stringifyValue } from './format';
 
-export default function EntryDetailModal({ entry, onClose, tableCode }) {
-  const value = entry.value;
+const BYTES_PREVIEW_LENGTH = 512;
+const HEX_LINES = /(.{47}) /g;
+
+function formatBytes(bytes) {
+  return toHex(bytes).replace(HEX_LINES, '$1\n');
+}
+
+function Bytes({ bytes }) {
+  const isCut = bytes.length > BYTES_PREVIEW_LENGTH;
+
+  return (
+    <>
+      <Typography sx={styles.size}>
+        {bytes.length.toLocaleString('en-US')} bytes{isCut ? ` (showing first ${BYTES_PREVIEW_LENGTH})` : ''}
+      </Typography>
+      <pre>{formatBytes(bytes.subarray(0, BYTES_PREVIEW_LENGTH))}</pre>
+    </>
+  );
+}
+
+function Json({ value }) {
+  const json = useMemo(() => JSON.stringify(value, jsonReplacer, 2), [ value ]);
+
+  return <pre><HighlightedJson json={json} /></pre>;
+}
+
+function NoValue() {
+  return (
+    <Box display='flex' height='100%'>
+      <EmptyState icon={InboxOutlinedIcon} text='No value' />
+    </Box>
+  );
+}
+
+export default function EntryDetailModal({ entry: { id, key, value }, onClose, tableCode }) {
   const isBytes = value instanceof Uint8Array;
   const isEmpty = value === null || value === undefined;
-
-  const bytesPreview = useMemo(() => isBytes ? formatBytesHex(value) : null, [isBytes, value]);
-  const json = useMemo(() => !isBytes && !isEmpty ? stringifyValue(value) : null, [isBytes, isEmpty, value]);
-
-  const copyText = useMemo(
-    () => isBytes ? (bytesPreview.hex ? formatBytesHexFull(value) : null) : json,
-    [isBytes, bytesPreview, value, json]
-  );
+  const hasText = isBytes ? value.length > 0 : !isEmpty;
 
   return (
     <DetailModal
-      copyText={copyText}
-      details={[ [ 'slot', entry.id ], [ 'key', entry.key || '—' ] ]}
+      details={[ [ 'slot', id ], [ 'key', key || '—' ] ]}
+      getCopyText={hasText ? () => isBytes ? formatBytes(value) : JSON.stringify(value, jsonReplacer, 2) : null}
       onClose={onClose}
       title={tableCode}
     >
-      {isEmpty ? (
-        <Box display='flex' height='100%'>
-          <EmptyState icon={InboxOutlinedIcon} text='No value' />
-        </Box>
-      ) : isBytes ? (
-        <>
-          <Typography sx={styles.size}>
-            {value.length.toLocaleString('en-US')} bytes{bytesPreview.truncated ? ` (showing first ${HEX_PREVIEW_BYTES})` : ''}
-          </Typography>
-          <pre>{bytesPreview.hex}</pre>
-        </>
-      ) : (
-        <pre><HighlightedJson json={json} /></pre>
-      )}
+      {isEmpty && <NoValue />}
+      {isBytes && <Bytes bytes={value} />}
+      {!isEmpty && !isBytes && <Json value={value} />}
     </DetailModal>
   );
 }

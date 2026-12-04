@@ -2,45 +2,42 @@ import { Box, Table, TableBody, TableCell, TableRow } from '@mui/material';
 
 import EmptyState from '../../components/EmptyState';
 import * as shared from '../../shared.styles';
+import getValueKind from '../getValueKind';
 
 import * as styles from './Widget.styles';
 
-export function formatValue(value) {
-  if (value === null || value === undefined || value === '') {
-    return <span style={shared.value.empty}>—</span>;
+const NUMBER_FORMAT = { maximumFractionDigits: 5 };
+
+function formatValue(value, kind) {
+  if (kind === 'empty') {
+    return '—';
   }
 
-  if (typeof value === 'boolean') {
-    return <span style={shared.value.boolean}>{String(value)}</span>;
-  }
-
-  if (typeof value === 'number') {
-    return <span style={shared.value.number}>{value.toLocaleString('en-US')}</span>;
-  }
-
-  return <span style={shared.value.string}>{value}</span>;
+  return kind === 'number' ? value.toLocaleString('en-US', NUMBER_FORMAT) : String(value);
 }
 
-export default function Widget({ header, columns, data }) {
+function Value({ value }) {
+  const kind = getValueKind(value);
+
+  return <span style={shared.value[kind]}>{formatValue(value, kind)}</span>;
+}
+
+export default function Widget({ data, header, labels }) {
   return (
     <Box sx={styles.widget}>
       <Box sx={styles.header}>{header}</Box>
 
-      {data ? (
+      {data === null ? <EmptyState text='No data' /> : (
         <Table size='small' sx={styles.table}>
           <TableBody>
-            {columns.map((column) => (
-              <TableRow key={column.label}>
-                <TableCell sx={styles.label}>{column.label}</TableCell>
-                <TableCell sx={styles.value}>
-                  {column.format ? column.format(column.selector(data)) : formatValue(column.selector(data))}
-                </TableCell>
+            {Object.entries(labels).map(([ key, label ]) => (
+              <TableRow key={key}>
+                <TableCell sx={styles.label}>{label}</TableCell>
+                <TableCell sx={styles.value}><Value value={data[key]} /></TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
-      ) : (
-        <EmptyState text='No data' />
       )}
     </Box>
   );

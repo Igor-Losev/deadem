@@ -34,8 +34,8 @@ const TABS = [
   { key: 'packets', icon: <EmailIcon />, label: TAB_LABELS.packets, updatesWhenPaused: true },
   { key: 'entities', icon: <CategoryIcon />, label: TAB_LABELS.entities, updatesWhenPaused: true },
   { key: 'watchlist', icon: <VisibilityIcon />, label: TAB_LABELS.watchlist, live: true },
-  { key: 'stringtables', icon: <StorageIcon />, label: TAB_LABELS.stringtables, updatesWhenPaused: true },
-  { key: 'usercommands', icon: <KeyboardIcon />, label: TAB_LABELS.usercommands, updatesWhenPaused: true },
+  { key: 'stringTables', icon: <StorageIcon />, label: TAB_LABELS.stringTables, updatesWhenPaused: true },
+  { key: 'userCommands', icon: <KeyboardIcon />, label: TAB_LABELS.userCommands, updatesWhenPaused: true },
   { key: 'diff', icon: <CompareArrowsIcon />, label: TAB_LABELS.diff, updatesWhenPaused: true },
   { key: 'info', icon: <InfoIcon />, label: TAB_LABELS.info, overflow: 'auto' }
 ];
@@ -51,7 +51,7 @@ export default function DemoExplorer({ demoFile, onClose }) {
 
   const demo = player.getDemo();
   const diffTick = diff.entities.tick < 0 || diff.entities.fullSnapshot ? null : diff.entities.tick;
-  const tabs = TABS.filter(({ key }) => key !== 'usercommands' || library.hasUserCommands);
+  const tabs = TABS.filter(({ key }) => key !== 'userCommands' || library.hasUserCommands);
   const activeTab = tabs.find(({ key }) => key === activeKey);
 
   const handleFreezeToggled = () => {
@@ -64,9 +64,9 @@ export default function DemoExplorer({ demoFile, onClose }) {
     entities: <EntityExplorer contentVersion={contentVersion} demo={demo} entityDiff={diff.entities} onEntityOpen={openEntity} onWatchToggle={toggleField} openRequest={entityRequest} watchedFields={watchedFields} />,
     info: <InfoExplorer demoFile={demoFile} />,
     packets: <PacketExplorer diffTick={diffTick} exampleMessageType={library.exampleMessageType} filterRequest={packetRequest} history={history} onDiffOpen={openDiff} onTabOpen={openTab} />,
-    stringtables: <StringTables contentVersion={contentVersion} demo={demo} />,
+    stringTables: <StringTables contentVersion={contentVersion} demo={demo} />,
     summary: <MatchSummary active={activeKey === 'summary'} contentVersion={contentVersion} demoFile={demoFile} onEntityOpen={openEntity} seeking={seeking} />,
-    usercommands: <UserCommands contentVersion={contentVersion} demo={demo} />,
+    userCommands: <UserCommands contentVersion={contentVersion} demo={demo} />,
     watchlist: <Watchlist active={activeKey === 'watchlist'} contentVersion={contentVersion} demoFile={demoFile} fields={watchedFields} onEntityOpen={openEntity} onFieldToggle={toggleField} playing={playing} seeking={seeking} />
   };
 

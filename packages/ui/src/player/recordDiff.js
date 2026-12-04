@@ -1,140 +1,106 @@
 import { DIFF_MAX_ROWS } from './config';
 
-function createBuffer(tick = -1, prevTick = -1) {
-  return { counts: { }, eventCount: 0, events: [ ], fullSnapshot: false, overflow: false, prevTick, rowCount: 0, tick, unitCount: 0 };
-}
-
-function countEvent(buffer, operation, unitCount, rowUnitCount) {
-  buffer.counts[operation] = (buffer.counts[operation] ?? 0) + 1;
-  buffer.eventCount += 1;
-  buffer.unitCount += unitCount;
-  buffer.rowCount += 1 + rowUnitCount;
-
-  if (!buffer.overflow && buffer.rowCount > DIFF_MAX_ROWS) {
-    buffer.overflow = true;
-    buffer.events = [ ];
-  }
+function createChanges(tick = -1, prevTick = -1) {
+  return { counts: { }, eventCount: 0, events: [ ], fullSnapshot: false, overflow: false, prevTick, tick, unitCount: 0 };
 }
 
 /**
- * Returns an object that always holds the changes of the latest tick. A new tick gets new buffers.
+ * Returns whether the event has to be recorded. Too many events are only counted.
+ */
+function countEvent(changes, operation, unitCount) {
+  if (changes.fullSnapshot) {
+    return false;
+  }
+
+  changes.counts[operation] = (changes.counts[operation] ?? 0) + 1;
+  changes.eventCount += 1;
+  changes.unitCount += unitCount;
+
+  if (!changes.overflow && changes.eventCount + changes.unitCount > DIFF_MAX_ROWS) {
+    changes.events = [ ];
+    changes.overflow = true;
+  }
+
+  return !changes.overflow;
+}
+
+function getFieldChanges({ batch, entity }, created) {
+  const { serializer } = entity.class;
+  const changes = [ ];
+
+  for (let i = 0; i < batch.length; i++) {
+    const id = batch.ids[i];
+
+    changes.push({
+      name: serializer.getNameForFieldPathId(id),
+      next: batch.values[i],
+      previous: created ? undefined : entity.getFieldById(id),
+      type: serializer.getDefinitionForFieldPathId(id).toString()
+    });
+  }
+
+  return changes;
+}
+
+function getEntryChanges({ entries, table }) {
+  return entries.map((next) => ({ id: next.id, key: next.key, next, previous: table.getEntryById(next.id) }));
+}
+
+/**
+ * Returns an object that always holds the changes of the latest tick.
  */
 export default function recordDiff(player, runtimeLibrary, hasUserCommands) {
-  const { DemoPacketType, EntityOperation, InterceptorStage, StringTableOperation } = runtimeLibrary;
-  const diff = { entities: createBuffer(), stringTables: createBuffer(), userCommands: hasUserCommands ? createBuffer() : null };
+  const { DemoPacketType, EntityOperation, InterceptorStage } = runtimeLibrary;
+  const diff = { entities: createChanges(), stringTables: createChanges(), userCommands: hasUserCommands ? createChanges() : null };
   const keys = Object.keys(diff).filter((key) => diff[key] !== null);
 
-  player.registerPreInterceptor(InterceptorStage.DEMO_PACKET, (demoPacket) => {
+  player.registerPreInterceptor(InterceptorStage.DEMO_PACKET, ({ tick, type }) => {
     for (const key of keys) {
-      if (demoPacket.tick !== diff[key].tick) {
-        diff[key] = createBuffer(demoPacket.tick, diff[key].tick);
+      if (tick !== diff[key].tick) {
+        diff[key] = createChanges(tick, diff[key].tick);
       }
 
-      if (demoPacket.type === DemoPacketType.DEM_FULL_PACKET) {
-        diff[key].fullSnapshot = true;
+      if (type === DemoPacketType.DEM_FULL_PACKET) {
         diff[key].events = [ ];
+        diff[key].fullSnapshot = true;
       }
     }
   });
 
   player.registerPreInterceptor(InterceptorStage.ENTITY_PACKET, (demoPacket, messagePacket, events) => {
-    const buffer = diff.entities;
+    for (const event of events) {
+      const { batch, entity, operation } = event;
+      const created = operation === EntityOperation.CREATE;
+      const hasFields = created || operation === EntityOperation.UPDATE;
 
-    if (buffer.fullSnapshot) {
-      return;
-    }
-
-    for (let i = 0; i < events.length; i++) {
-      const mutationEvent = events[i];
-      const entity = mutationEvent.entity;
-      const operation = mutationEvent.operation;
-      const hasFields = operation === EntityOperation.UPDATE || operation === EntityOperation.CREATE;
-      const fieldCount = hasFields ? mutationEvent.batch.length : 0;
-
-      countEvent(buffer, operation.code, fieldCount, fieldCount);
-
-      if (buffer.overflow) {
-        continue;
+      if (countEvent(diff.entities, operation.code, hasFields ? batch.length : 0)) {
+        diff.entities.events.push({
+          changes: hasFields ? getFieldChanges(event, created) : [ ],
+          handle: entity.handle,
+          index: entity.index,
+          name: entity.class.name,
+          operation: operation.code
+        });
       }
-
-      const fields = [ ];
-
-      if (hasFields) {
-        const isCreate = operation === EntityOperation.CREATE;
-        const batch = mutationEvent.batch;
-        const serializer = entity.class.serializer;
-
-        for (let j = 0; j < batch.length; j++) {
-          const id = batch.ids[j];
-
-          fields.push({
-            name: serializer.getNameForFieldPathId(id),
-            next: batch.values[j],
-            previous: isCreate ? undefined : entity.getFieldById(id),
-            type: serializer.getDefinitionForFieldPathId(id).toString()
-          });
-        }
-      }
-
-      buffer.events.push({
-        className: entity.class.name,
-        fields,
-        handle: entity.handle,
-        index: entity.index,
-        operation: operation.code,
-        serial: entity.serial
-      });
     }
   });
 
   player.registerPreInterceptor(InterceptorStage.STRING_TABLE, (demoPacket, messagePacket, events) => {
-    const buffer = diff.stringTables;
+    for (const event of events) {
+      const { entries, operation, table } = event;
 
-    if (buffer.fullSnapshot) {
-      return;
-    }
-
-    for (const mutationEvent of events) {
-      const table = mutationEvent.table;
-
-      if (mutationEvent.operation === StringTableOperation.CREATE) {
-        countEvent(buffer, 'CREATE', mutationEvent.entries.length, 0);
-
-        if (buffer.overflow) {
-          continue;
-        }
-
-        buffer.events.push({ entries: [ ], entryCount: mutationEvent.entries.length, operation: 'CREATE', tableCode: table.type.code });
-      } else if (mutationEvent.operation === StringTableOperation.UPDATE && mutationEvent.entries.length > 0) {
-        countEvent(buffer, 'UPDATE', mutationEvent.entries.length, mutationEvent.entries.length);
-
-        if (buffer.overflow) {
-          continue;
-        }
-
-        const changes = mutationEvent.entries.map((entry) => ({ id: entry.id, key: entry.key, next: entry, previous: table.getEntryById(entry.id) }));
-
-        buffer.events.push({ entries: changes, entryCount: changes.length, operation: 'UPDATE', tableCode: table.type.code });
+      if (entries.length > 0 && countEvent(diff.stringTables, operation.code, entries.length)) {
+        diff.stringTables.events.push({ changes: getEntryChanges(event), name: table.type.code, operation: operation.code });
       }
     }
   });
 
   if (hasUserCommands) {
     player.registerPostInterceptor(InterceptorStage.USER_COMMAND, (demoPacket, messagePacket, events) => {
-      const buffer = diff.userCommands;
-
-      if (buffer.fullSnapshot) {
-        return;
-      }
-
       for (const commandEvent of events) {
-        countEvent(buffer, 'COMMAND', 0, 0);
-
-        if (buffer.overflow) {
-          continue;
+        if (countEvent(diff.userCommands, 'COMMAND', 0)) {
+          diff.userCommands.events.push({ commandEvent, number: commandEvent.userCommand.number });
         }
-
-        buffer.events.push({ commandEvent, number: commandEvent.userCommand.number });
       }
     });
   }

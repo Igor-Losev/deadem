@@ -2,107 +2,81 @@ import { Box } from '@mui/material';
 
 import ListRow from '../../components/ListRow';
 import * as shared from '../../shared.styles';
+import getValueKind from '../getValueKind';
+import toHex from '../toHex';
 
 import * as styles from './StatePanel.styles';
 import toPlainObject from './toPlainObject';
 
-function formatScalar(value) {
-  if (typeof value === 'string') {
-    return { kind: 'string', text: value };
-  }
+const BUTTON_COUNT = 64;
 
-  if (typeof value === 'boolean') {
-    return { kind: 'boolean', text: String(value) };
+function formatValue(value) {
+  if (typeof value === 'bigint' || Number.isInteger(value)) {
+    return value.toLocaleString('en-US');
   }
 
   if (typeof value === 'number') {
-    return { kind: 'number', text: Number.isInteger(value) ? value.toLocaleString('en-US') : value.toFixed(4) };
+    return value.toFixed(4);
   }
 
-  if (typeof value === 'bigint') {
-    return { kind: 'number', text: value.toLocaleString('en-US') };
+  if (value === null || typeof value !== 'object') {
+    return String(value);
   }
 
-  if (value instanceof Uint8Array) {
-    return {
-      kind: 'empty',
-      text: value.length === 0 ? 'empty' : Array.from(value, (byte) => byte.toString(16).padStart(2, '0')).join(' ')
-    };
-  }
-
-  if (value !== null && typeof value === 'object') {
-    return { kind: 'empty', text: 'empty' };
-  }
-
-  return { kind: 'empty', text: String(value) };
+  return value.length > 0 ? toHex(value) : 'empty';
 }
 
-function formatBits(value) {
-  if (typeof value !== 'bigint' && !(typeof value === 'string' && /^\d+$/.test(value))) {
-    return null;
+/**
+ * Button states are 64-bit masks. Protobuf returns them as strings or as bigints.
+ */
+function getPressedButtons(name, value) {
+  if (!name.startsWith('buttonstate') || !/^\d+$/.test(value)) {
+    return [ ];
   }
 
   const mask = BigInt(value);
-  const bits = [];
 
-  for (let bit = 0n; bit < 64n; bit++) {
-    if ((mask >> bit) & 1n) {
-      bits.push(bit.toString());
-    }
-  }
-
-  return bits.length === 0 ? null : `bits: ${bits.join(', ')}`;
+  return Array.from({ length: BUTTON_COUNT }, (_, bit) => bit).filter((bit) => (mask >> BigInt(bit)) & 1n);
 }
 
 function Leaf({ depth, name, value }) {
-  const { kind, text } = formatScalar(value);
-  const bits = name.startsWith('buttonstate') ? formatBits(value) : null;
+  const buttons = getPressedButtons(name, value);
 
   return (
     <ListRow style={styles.row}>
       <span style={styles.getKey(depth)}>{name}</span>
-      <span style={{ ...styles.value, ...shared.value[kind] }}>{text}</span>
-      {bits !== null && <span style={styles.bits}>{bits}</span>}
+      <span style={{ ...styles.value, ...shared.value[typeof value === 'object' ? 'empty' : getValueKind(value)] }}>{formatValue(value)}</span>
+      {buttons.length > 0 && <span style={styles.bits}>bits: {buttons.join(', ')}</span>}
     </ListRow>
   );
 }
 
-function Node({ depth, name, value }) {
-  const isBranch = value !== null && typeof value === 'object' && !(value instanceof Uint8Array);
-
-  if (!isBranch) {
-    return <Leaf depth={depth} name={name} value={value} />;
-  }
-
-  const entries = Array.isArray(value)
-    ? value.map((item, index) => [ `[${index}]`, item ])
-    : Object.entries(value);
-
-  if (entries.length === 0) {
-    return <Leaf depth={depth} name={name} value={value} />;
-  }
+function Group({ depth, name, value }) {
+  const isArray = Array.isArray(value);
 
   return (
     <Box mt={depth === 0 ? 1.25 : 0.5}>
       <div style={styles.groupName}>
-        {name}{Array.isArray(value) && <span style={styles.groupSize}> [{entries.length}]</span>}
+        {name}{isArray && <span style={styles.groupSize}> [{value.length}]</span>}
       </div>
 
       <div style={styles.group}>
-        {entries.map(([ key, item ]) => (
-          <Node key={key} depth={depth + 1} name={key} value={item} />
-        ))}
+        {Object.entries(value).map(([ key, item ]) => <Node depth={depth + 1} key={key} name={isArray ? `[${key}]` : key} value={item} />)}
       </div>
     </Box>
   );
 }
 
+function Node({ depth, name, value }) {
+  const isGroup = value !== null && typeof value === 'object' && !ArrayBuffer.isView(value) && Object.keys(value).length > 0;
+
+  return isGroup ? <Group depth={depth} name={name} value={value} /> : <Leaf depth={depth} name={name} value={value} />;
+}
+
 export default function StatePanel({ state }) {
   return (
     <Box sx={styles.panel}>
-      {Object.entries(toPlainObject(state)).map(([ key, value ]) => (
-        <Node key={key} depth={0} name={key} value={value} />
-      ))}
+      {Object.entries(toPlainObject(state)).map(([ key, value ]) => <Node depth={0} key={key} name={key} value={value} />)}
     </Box>
   );
 }

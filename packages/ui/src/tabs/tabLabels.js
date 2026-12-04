@@ -3,8 +3,8 @@ export const TAB_LABELS = {
   entities: 'Entities',
   info: 'Info',
   packets: 'Packets',
-  stringtables: 'String Tables',
+  stringTables: 'String Tables',
   summary: 'Summary',
-  usercommands: 'User Commands',
+  userCommands: 'User Commands',
   watchlist: 'Watchlist'
 };

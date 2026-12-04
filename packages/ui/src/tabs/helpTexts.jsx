@@ -24,8 +24,8 @@ export const HELP_TEXTS = {
       <p>The engine builds lasting state from a few of them:</p>
       <ul>
         <li>{packets('svc_PacketEntities')} changes {tab('entities')}.</li>
-        <li>{packets('svc_UpdateStringTable')} changes {tab('stringtables')}.</li>
-        {hasUserCommands && <li>{packets('svc_UserCmds')} changes {tab('usercommands')}.</li>}
+        <li>{packets('svc_UpdateStringTable')} changes {tab('stringTables')}.</li>
+        {hasUserCommands && <li>{packets('svc_UserCmds')} changes {tab('userCommands')}.</li>}
       </ul>
       <p>The engine does not keep the other messages, such as damage, chat and sounds. You can read them only here.</p>
       <p>The table holds the last {PACKET_HISTORY_SIZE} packets. Click a row to list its messages.</p>
@@ -36,7 +36,7 @@ export const HELP_TEXTS = {
       <p>Entities are the objects of the game: players, units, projectiles, the game rules. Each one has a class and a set of fields, such as health or position.</p>
       <ul>
         <li>Every {code('DEM_Packet')} has one {packets('svc_PacketEntities')} message with the fields that changed on that tick.</li>
-        <li>A new entity starts with the default values of its class. They are stored in {tab('stringtables')}, in {code('instancebaseline')}.</li>
+        <li>A new entity starts with the default values of its class. They are stored in {tab('stringTables')}, in {code('instancebaseline')}.</li>
         <li>Every 60 seconds a {code('DEM_FullPacket')} stores a snapshot. A seek starts from the nearest one.</li>
       </ul>
       <p>
@@ -60,7 +60,7 @@ export const HELP_TEXTS = {
       <p>Click a change to go to its tick. {code('∅')} means that the value no longer exists.</p>
     </>
   ),
-  stringtables: ({ code, packets }) => (
+  stringTables: ({ code, packets }) => (
     <>
       <p>
         A string table is an indexed container of entries, each with a text string and optional binary data.
@@ -76,7 +76,7 @@ export const HELP_TEXTS = {
       </p>
     </>
   ),
-  usercommands: ({ code, packets }) => (
+  userCommands: ({ code, packets }) => (
     <>
       <p>The input of every player at the current tick: pressed buttons, view angles and movement.</p>
       <ul>
@@ -91,8 +91,8 @@ export const HELP_TEXTS = {
       <p>Everything that changed between the previous tick and the current one. Step through the ticks to follow the changes.</p>
       <ul>
         <li>{tab('entities')}: entities that appeared, disappeared or changed, from {packets('svc_PacketEntities')}. An update shows the old and the new value of every changed field.</li>
-        <li>{tab('stringtables')}: changed entries, from {packets('svc_UpdateStringTable')}.</li>
-        {hasUserCommands && <li>{tab('usercommands')}: new input of the players, from {packets('svc_UserCmds')}.</li>}
+        <li>{tab('stringTables')}: changed entries, from {packets('svc_UpdateStringTable')}.</li>
+        {hasUserCommands && <li>{tab('userCommands')}: new input of the players, from {packets('svc_UserCmds')}.</li>}
       </ul>
       <p>
         <strong>LEAVE</strong> means that the server stopped updating an entity, but the entity still exists.
@@ -106,7 +106,7 @@ export const HELP_TEXTS = {
       <ul>
         <li><strong>Recording</strong> and <strong>Build</strong>: the map, the server and the game version, from the file header ({code('DEM_FileHeader')}).</li>
         <li><strong>Server</strong>: the tick rate and the limits, from {code('svc_ServerInfo')}.</li>
-        <li><strong>Parser State</strong>: what the parser holds now, such as classes, {tab('entities')} and {tab('stringtables')}.</li>
+        <li><strong>Parser State</strong>: what the parser holds now, such as classes, {tab('entities')} and {tab('stringTables')}.</li>
       </ul>
     </>
   )

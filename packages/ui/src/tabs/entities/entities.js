@@ -1,66 +1,43 @@
-import jsonReplacer from '../jsonReplacer';
+import { getFieldTypes, getTypeKey } from './fieldTypes';
 
-import { buildTypeMap, normalizeFieldKey } from './schema';
-
-export function getEntityId(entity) {
-  return `${entity.index}-${entity.class.id}-${entity.serial}`;
+/**
+ * A type such as `CNetworkUtlVector<CHandle<CBaseEntity>>` belongs to the array and to its elements, only the elements are handles.
+ */
+function getIsHandle(key, type, value) {
+  return Number.isInteger(value) && (type.startsWith('CHandle<') || (type.includes('<CHandle<') && /\.\d+$/.test(key)));
 }
 
-export function matchesNumericFilter(entity, digits) {
-  return String(entity.index).startsWith(digits) || String(entity.handle).startsWith(digits);
+export function getFields(demo, entity) {
+  const types = getFieldTypes(entity.class);
+
+  return Object.entries(entity.unpackFlattened()).map(([ key, value ]) => {
+    const type = types.get(getTypeKey(key)) ?? '?';
+
+    return { key, linked: getIsHandle(key, type, value) && demo.getEntityByHandle(value) !== null, type, value };
+  });
 }
 
-const NULL_HANDLE = 0xFFFFFF;
+export function getChangedKeys(entityDiff, entity) {
+  const changes = entityDiff.events
+    .filter(({ handle, operation }) => handle === entity.handle && operation === 'UPDATE')
+    .flatMap((event) => event.changes);
 
-function isHandleField(field) {
-  if (typeof field.value !== 'number' || field.value === NULL_HANDLE || field.type === null) {
-    return false;
-  }
-
-  if (field.type.startsWith('CHandle<')) {
-    return true;
-  }
-
-  return field.type.includes('<CHandle<') && /\.\d+$/.test(field.key);
+  return new Set(changes.map(({ name }) => name));
 }
 
-export function groupEntities(entities) {
-  const containers = { byClass: new Map(), byId: new Map() };
+/**
+ * Returns the classes in alphabetical order, each with its entities.
+ */
+export function groupByClass(entities) {
+  const groups = new Map();
 
   for (const entity of entities) {
-    const entityId = getEntityId(entity);
-    const existing = containers.byClass.get(entity.class);
-
-    if (existing) {
-      existing.push(entity);
-    } else {
-      containers.byClass.set(entity.class, [ entity ]);
+    if (!groups.has(entity.class)) {
+      groups.set(entity.class, { entities: [ ], id: entity.class.id, name: entity.class.name });
     }
 
-    containers.byId.set(entityId, entity);
+    groups.get(entity.class).entities.push(entity);
   }
 
-  return containers;
-}
-
-export function stringifyEntity(entity) {
-  return JSON.stringify(entity.unpackFlattened(), jsonReplacer, 2);
-}
-
-export function buildTypedFields(demo, entity) {
-  const typeMap = buildTypeMap(entity.class);
-  const fields = entity.unpackFlattened();
-  const entries = [];
-
-  for (const key of Object.keys(fields)) {
-    const normalized = normalizeFieldKey(key);
-
-    const field = { key, type: typeMap.get(normalized) ?? null, value: fields[key] };
-
-    field.linked = isHandleField(field) && demo.getEntityByHandle(field.value) !== null;
-
-    entries.push(field);
-  }
-
-  return entries;
+  return [ ...groups.values() ].sort((left, right) => left.name.localeCompare(right.name));
 }

@@ -10,21 +10,16 @@ import SplitPanel from '../SplitPanel';
 import EntryPanel from './EntryPanel';
 
 export default function StringTables({ contentVersion, demo }) {
-  const [selectedTableId, setSelectedTableId] = useState(null);
+  const [ selectedId, setSelectedId ] = useState(null);
 
-  const tables = useMemo(() => {
-    const list = demo.stringTableContainer.getTables();
-
-    return [...list].sort((left, right) => left.type.code.localeCompare(right.type.code));
-  }, [demo, contentVersion]);
+  const tables = useMemo(
+    () => [ ...demo.stringTableContainer.getTables() ].sort((left, right) => left.type.code.localeCompare(right.type.code)),
+    [ contentVersion, demo ]
+  );
 
   if (tables.length === 0) {
     return <EmptyState icon={StorageIcon} text='No string tables available' />;
   }
-
-  const selectedTable = selectedTableId !== null
-    ? tables.find((table) => table.id === selectedTableId) ?? null
-    : null;
 
   const items = tables.map((table) => ({
     badge: table.getEntriesCount().toLocaleString('en-US'),
@@ -33,15 +28,17 @@ export default function StringTables({ contentVersion, demo }) {
     title: table.type.code
   }));
 
+  const selectedTable = tables.find(({ id }) => id === selectedId);
+
   return (
     <SplitPanel
-      list={<SideList items={items} onSelect={setSelectedTableId} selectedKey={selectedTableId} />}
+      list={<SideList items={items} onSelect={setSelectedId} selectedKey={selectedId} />}
       narrow
       toolbar={<ListTitle count={tables.length} title='String tables' />}
     >
-      {selectedTable
-        ? <EntryPanel key={selectedTable.id} contentVersion={contentVersion} table={selectedTable} />
-        : <EmptyState icon={TableRowsIcon} text='Select a table to view its entries' />}
+      {selectedTable === undefined
+        ? <EmptyState icon={TableRowsIcon} text='Select a table to view its entries' />
+        : <EntryPanel contentVersion={contentVersion} key={selectedId} table={selectedTable} />}
     </SplitPanel>
   );
 }

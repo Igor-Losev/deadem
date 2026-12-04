@@ -1,6 +1,6 @@
 import InboxOutlinedIcon from '@mui/icons-material/InboxOutlined';
 import { Box } from '@mui/material';
-import { useDeferredValue, useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 
 import EmptyState from '../../components/EmptyState';
 import FilterField from '../../components/FilterField';
@@ -9,63 +9,99 @@ import PanelToolbar from '../../components/PanelToolbar';
 import * as shared from '../../shared.styles';
 import { TAB_LABELS } from '../tabLabels';
 
+import decodeCommands from './decodeCommands';
 import * as styles from './DiffExplorer.styles';
 import EntityDiff from './EntityDiff';
 import StringTableDiff from './StringTableDiff';
 import UserCommandDiff from './UserCommandDiff';
 
-const MODES = {
-  entities: { operations: [ 'CREATE', 'DELETE', 'LEAVE', 'UPDATE' ], placeholder: 'Filter by class, index or field...', unitLabel: 'FIELDS' },
-  stringtables: { operations: [ 'CREATE', 'UPDATE' ], placeholder: 'Filter by table or key...', unitLabel: 'ENTRIES' },
-  usercommands: { operations: [ ], placeholder: 'Filter by player, slot or field...' }
-};
+const MODES = [
+  {
+    Events: EntityDiff,
+    emptyText: 'No entity changes at this tick',
+    eventLabel: 'entities',
+    key: 'entities',
+    placeholder: 'Filter by class, index or field...',
+    unitLabel: 'fields'
+  },
+  {
+    Events: StringTableDiff,
+    emptyText: 'No string table changes at this tick',
+    eventLabel: 'tables',
+    key: 'stringTables',
+    placeholder: 'Filter by table or key...',
+    unitLabel: 'entries'
+  },
+  {
+    Events: UserCommandDiff,
+    emptyText: 'No user commands at this tick',
+    eventLabel: 'commands',
+    key: 'userCommands',
+    placeholder: 'Filter by player, slot or field...',
+    unitLabel: 'fields'
+  }
+];
 
-function ModeLabel({ diff, label }) {
+const OPERATIONS = [ 'CREATE', 'DELETE', 'LEAVE', 'UPDATE' ];
+
+function getEmptyText({ eventCount, events, fullSnapshot, overflow, unitCount }, { emptyText, eventLabel, key, unitLabel }) {
+  if (fullSnapshot) {
+    return `Full snapshot — too big to diff. See the ${TAB_LABELS[key]} tab for the full state.`;
+  }
+
+  if (overflow) {
+    return `Too many changes to diff: ${unitCount.toLocaleString('en-US')} ${unitLabel} in ${eventCount.toLocaleString('en-US')} ${eventLabel}.`;
+  }
+
+  return events.length === 0 ? emptyText : null;
+}
+
+function ModeLabel({ changes, label }) {
   return (
     <span style={styles.modeLabel}>
       {label}
-      <span style={shared.badge}>{diff.fullSnapshot ? 'full' : diff.eventCount}</span>
+      <span style={shared.badge}>{changes.fullSnapshot ? 'full' : changes.eventCount}</span>
+    </span>
+  );
+}
+
+function Summary({ count, label, style = styles.summary }) {
+  return (
+    <span style={style}>
+      <span style={styles.summaryLabel}>{label}</span>
+      <span style={styles.summaryValue}>{count}</span>
     </span>
   );
 }
 
 export default function DiffExplorer({ activeMode, demo, diff, onEntityOpen, onModeChange }) {
-  const [filter, setFilter] = useState('');
+  const [ filter, setFilter ] = useState('');
 
   const deferredFilter = useDeferredValue(filter);
 
-  if (diff.entities.tick < 0) {
+  const changes = useMemo(
+    () => activeMode === 'userCommands' ? decodeCommands(diff.userCommands, demo) : diff[activeMode],
+    [ activeMode, demo, diff ]
+  );
+
+  const { counts, prevTick, tick, unitCount } = diff[activeMode];
+
+  if (tick < 0) {
     return <EmptyState icon={InboxOutlinedIcon} text='No changes at this tick. Press Play or move the timeline forward.' />;
   }
 
-  const modes = [
-    { diff: diff.entities, key: 'entities' },
-    { diff: diff.stringTables, key: 'stringtables' }
-  ];
-
-  if (diff.userCommands !== null) {
-    modes.push({ diff: diff.userCommands, key: 'usercommands' });
-  }
-
-  const activeIndex = Math.max(0, modes.findIndex((entry) => entry.key === activeMode));
-  const { diff: modeDiff, key } = modes[activeIndex];
-  const mode = MODES[key];
-
-  const modeTabs = modes.map((entry) => ({
-    key: `diff-${entry.key}`,
-    label: <ModeLabel diff={entry.diff} label={TAB_LABELS[entry.key]} />
-  }));
-
-  const tickLabel = modeDiff.prevTick >= 0 ? `${modeDiff.prevTick} → ${modeDiff.tick}` : modeDiff.tick;
+  const modes = MODES.filter(({ key }) => diff[key] !== null);
+  const mode = modes.find(({ key }) => key === activeMode);
+  const emptyText = getEmptyText(changes, mode);
 
   return (
     <Box display='flex' flexDirection='column' minHeight={0}>
       <Navigation
-        actions={modeDiff.tick >= 0 ? <span style={styles.tick}>{tickLabel}</span> : null}
-        active={activeIndex}
+        actions={<span style={styles.tick}>{prevTick >= 0 ? `${prevTick} → ${tick}` : tick}</span>}
+        active={modes.indexOf(mode)}
         dense
-        onChange={(event, value) => onModeChange(modes[value].key)}
-        tabs={modeTabs}
+        onChange={(event, index) => onModeChange(modes[index].key)}
+        tabs={modes.map(({ key }) => ({ key: `diff-${key}`, label: <ModeLabel changes={diff[key]} label={TAB_LABELS[key]} /> }))}
       />
 
       <PanelToolbar wrap>
@@ -73,24 +109,16 @@ export default function DiffExplorer({ activeMode, demo, diff, onEntityOpen, onM
           <FilterField onChange={setFilter} placeholder={mode.placeholder} value={filter} />
         </Box>
 
-        {mode.operations.filter((op) => modeDiff.counts[op] > 0).map((op) => (
-          <span key={op} style={styles.getOperationSummary(op)}>
-            <span style={styles.summaryLabel}>{op}</span>
-            <span style={styles.summaryValue}>{modeDiff.counts[op]}</span>
-          </span>
+        {OPERATIONS.filter((operation) => counts[operation] > 0).map((operation) => (
+          <Summary count={counts[operation]} key={operation} label={operation} style={styles.getOperationSummary(operation)} />
         ))}
 
-        {modeDiff.unitCount > 0 && (
-          <span style={styles.summary}>
-            <span style={styles.summaryLabel}>{mode.unitLabel}</span>
-            <span style={styles.summaryValue}>{modeDiff.unitCount}</span>
-          </span>
-        )}
+        {unitCount > 0 && <Summary count={unitCount} label={mode.unitLabel.toUpperCase()} />}
       </PanelToolbar>
 
-      {key === 'entities' && <EntityDiff diff={diff.entities} filter={deferredFilter} onEntityOpen={onEntityOpen} />}
-      {key === 'stringtables' && <StringTableDiff diff={diff.stringTables} filter={deferredFilter} />}
-      {key === 'usercommands' && <UserCommandDiff demo={demo} diff={diff.userCommands} filter={deferredFilter} />}
+      {emptyText === null
+        ? <mode.Events events={changes.events} filter={deferredFilter} onEntityOpen={onEntityOpen} />
+        : <EmptyState icon={InboxOutlinedIcon} text={emptyText} />}
     </Box>
   );
 }

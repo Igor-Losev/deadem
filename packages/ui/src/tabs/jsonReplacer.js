@@ -1,15 +1,13 @@
+import toHex from './toHex';
+
 export default function jsonReplacer(key, value) {
   if (typeof value === 'bigint') {
-    return `${value.toString()}n`;
+    return `${value}n`;
   }
 
   if (value instanceof Uint8Array) {
-    return Array.from(value, (byte) => byte.toString(16).padStart(2, '0')).join(' ');
+    return toHex(value);
   }
 
-  if (ArrayBuffer.isView(value)) {
-    return Array.from(value);
-  }
-
-  return value;
+  return ArrayBuffer.isView(value) ? Array.from(value) : value;
 }
