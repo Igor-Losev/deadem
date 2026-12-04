@@ -7,8 +7,8 @@ const directory = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig(({ command, mode }) => {
     const libraryLoader = command === 'serve' || mode === 'preview'
-        ? 'src/loaders/libraryLoader.local.js'
-        : 'src/loaders/libraryLoader.cdn.js';
+        ? 'src/libraries/libraryLoader.local.js'
+        : 'src/libraries/libraryLoader.cdn.js';
 
     return {
         define: {

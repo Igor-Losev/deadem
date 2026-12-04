@@ -4,8 +4,7 @@ import { createTheme, ThemeProvider, CssBaseline } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 
 import App from './App.jsx';
-
-import { BORDER_COLORS, BORDER_RADIUS_PX, COLORS, FONT_MONO, FONT_SIZE, ROW_COLORS, SCROLLBAR_COLORS, SURFACE_COLORS, TEXT_COLORS } from './components/Parser/theme';
+import { BORDER_COLORS, BORDER_RADIUS_PX, COLORS, FONT_MONO, FONT_SIZE, ROW_COLORS, SCROLLBAR_COLORS, SURFACE_COLORS, TEXT_COLORS } from './theme';
 
 import './index.css';
 

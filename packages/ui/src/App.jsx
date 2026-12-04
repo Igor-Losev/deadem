@@ -2,13 +2,12 @@ import TroubleshootIcon from '@mui/icons-material/Troubleshoot';
 import { Box, Container, Typography } from '@mui/material';
 import { useEffect } from 'react';
 
-import HeaderActions from './components/Header/HeaderActions';
-import Parser from './components/Parser/Parser';
+import packageJson from '../package.json';
 
-import { COLORS, ICON_SIZE } from './components/Parser/theme';
-import { LIBRARIES, loadLibraryModule } from './libraries';
-
-import packageJson from './../package.json';
+import HeaderActions from './header/HeaderActions';
+import { LIBRARIES, loadLibraryModule } from './libraries/libraries';
+import Parser from './Parser';
+import { COLORS, ICON_SIZE } from './theme';
 
 function App() {
   useEffect(() => {
