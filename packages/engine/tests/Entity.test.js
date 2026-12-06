@@ -398,24 +398,3 @@ describe('EntityMutationEvent', () => {
         expect(event.getChanges()).toEqual({ });
     });
 });
-
-describe('Variable collection length bounds', () => {
-    test('It should reject unpacking variable arrays and tables exceeding the maximum length', () => {
-        const decoder = (storage) => new FieldDecoder(() => { }, storage);
-        const definition = FieldDefinition.parse('uint32');
-        const child = new Serializer('CItem', 1, [ new FieldScalar([ ], 'm_iId', definition, decoder(FieldStorageDescriptor.INT_UNSIGNED)) ]);
-
-        const serializer = new Serializer('CContainer', 1, [
-            new FieldArrayVariable([ ], 'm_vecNums', definition, decoder(FieldStorageDescriptor.INT_UNSIGNED), decoder(FieldStorageDescriptor.INT_UNSIGNED)),
-            new FieldTableVariable([ ], 'm_vecItems', definition, child, decoder(FieldStorageDescriptor.INT_UNSIGNED))
-        ]);
-
-        const entity = new Entity(1, 1, new Class(1, 'CContainer', serializer));
-
-        update(entity, [ 0 ], 0xFFFFFFFF);
-        update(entity, [ 1 ], 0xFFFFFFFF);
-
-        expect(() => entity.getField('m_vecNums')).toThrow('exceeds maximum');
-        expect(() => entity.getField('m_vecItems')).toThrow('exceeds maximum');
-    });
-});

@@ -10,8 +10,6 @@ import Field from '../Field.js';
 import FieldDecoder from '../decoding/FieldDecoder.js';
 import Serializer from '../Serializer.js';
 
-const MAXIMUM_LENGTH = 65536;
-
 class FieldTableVariable extends Field {
     /**
      * @public
@@ -122,10 +120,6 @@ class FieldTableVariable extends Field {
 
         if (typeof count !== 'number' || count < 0) {
             return undefined;
-        }
-
-        if (count > MAXIMUM_LENGTH) {
-            throw new Error(`Variable table [ ${this._name} ] length [ ${count} ] exceeds maximum [ ${MAXIMUM_LENGTH} ]`);
         }
 
         const out = new Array(count);

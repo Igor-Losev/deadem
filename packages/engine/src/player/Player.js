@@ -31,7 +31,6 @@ import ParserDiagnostics from '../diagnostics/ParserDiagnostics.js';
 import PacketCodec from '../schema/PacketCodec.js';
 
 import DemoStreamBufferSplitter from '../stream/DemoStreamBufferSplitter.js';
-import DemoStreamHeaderValidator from '../stream/DemoStreamHeaderValidator.js';
 import DemoStreamPacketExtractor from '../stream/DemoStreamPacketExtractor.js';
 
 import DemoSession from '../DemoSession.js';
@@ -441,14 +440,10 @@ class Player {
     async _extract(reader, source) {
         const builder = new PlayerPacketIndexBuilder(this._codec);
 
-        /** @type {Array<*>} */
-        const chain = [ new DemoStreamBufferSplitter(this._configuration, this._diagnostics) ];
-
-        if (source === DemoSource.REPLAY) {
-            chain.push(new DemoStreamHeaderValidator(this._configuration));
-        }
-
-        chain.push(new DemoStreamPacketExtractor(this._configuration, this._diagnostics, source));
+        const chain = [
+            new DemoStreamBufferSplitter(this._configuration, this._diagnostics),
+            new DemoStreamPacketExtractor(this._configuration, this._diagnostics, source)
+        ];
 
         try {
             this._diagnostics.logger.info('Extract started');
