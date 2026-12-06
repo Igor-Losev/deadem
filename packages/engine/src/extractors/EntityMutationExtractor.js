@@ -81,11 +81,11 @@ class EntityMutationExtractor {
         for (let i = 0; i < nodes.length; i++) {
             const node = nodes[i];
 
-            if (node.decoder === null) {
-                serializer.resolve(node);
+            if (node.meta === null) {
+                entity.class.layout.resolve(node);
             }
 
-            entity.updateByFieldPathId(/** @type {FieldPath} */ (node.fieldPath).id, node.decoder(this._bitReader));
+            entity.updateByMeta(node.meta, node.decoder(this._bitReader));
         }
 
         if (this._bitReader.getUnreadCount() < 0) {

@@ -1,4 +1,6 @@
 /** @import Serializer from '../fields/Serializer.js' */
+/** @import FieldPath from '../fields/path/FieldPath.js' */
+/** @import FieldPathTrie from '../fields/path/FieldPathTrie.js' */
 
 import FieldStorageType from '../enums/FieldStorageType.js';
 
@@ -124,6 +126,19 @@ class EntityStateLayout {
         }
 
         return meta;
+    }
+
+    /**
+     * Fills the node of a field that an entity has for the first time.
+     *
+     * @internal
+     * @public
+     * @param {FieldPathTrie} node
+     */
+    resolve(node) {
+        this._serializer.resolve(node);
+
+        node.meta = this.peekOrAssign(/** @type {FieldPath} */ (node.fieldPath).id);
     }
 
     /**

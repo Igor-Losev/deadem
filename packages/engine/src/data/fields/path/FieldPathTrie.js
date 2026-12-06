@@ -1,3 +1,5 @@
+/** @import { EntityFieldMeta } from '../../entity/EntityStateLayout.js' */
+
 /** @import { FieldDecoderFn } from '../decoding/FieldDecoder.js' */
 
 import FieldPath from './FieldPath.js';
@@ -24,6 +26,8 @@ class FieldPathTrie {
 
         /** @type {FieldDecoderFn} */
         this.decoder = /** @type {*} */ (null); // Null until the field is seen
+        /** @type {EntityFieldMeta} */
+        this.meta = /** @type {*} */ (null); // Null until an entity has the field
 
         this.depth = depth;
         this.parent = /** @type {FieldPathTrie} */ (parent === null ? this : parent);
