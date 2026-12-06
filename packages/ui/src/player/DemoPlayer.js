@@ -205,18 +205,12 @@ class DemoPlayer {
 
   /**
    * Seeks to the tick, or to the next recorded one if the tick is empty.
-   * A seek that falls before the first snapshot skips packets, so it starts over from the first tick.
    *
    * @private
    */
   async _seekToRecordedTick(tick) {
     this._history = [ ];
     await this._player.seekToTick(tick);
-
-    if (tick > this._ticks.first && this._player.getCurrentTick() === this._ticks.first) {
-      this._history = [ ];
-      await this._player.seekToTick(this._ticks.first);
-    }
 
     this._advanceTo(tick);
   }
