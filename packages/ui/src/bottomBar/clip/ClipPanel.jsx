@@ -62,7 +62,7 @@ export default function ClipPanel({ clip, demoFile, onChange, onClose, tracks })
 
   return (
     <Paper elevation={0} sx={styles.panel}>
-      <PopupHeader badge='Experimental' onClose={onClose} title='Clip' />
+      <PopupHeader onClose={onClose} title='Clip' />
 
       <Box sx={styles.fields}>
         <TickField label='From' onChange={(tick) => onChange({ ...clip, from: tick })} player={player} value={from} />
@@ -71,7 +71,7 @@ export default function ClipPanel({ clip, demoFile, onChange, onClose, tracks })
 
         <Box sx={styles.note}>
           <InfoOutlinedIcon color='primary' fontSize='small' />
-          Tip: start a few seconds before the moment and end a few seconds after.
+          This is an experimental feature. The clip is a demo file to watch in the game.
         </Box>
 
         {error !== null && <Box sx={styles.error}>{error}</Box>}
