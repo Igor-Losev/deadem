@@ -17,7 +17,7 @@ export default function Home({ onDemoOpen, onFileOpen }) {
     <>
       <Box sx={styles.start}>
         <Typography component='h2' sx={styles.title}>
-          Source 2 demo inspector <Box component='span' sx={styles.games}>(Deadlock, Dota 2, CS2)</Box>
+          Source 2 Demo Inspector <Box component='span' sx={styles.games}>(Deadlock, Dota 2, CS2)</Box>
         </Typography>
         <UploadForm onFileOpen={onFileOpen} />
         <Typography color='text.tertiary' variant='body2'>or</Typography>
@@ -26,7 +26,7 @@ export default function Home({ onDemoOpen, onFileOpen }) {
         </Button>
 
         <Typography component='footer' sx={styles.footer}>
-          Deadem is a set of open-source JavaScript libraries: demo parsers and replay players for Deadlock, Dota 2 and Counter-Strike 2 (CS2).
+          Deadem is a set of open-source JavaScript libraries: demo parsers and replay players.
           Your files are not uploaded. Not affiliated with Valve. <Link color='inherit' href={DOCUMENTATION_URL} target='_blank'>Documentation</Link>
         </Typography>
       </Box>
