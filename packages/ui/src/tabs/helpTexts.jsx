@@ -19,6 +19,7 @@ export const HELP_TEXTS = {
     <>
       <p>
         A demo is a sequence of packets. Almost all of them are {code('DEM_Packet')}: one recorded tick, which is one step of the game simulation.
+        Deadlock and Counter-Strike 2 record every tick, Dota 2 every second one.
         A packet is a list of messages.
       </p>
       <p>The engine builds lasting state from a few of them:</p>
@@ -37,7 +38,7 @@ export const HELP_TEXTS = {
       <ul>
         <li>Every {code('DEM_Packet')} has one {packets('svc_PacketEntities')} message with the fields that changed on that tick.</li>
         <li>A new entity starts with the default values of its class. They are stored in {tab('stringTables')}, in {code('instancebaseline')}.</li>
-        <li>Every 60 seconds a {code('DEM_FullPacket')} stores a snapshot. A seek starts from the nearest one.</li>
+        <li>Every 60 seconds a {code('DEM_FullPacket')} stores a snapshot. A seek starts from the nearest one before the target tick.</li>
       </ul>
       <p>
         A green dot marks an active entity: the server sends its updates. A gray dot means that the updates stopped.
@@ -53,8 +54,8 @@ export const HELP_TEXTS = {
   watchlist: ({ code, tab }) => (
     <>
       <p>
-        Some fields rarely change, such as the team number of a player. Others change often, such as net worth or the position of a pawn.
-        This tab shows when a field changed and how.
+        The history of chosen fields across the whole demo: every change with its tick and value.
+        The tab reads the demo in the background, so the history does not depend on playback.
       </p>
       <p>To add a field, open an entity in {tab('entities')} and click the eye to the left of the field.</p>
       <p>Click a change to go to its tick. {code('∅')} means that the value no longer exists.</p>
@@ -64,7 +65,7 @@ export const HELP_TEXTS = {
     <>
       <p>
         A string table is an indexed container of entries, each with a text string and optional binary data.
-        Instead of repeating strings in every packet, the engine stores them once in a table and references them by index. For example:
+        Instead of repeating strings in every packet, the server stores them once in a table and references them by index. For example:
       </p>
       <ul>
         <li>{code('userinfo')}: names and Steam IDs of the players.</li>
@@ -104,7 +105,7 @@ export const HELP_TEXTS = {
     <>
       <p>Facts about the recording and the parser:</p>
       <ul>
-        <li><strong>Recording</strong> and <strong>Build</strong>: the map, the server and the game version, from the file header ({code('DEM_FileHeader')}).</li>
+        <li><strong>Recording</strong> and <strong>Build</strong>: the map, the client and the game version, from the file header ({code('DEM_FileHeader')}).</li>
         <li><strong>Server</strong>: the tick interval and the limits, from {code('svc_ServerInfo')}.</li>
         <li><strong>Parser State</strong>: what the parser holds now, such as classes, {tab('entities')} and {tab('stringTables')}.</li>
       </ul>
