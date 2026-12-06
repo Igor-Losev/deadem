@@ -1,5 +1,7 @@
 /** @import BitReader from '../core/BitReader.js' */
 
+/** @import FieldPathRegistry from '../data/fields/path/FieldPathRegistry.js' */
+
 import FieldPathOperation from '../data/enums/FieldPathOperation.js';
 
 import FieldPathBuilder from '../data/fields/path/FieldPathBuilder.js';
@@ -29,14 +31,15 @@ class FieldPathExtractor {
 
     /**
      * @public
+     * @param {FieldPathRegistry} fieldPathRegistry
      * @returns {Array<number>}
      */
-    allIds() {
+    allIds(fieldPathRegistry) {
         const bitReader = this._bitReader;
         const builder = this._fieldPathBuilder;
         const ids = this._ids;
 
-        builder.reset();
+        builder.reset(fieldPathRegistry);
 
         let count = 0;
 

@@ -1,17 +1,11 @@
 /** @import FieldPath from './FieldPath.js' */
-
-import FieldPathTrie from './FieldPathTrie.js';
+/** @import FieldPathRegistry from './FieldPathRegistry.js' */
+/** @import FieldPathTrie from './FieldPathTrie.js' */
 
 const MAX_LENGTH = 7;
 
-/** @type {Array<FieldPath>} */
-const paths = [ ];
-
-const root = new FieldPathTrie();
-const initial = root.descend(-1);
-
 /**
- * Builds {@link FieldPath} instances over a trie of every path ever seen.
+ * Builds a {@link FieldPath} step by step over the trie of a {@link FieldPathRegistry}.
  */
 class FieldPathBuilder {
     /**
@@ -19,64 +13,10 @@ class FieldPathBuilder {
      * @constructor
      */
     constructor() {
-        /** @private */
-        this._node = initial;
-    }
-
-    /**
-     * Returns the cached {@link FieldPath} for the given path, creating it on miss.
-     *
-     * @public
-     * @static
-     * @param {Array<number>} path
-     * @returns {FieldPath}
-     */
-    static build(path) {
-        return FieldPathBuilder.register(root.reach(path));
-    }
-
-    /**
-     * Returns the cached {@link FieldPath} with the given id.
-     *
-     * @public
-     * @static
-     * @param {number} id
-     * @returns {FieldPath}
-     */
-    static getById(id) {
-        return paths[id];
-    }
-
-    /**
-     * Returns the trie node of the given path, creating missing nodes.
-     *
-     * @public
-     * @static
-     * @param {Array<number>} path
-     * @returns {FieldPathTrie}
-     */
-    static reach(path) {
-        return root.reach(path);
-    }
-
-    /**
-     * Returns the {@link FieldPath} of the given node, creating it on miss.
-     *
-     * @public
-     * @static
-     * @param {FieldPathTrie} node
-     * @returns {FieldPath}
-     */
-    static register(node) {
-        if (node.fieldPath !== null) {
-            return node.fieldPath;
-        }
-
-        const fieldPath = node.resolve(paths.length);
-
-        paths.push(fieldPath);
-
-        return fieldPath;
+        /** @private @type {FieldPathRegistry} */
+        this._registry = /** @type {*} */ (null);
+        /** @private @type {FieldPathTrie} */
+        this._node = /** @type {*} */ (null);
     }
 
     /**
@@ -107,7 +47,7 @@ class FieldPathBuilder {
 
         path[index] += value;
 
-        this._node = root.reach(path);
+        this._node = this._registry.reach(path);
     }
 
     /**
@@ -117,7 +57,7 @@ class FieldPathBuilder {
      * @returns {FieldPath}
      */
     build() {
-        return this._node.fieldPath !== null ? this._node.fieldPath : FieldPathBuilder.register(this._node);
+        return this._node.fieldPath !== null ? this._node.fieldPath : this._registry.register(this._node);
     }
 
     /**
@@ -159,12 +99,14 @@ class FieldPathBuilder {
     }
 
     /**
-     * Resets the builder to its initial state.
+     * Moves the builder to the initial node of the given registry.
      *
      * @public
+     * @param {FieldPathRegistry} registry
      */
-    reset() {
-        this._node = initial;
+    reset(registry) {
+        this._registry = registry;
+        this._node = registry.initial;
     }
 
     /**
@@ -185,7 +127,7 @@ class FieldPathBuilder {
 
         path[index] = value;
 
-        this._node = root.reach(path);
+        this._node = this._registry.reach(path);
     }
 }
 

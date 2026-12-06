@@ -6,7 +6,6 @@ import EntityMutationBatch from '../src/data/entity/EntityMutationBatch.js';
 import EntityMutationEvent from '../src/data/entity/EntityMutationEvent.js';
 import Serializer from '../src/data/fields/Serializer.js';
 import FieldDefinition from '../src/data/fields/FieldDefinition.js';
-import FieldPathBuilder from '../src/data/fields/path/FieldPathBuilder.js';
 import FieldDecoder from '../src/data/fields/decoding/FieldDecoder.js';
 import FieldStorageDescriptor from '../src/data/fields/decoding/FieldStorageDescriptor.js';
 
@@ -43,8 +42,12 @@ function createEntity(clazz, index = 1) {
     return new Entity(index, 1, clazz);
 }
 
+function update(entity, path, value) {
+    entity.updateByFieldPathId(entity.class.serializer.fieldPathRegistry.build(path).id, value);
+}
+
 function populate(entity) {
-    const set = (path, value) => entity.updateByFieldPathId(FieldPathBuilder.build(path).id, value);
+    const set = (path, value) => update(entity, path, value);
 
     set([ 0 ], 100.5);
     set([ 1 ], -7);
@@ -85,7 +88,7 @@ describe('Entity read API', () => {
 
         populate(a);
 
-        b.updateByFieldPathId(FieldPathBuilder.build([ 0 ]).id, 5);
+        update(b, [ 0 ], 5);
 
         expect(b.getField('m_iScore')).toBeUndefined();
         expect(a.getField('m_doesNotExist')).toBeUndefined();
@@ -97,7 +100,7 @@ describe('Entity read API', () => {
         const b = createEntity(clazz, 2);
 
         populate(a);
-        b.updateByFieldPathId(FieldPathBuilder.build([ 0 ]).id, 5);
+        update(b, [ 0 ], 5);
 
         expect(a.hasField('m_iScore')).toBe(true);
         expect(b.hasField('m_iScore')).toBe(false);
@@ -108,7 +111,7 @@ describe('Entity read API', () => {
         const clazz = createClass();
         const entity = createEntity(clazz);
 
-        entity.updateByFieldPathId(FieldPathBuilder.build([ 0 ]).id, 1);
+        update(entity, [ 0 ], 1);
 
         const before = clazz.layout.getMetas().length;
 
@@ -198,7 +201,7 @@ describe('Entity.getField', () => {
 
     function createArrayEntity() {
         const entity = new Entity(1, 1, buildClass());
-        const set = (path, value) => entity.updateByFieldPathId(FieldPathBuilder.build(path).id, value);
+        const set = (path, value) => update(entity, path, value);
 
         set([ 0 ], 3); set([ 0, 0 ], 100); set([ 0, 1 ], 200); set([ 0, 2 ], 300);
         set([ 1 ], 2); set([ 1, 0, 0 ], 1); set([ 1, 0, 1 ], 7); set([ 1, 1, 0 ], 2); set([ 1, 1, 1 ], 8);
@@ -348,12 +351,17 @@ describe('EntityMutationEvent', () => {
     }
 
     test('getChanges resolves names into values in-order, no-args returns full delta', () => {
-        const fp1 = FieldPathBuilder.build([ 1 ]);
-        const fp2 = FieldPathBuilder.build([ 2 ]);
-        const names = new Map([ [ fp1.id, 'm_flHealth' ], [ fp2.id, 'm_iScore' ] ]);
+        const names = new Map();
+        const entity = createEventEntity(names);
+
+        const fp1 = entity.class.serializer.fieldPathRegistry.build([ 1 ]);
+        const fp2 = entity.class.serializer.fieldPathRegistry.build([ 2 ]);
+
+        names.set(fp1.id, 'm_flHealth');
+        names.set(fp2.id, 'm_iScore');
 
         const batch = new EntityMutationBatch(Uint32Array.of(fp1.id, fp2.id), [ 123, 'abc' ]);
-        const event = new EntityMutationEvent(EntityOperation.UPDATE, createEventEntity(names), batch);
+        const event = new EntityMutationEvent(EntityOperation.UPDATE, entity, batch);
 
         expect(event.getChanges()).toEqual({ m_flHealth: 123, m_iScore: 'abc' });
         expect(event.getChanges()).toBe(event.getChanges());
@@ -365,11 +373,13 @@ describe('EntityMutationEvent', () => {
     });
 
     test('mutations reconstructs field-path/value pairs', () => {
-        const fp1 = FieldPathBuilder.build([ 1 ]);
-        const fp2 = FieldPathBuilder.build([ 2 ]);
+        const entity = createEventEntity();
+
+        const fp1 = entity.class.serializer.fieldPathRegistry.build([ 1 ]);
+        const fp2 = entity.class.serializer.fieldPathRegistry.build([ 2 ]);
 
         const batch = new EntityMutationBatch(Uint32Array.of(fp1.id, fp2.id), [ 123, 'abc' ]);
-        const event = new EntityMutationEvent(EntityOperation.UPDATE, createEventEntity(), batch);
+        const event = new EntityMutationEvent(EntityOperation.UPDATE, entity, batch);
 
         const mutations = event.mutations;
 
@@ -402,8 +412,8 @@ describe('Variable collection length bounds', () => {
 
         const entity = new Entity(1, 1, new Class(1, 'CContainer', serializer));
 
-        entity.updateByFieldPathId(FieldPathBuilder.build([ 0 ]).id, 0xFFFFFFFF);
-        entity.updateByFieldPathId(FieldPathBuilder.build([ 1 ]).id, 0xFFFFFFFF);
+        update(entity, [ 0 ], 0xFFFFFFFF);
+        update(entity, [ 1 ], 0xFFFFFFFF);
 
         expect(() => entity.getField('m_vecNums')).toThrow('exceeds maximum');
         expect(() => entity.getField('m_vecItems')).toThrow('exceeds maximum');

@@ -15,7 +15,7 @@ import FieldModel from '../enums/FieldModel.js';
 
 import Field from './Field.js';
 import FieldAccessor from './FieldAccessor.js';
-import FieldPathBuilder from './path/FieldPathBuilder.js';
+import FieldPathRegistry from './path/FieldPathRegistry.js';
 import SerializerKey from './SerializerKey.js';
 
 const ELEMENT_INDEX_LENGTH = 4;
@@ -39,6 +39,8 @@ class Serializer {
         this._fields = fields;
 
         /** @private */
+        this._fieldPathRegistry = new FieldPathRegistry();
+        /** @private */
         this._layout = new EntityStateLayout(this);
 
         /** @private @type {Array<FieldDecoderFn|null>} */
@@ -55,6 +57,15 @@ class Serializer {
      */
     get key() {
         return this._key;
+    }
+
+    /**
+     * @internal
+     * @public
+     * @returns {FieldPathRegistry}
+     */
+    get fieldPathRegistry() {
+        return this._fieldPathRegistry;
     }
 
     /**
@@ -148,7 +159,7 @@ class Serializer {
             return cached;
         }
 
-        return this.getDecoderForFieldPath(FieldPathBuilder.getById(fieldPathId));
+        return this.getDecoderForFieldPath(this._fieldPathRegistry.getById(fieldPathId));
     }
 
     /**
@@ -192,7 +203,7 @@ class Serializer {
             return cached;
         }
 
-        return this.getDefinitionForFieldPath(FieldPathBuilder.getById(fieldPathId));
+        return this.getDefinitionForFieldPath(this._fieldPathRegistry.getById(fieldPathId));
     }
 
     /**
@@ -230,7 +241,7 @@ class Serializer {
             segments = segments.slice(field.segments.length);
 
             if (segments.length === 0) {
-                return new FieldAccessor(field, FieldPathBuilder.reach(path));
+                return new FieldAccessor(field, this._fieldPathRegistry, this._fieldPathRegistry.reach(path));
             }
 
             switch (field.model) {
@@ -240,7 +251,7 @@ class Serializer {
                         return null;
                     }
 
-                    return new FieldAccessor(field, FieldPathBuilder.reach(path), parseInt(segments[0], 10));
+                    return new FieldAccessor(field, this._fieldPathRegistry, this._fieldPathRegistry.reach(path), parseInt(segments[0], 10));
                 }
                 case FieldModel.TABLE_VARIABLE: {
                     if (!Serializer.getIsElementIndex(segments[0])) {
@@ -252,7 +263,7 @@ class Serializer {
                     segments = segments.slice(1);
 
                     if (segments.length === 0) {
-                        return new FieldAccessor(field, FieldPathBuilder.reach(path), elementIndex);
+                        return new FieldAccessor(field, this._fieldPathRegistry, this._fieldPathRegistry.reach(path), elementIndex);
                     }
 
                     path.push(elementIndex);
@@ -300,7 +311,7 @@ class Serializer {
      * @returns {{ collection: number, index: number }|null} The length field path id of the collection and the element index, or null.
      */
     getCollectionElementForFieldPathId(fieldPathId) {
-        const path = FieldPathBuilder.getById(fieldPathId).path;
+        const path = this._fieldPathRegistry.getById(fieldPathId).path;
 
         /** @type {Serializer} */
         let serializer = this;
@@ -312,9 +323,9 @@ class Serializer {
 
             switch (field.model) {
                 case FieldModel.ARRAY_VARIABLE:
-                    return { collection: FieldPathBuilder.build(path.slice(0, i + 1)).id, index: path[i + 1] };
+                    return { collection: this._fieldPathRegistry.build(path.slice(0, i + 1)).id, index: path[i + 1] };
                 case FieldModel.TABLE_VARIABLE: {
-                    element = { collection: FieldPathBuilder.build(path.slice(0, i + 1)).id, index: path[i + 1] };
+                    element = { collection: this._fieldPathRegistry.build(path.slice(0, i + 1)).id, index: path[i + 1] };
 
                     serializer = /** @type {FieldTableVariable} */ (field).serializer;
 
@@ -351,7 +362,7 @@ class Serializer {
      * @returns {boolean}
      */
     getIsContainerForFieldPathId(fieldPathId) {
-        const fieldPath = FieldPathBuilder.getById(fieldPathId);
+        const fieldPath = this._fieldPathRegistry.getById(fieldPathId);
 
         const field = this._fields[fieldPath.get(0)];
 
@@ -396,7 +407,7 @@ class Serializer {
             return cached;
         }
 
-        return this.getNameForFieldPath(FieldPathBuilder.getById(fieldPathId));
+        return this.getNameForFieldPath(this._fieldPathRegistry.getById(fieldPathId));
     }
 
     /**
@@ -421,7 +432,7 @@ class Serializer {
      * @returns {FieldStorageDescriptor}
      */
     getStorageForFieldPathId(fieldPathId) {
-        return this.getStorageForFieldPath(FieldPathBuilder.getById(fieldPathId));
+        return this.getStorageForFieldPath(this._fieldPathRegistry.getById(fieldPathId));
     }
 
     /**

@@ -1,9 +1,8 @@
 /** @import FieldPath from './path/FieldPath.js' */
+/** @import FieldPathRegistry from './path/FieldPathRegistry.js' */
 /** @import FieldPathTrie from './path/FieldPathTrie.js' */
 
 import Assert from '../../core/Assert.js';
-
-import FieldPathBuilder from './path/FieldPathBuilder.js';
 
 /**
  * Stateful cursor that combines a path trie node with a raw value reader.
@@ -15,13 +14,16 @@ class FieldExtractor {
      * @public
      * @constructor
      * @param {(fieldPath: FieldPath) => *} readField
+     * @param {FieldPathRegistry} fieldPathRegistry
      * @param {FieldPathTrie} node
      */
-    constructor(readField, node) {
+    constructor(readField, fieldPathRegistry, node) {
         Assert.isTrue(typeof readField === 'function');
 
         /** @private */
         this._readField = readField;
+        /** @private */
+        this._fieldPathRegistry = fieldPathRegistry;
         /** @private */
         this._node = node;
     }
@@ -69,7 +71,7 @@ class FieldExtractor {
      * @returns {*}
      */
     read() {
-        return this._readField(FieldPathBuilder.register(this._node));
+        return this._readField(this._fieldPathRegistry.register(this._node));
     }
 }
 

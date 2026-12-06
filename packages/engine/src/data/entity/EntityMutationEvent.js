@@ -2,8 +2,6 @@
 
 /** @import Entity from './Entity.js' */
 
-import FieldPathBuilder from '../fields/path/FieldPathBuilder.js';
-
 import EntityMutation from './EntityMutation.js';
 import EntityMutationBatch from './EntityMutationBatch.js';
 
@@ -66,9 +64,10 @@ class EntityMutationEvent {
 
         const batch = this._batch;
         const mutations = new Array(batch.length);
+        const fieldPathRegistry = this._entity.class.serializer.fieldPathRegistry;
 
         for (let i = 0; i < batch.length; i++) {
-            mutations[i] = new EntityMutation(FieldPathBuilder.getById(batch.ids[i]), batch.values[i]);
+            mutations[i] = new EntityMutation(fieldPathRegistry.getById(batch.ids[i]), batch.values[i]);
         }
 
         this._mutations = mutations;

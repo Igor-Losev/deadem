@@ -44,7 +44,7 @@ class EntityMutationExtractor {
     all() {
         const serializer = /** @type {Serializer} */ (this._serializer);
 
-        const fieldPathIds = this._fieldPathExtractor.allIds();
+        const fieldPathIds = this._fieldPathExtractor.allIds(serializer.fieldPathRegistry);
 
         const ids = new Uint32Array(fieldPathIds.length);
         const values = new Array(fieldPathIds.length);
@@ -72,7 +72,7 @@ class EntityMutationExtractor {
     applyTo(entity) {
         const serializer = /** @type {Serializer} */ (this._serializer);
 
-        const ids = this._fieldPathExtractor.allIds();
+        const ids = this._fieldPathExtractor.allIds(serializer.fieldPathRegistry);
 
         for (let i = 0; i < ids.length; i++) {
             entity.updateByFieldPathId(ids[i], serializer.getDecoderForFieldPathId(ids[i])(this._bitReader));
@@ -93,7 +93,7 @@ class EntityMutationExtractor {
     skip() {
         const serializer = /** @type {Serializer} */ (this._serializer);
 
-        const ids = this._fieldPathExtractor.allIds();
+        const ids = this._fieldPathExtractor.allIds(serializer.fieldPathRegistry);
 
         for (let i = 0; i < ids.length; i++) {
             const decoder = serializer.getDecoderForFieldPathId(ids[i]);
