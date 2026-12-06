@@ -1,10 +1,9 @@
+/** @import EntityStateLayout from './entity/EntityStateLayout.js' */
 /** @import FieldAccessor from './fields/FieldAccessor.js' */
 
 import Assert from '../core/Assert.js';
 
 import Serializer from './fields/Serializer.js';
-
-import EntityStateLayout from './entity/EntityStateLayout.js';
 
 class Class {
     /**
@@ -28,7 +27,7 @@ class Class {
         /** @private */
         this._accessors = new Map();
         /** @private */
-        this._layout = new EntityStateLayout(serializer);
+        this._layout = serializer.layout;
     }
 
     /**

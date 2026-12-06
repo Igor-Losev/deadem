@@ -3,7 +3,7 @@
 /** @import Entity from '../data/entity/Entity.js' */
 
 /** @import Serializer from '../data/fields/Serializer.js' */
-/** @import { FieldDecoderFn } from '../data/fields/decoding/FieldDecoder.js' */
+/** @import FieldPath from '../data/fields/path/FieldPath.js' */
 
 import EntityMutationBatch from '../data/entity/EntityMutationBatch.js';
 
@@ -44,16 +44,20 @@ class EntityMutationExtractor {
     all() {
         const serializer = /** @type {Serializer} */ (this._serializer);
 
-        const fieldPathIds = this._fieldPathExtractor.allIds();
+        const nodes = this._fieldPathExtractor.all(serializer.fieldPathRegistry);
 
-        const ids = new Uint32Array(fieldPathIds.length);
-        const values = new Array(fieldPathIds.length);
+        const ids = new Uint32Array(nodes.length);
+        const values = new Array(nodes.length);
 
-        for (let i = 0; i < fieldPathIds.length; i++) {
-            const id = fieldPathIds[i];
+        for (let i = 0; i < nodes.length; i++) {
+            const node = nodes[i];
 
-            ids[i] = id;
-            values[i] = serializer.getDecoderForFieldPathId(id)(this._bitReader);
+            if (node.decoder === null) {
+                serializer.resolve(node);
+            }
+
+            ids[i] = /** @type {FieldPath} */ (node.fieldPath).id;
+            values[i] = node.decoder(this._bitReader);
         }
 
         if (this._bitReader.getUnreadCount() < 0) {
@@ -72,10 +76,16 @@ class EntityMutationExtractor {
     applyTo(entity) {
         const serializer = /** @type {Serializer} */ (this._serializer);
 
-        const ids = this._fieldPathExtractor.allIds();
+        const nodes = this._fieldPathExtractor.all(serializer.fieldPathRegistry);
 
-        for (let i = 0; i < ids.length; i++) {
-            entity.updateByFieldPathId(ids[i], serializer.getDecoderForFieldPathId(ids[i])(this._bitReader));
+        for (let i = 0; i < nodes.length; i++) {
+            const node = nodes[i];
+
+            if (node.meta === null) {
+                entity.class.layout.resolve(node);
+            }
+
+            entity.updateByMeta(node.meta, node.decoder(this._bitReader));
         }
 
         if (this._bitReader.getUnreadCount() < 0) {
@@ -93,12 +103,16 @@ class EntityMutationExtractor {
     skip() {
         const serializer = /** @type {Serializer} */ (this._serializer);
 
-        const ids = this._fieldPathExtractor.allIds();
+        const nodes = this._fieldPathExtractor.all(serializer.fieldPathRegistry);
 
-        for (let i = 0; i < ids.length; i++) {
-            const decoder = serializer.getDecoderForFieldPathId(ids[i]);
+        for (let i = 0; i < nodes.length; i++) {
+            const node = nodes[i];
 
-            decoder(this._bitReader);
+            if (node.decoder === null) {
+                serializer.resolve(node);
+            }
+
+            node.decoder(this._bitReader);
         }
 
         if (this._bitReader.getUnreadCount() < 0) {

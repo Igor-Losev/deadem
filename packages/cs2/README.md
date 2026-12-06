@@ -142,10 +142,10 @@ Cutter:
 
 | Configuration | Ticks/sec | MB/sec | 30-min replay, sec | Max RSS, MB |
 | --- | --- | --- | --- | --- |
-| Everything | 30 600 | 58 | ~3.76 | 161 |
-| Chat only | 113 229 | 216 | ~1.02 | 196 |
-| Player controllers only | 84 756 | 161 | ~1.36 | 196 |
-| User commands only | 53 963 | 103 | ~2.13 | 145 |
+| Everything | 32 492 | 62 | ~3.55 | 236 |
+| Chat only | 153 302 | 292 | ~0.75 | 329 |
+| Player controllers only | 93 032 | 177 | ~1.24 | 256 |
+| User commands only | 56 737 | 108 | ~2.03 | 218 |
 
 ```js
 // Everything
@@ -161,7 +161,7 @@ new ParserConfiguration({ messagePacketTypes: [ MessagePacketType.SVC_PACKET_ENT
 new ParserConfiguration({ messagePacketTypes: [ MessagePacketType.SVC_USER_COMMANDS ] })
 ```
 
-Measured with [`000_benchmark.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-cs2/scripts/000_benchmark.js) on Node.js v22.14.0. Filters and speed tips are in the [engine documentation](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/README.md#performance).
+Measured with [`000_benchmark.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-cs2/scripts/000_benchmark.js) on Node.js v26.14.0. Filters, speed and memory tips are in the [engine documentation](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/README.md#performance).
 
 ## License
 

@@ -1,11 +1,11 @@
 /** @import FieldPath from './path/FieldPath.js' */
+/** @import FieldPathRegistry from './path/FieldPathRegistry.js' */
+/** @import FieldPathTrie from './path/FieldPathTrie.js' */
 
 import Assert from '../../core/Assert.js';
 
-import FieldPathBuilder from './path/FieldPathBuilder.js';
-
 /**
- * Stateful cursor that combines a path builder with a raw value reader.
+ * Stateful cursor that combines a path trie node with a raw value reader.
  * Each {@link Field} receives one extractor positioned at its own base slot
  * and navigates deeper through {@link #enter} / {@link #exit}.
  */
@@ -14,22 +14,18 @@ class FieldExtractor {
      * @public
      * @constructor
      * @param {(fieldPath: FieldPath) => *} readField
-     * @param {Array<number>} basePath
+     * @param {FieldPathRegistry} fieldPathRegistry
+     * @param {FieldPathTrie} node
      */
-    constructor(readField, basePath) {
+    constructor(readField, fieldPathRegistry, node) {
         Assert.isTrue(typeof readField === 'function');
-        Assert.isTrue(Array.isArray(basePath) && basePath.length > 0);
 
         /** @private */
         this._readField = readField;
         /** @private */
-        this._builder = new FieldPathBuilder();
-
-        this._builder.set(basePath[0], 0);
-
-        for (let i = 1; i < basePath.length; i++) {
-            this._builder.push(basePath[i]);
-        }
+        this._fieldPathRegistry = fieldPathRegistry;
+        /** @private */
+        this._node = node;
     }
 
     /**
@@ -56,7 +52,7 @@ class FieldExtractor {
      * @param {number} index
      */
     enter(index) {
-        this._builder.push(index);
+        this._node = this._node.descend(index);
     }
 
     /**
@@ -65,17 +61,17 @@ class FieldExtractor {
      * @public
      */
     exit() {
-        this._builder.drop(1);
+        this._node = this._node.parent;
     }
 
     /**
-     * Reads the value at the current builder position.
+     * Reads the value at the current node.
      *
      * @public
      * @returns {*}
      */
     read() {
-        return this._readField(this._builder.build());
+        return this._readField(this._fieldPathRegistry.register(this._node));
     }
 }
 

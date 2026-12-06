@@ -170,35 +170,30 @@ class BitReader {
      * @returns {number}
      */
     readBitsAsUInt(n) {
-        const totalBits = this._pBit + n;
+        const end = this._pBit + n;
 
-        let raw;
+        let value = this._buffer[this._pByte] >>> this._pBit;
 
-        if (totalBits <= 8) {
-            raw = this._buffer[this._pByte];
-        } else if (totalBits <= 16) {
-            raw = this._buffer[this._pByte] | (this._buffer[this._pByte + 1] << 8);
-        } else if (totalBits <= 24) {
-            raw = this._buffer[this._pByte] | (this._buffer[this._pByte + 1] << 8) | (this._buffer[this._pByte + 2] << 16);
-        } else if (totalBits <= 32) {
-            raw = (this._buffer[this._pByte] | (this._buffer[this._pByte + 1] << 8) | (this._buffer[this._pByte + 2] << 16) | (this._buffer[this._pByte + 3] << 24)) >>> 0;
-        } else {
-            const lo = (this._buffer[this._pByte] | (this._buffer[this._pByte + 1] << 8) | (this._buffer[this._pByte + 2] << 16) | (this._buffer[this._pByte + 3] << 24)) >>> 0;
-            const hi = this._buffer[this._pByte + 4];
-            const pBit = this._pBit;
-
-            this._pByte += totalBits >>> 3;
-            this._pBit = totalBits & 7;
-
-            return (((lo >>> pBit) | (hi << (32 - pBit))) & ((1 << n) - 1)) >>> 0;
+        if (end > 8) {
+            value |= this._buffer[this._pByte + 1] << (8 - this._pBit);
         }
 
-        const pBit = this._pBit;
+        if (end > 16) {
+            value |= this._buffer[this._pByte + 2] << (16 - this._pBit);
+        }
 
-        this._pByte += totalBits >>> 3;
-        this._pBit = totalBits & 7;
+        if (end > 24) {
+            value |= this._buffer[this._pByte + 3] << (24 - this._pBit);
+        }
 
-        return ((raw >>> pBit) & ((1 << n) - 1)) >>> 0;
+        if (end > 32) {
+            value |= this._buffer[this._pByte + 4] << (32 - this._pBit);
+        }
+
+        this._pByte += end >>> 3;
+        this._pBit = end & 7;
+
+        return (value & ((1 << n) - 1)) >>> 0;
     }
 
     /**

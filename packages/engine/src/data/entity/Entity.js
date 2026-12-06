@@ -155,14 +155,14 @@ class Entity {
     /**
      * Reads a field by its flattened name. Returns a scalar, a fully
      * reconstructed array, or a plain object for a struct. Nested names
-     * like `'m_vecImbuements.0000.m_vecImbuedAbilities'` drill in. Returns
-     * `undefined` when the name does not resolve.
+     * like `'m_PlayerDataGlobal.m_vecImbuements.0000.m_vecImbuedAbilities'`
+     * drill in. Returns `undefined` when the name does not resolve.
      *
-     *     'm_flHealth'
-     *     'm_vecAbilities'                                        // full array
-     *     'm_vecAbilities.0000'                                   // single element
+     *     'm_iHealth'
+     *     'm_CCitadelAbilityComponent.m_vecAbilities'             // full array
+     *     'm_CCitadelAbilityComponent.m_vecAbilities.0000'        // single element
      *     'CBodyComponent.m_skeletonInstance.m_vecOrigin.m_vecX'  // drill into fixed table
-     *     'm_vecState.0000.m_bits'                                // drill into struct element
+     *     'm_vecFOWEntities.0000.m_nHealthPercent'                // drill into struct element
      *
      * Arrays are not guaranteed to be contiguous — indices with no data
      * appear as `undefined` in the reconstructed array. For example,
@@ -173,17 +173,17 @@ class Entity {
      * remaining cost depends on how many elements are read. Rough numbers
      * from a 556 MB Deadlock replay:
      *
-     *     'm_iHealth'                                            | scalar .......... ~0.08 µs
-     *     'm_iszPlayerName'                                      | string .......... ~0.07 µs
-     *     'CBodyComponent.m_skeletonInstance.m_vecOrigin.m_vecX' | nested .......... ~0.09 µs
-     *     'm_vecAbilities.0000'                                  | indexed ......... ~0.11 µs
-     *     'm_vecAbilities'                                       | 16 × scalar ..... ~0.96 µs
-     *     'm_vecFOWEntities.0000'                                | 8  × scalar ..... ~0.71 µs
-     *     'm_vecFOWEntities'                                     | 121 × 8 fields .. ~88   µs
+     *     'm_iHealth'                                            | scalar ........... ~0.02 µs
+     *     'm_iszPlayerName'                                      | string ........... ~0.03 µs
+     *     'CBodyComponent.m_skeletonInstance.m_vecOrigin.m_vecX' | nested ........... ~0.02 µs
+     *     'm_CCitadelAbilityComponent.m_vecAbilities.0000'       | indexed .......... ~0.02 µs
+     *     'm_CCitadelAbilityComponent.m_vecAbilities'            | 27 × scalar ...... ~0.36 µs
+     *     'm_vecFOWEntities.0000'                                | 12 × scalar ...... ~0.26 µs
+     *     'm_vecFOWEntities'                                     | 121 × 12 fields .. ~33   µs
      *
      * A full array read unpacks every element — N leaf reads. For a large
-     * nested structure like `'m_vecFOWEntities'` (121 elements × 8 fields),
-     * that is 968 leaf reads and ~88 µs. Calling this every tick adds up.
+     * nested structure like `'m_vecFOWEntities'` (121 elements × 12 fields),
+     * that is 1452 leaf reads and ~33 µs. Calling this every tick adds up.
      * Throttle such calls.
      *
      * @public
@@ -370,8 +370,16 @@ class Entity {
      * @param {*} value
      */
     updateByFieldPathId(fieldPathId, value) {
-        const meta = this._class.layout.peekOrAssign(fieldPathId);
+        this.updateByMeta(this._class.layout.peekOrAssign(fieldPathId), value);
+    }
 
+    /**
+     * @internal
+     * @public
+     * @param {EntityFieldMeta} meta
+     * @param {*} value
+     */
+    updateByMeta(meta, value) {
         // The server sends only the new length of a shrinking collection,
         // the fields of the removed elements have to be dropped here.
         if (meta.elements !== null && this._getIsPresent(meta) && value < this._read(meta)) {
@@ -416,11 +424,11 @@ class Entity {
                 this._state.misc = new Map();
             }
 
-            this._state.misc.set(fieldPathId, value);
+            this._state.misc.set(meta.id, value);
         }
 
         if (this._changed !== null) {
-            this._changed.add(fieldPathId);
+            this._changed.add(meta.id);
         }
     }
 

@@ -1,5 +1,7 @@
 /** @import Field from './Field.js' */
 /** @import FieldPath from './path/FieldPath.js' */
+/** @import FieldPathRegistry from './path/FieldPathRegistry.js' */
+/** @import FieldPathTrie from './path/FieldPathTrie.js' */
 
 import FieldExtractor from './FieldExtractor.js';
 
@@ -12,14 +14,19 @@ class FieldAccessor {
      * @public
      * @constructor
      * @param {Field} field
-     * @param {FieldPath} fieldPath
+     * @param {FieldPathRegistry} fieldPathRegistry
+     * @param {FieldPathTrie} node
      * @param {number|null} [elementIndex=null]
      */
-    constructor(field, fieldPath, elementIndex = null) {
+    constructor(field, fieldPathRegistry, node, elementIndex = null) {
         /** @private */
         this._field = field;
         /** @private */
-        this._fieldPath = fieldPath;
+        this._fieldPathRegistry = fieldPathRegistry;
+        /** @private */
+        this._node = node;
+        /** @private */
+        this._fieldPath = fieldPathRegistry.register(node);
         /** @private */
         this._elementIndex = elementIndex;
     }
@@ -50,7 +57,7 @@ class FieldAccessor {
      * @returns {*}
      */
     read(readField) {
-        const extractor = new FieldExtractor(readField, this._fieldPath.path);
+        const extractor = new FieldExtractor(readField, this._fieldPathRegistry, this._node);
 
         if (this._elementIndex !== null) {
             return this._field.unpackElement(extractor, this._elementIndex);

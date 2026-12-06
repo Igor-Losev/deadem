@@ -1,49 +1,67 @@
 import { describe, expect, test } from 'vitest';
 
 import FieldPathBuilder from '../src/data/fields/path/FieldPathBuilder.js';
+import FieldPathRegistry from '../src/data/fields/path/FieldPathRegistry.js';
 
-describe('FieldPathBuilder.build()', () => {
-    const p1 = [ 1 ];
-    const p2 = [ 3, 3000, 40000, 0, 4 ];
-    const p3 = [ 0, 100, 2000, 30000, 2000, 1000, 0 ];
+function start(registry, path) {
+    const builder = new FieldPathBuilder();
 
-    const fp1 = FieldPathBuilder.build(p1);
-    const fp2 = FieldPathBuilder.build(p2);
-    const fp3 = FieldPathBuilder.build(p3);
+    builder.reset(registry);
+    builder.drop(1);
 
-    test('It should return same FieldPath instances for same paths', () => {
-        expect(FieldPathBuilder.build(p1)).toBe(fp1);
-        expect(FieldPathBuilder.build(p2)).toBe(fp2);
-        expect(FieldPathBuilder.build(p3)).toBe(fp3);
-    });
-});
+    for (let i = 0; i < path.length; i++) {
+        builder.push(path[i]);
+    }
 
-describe('FieldPathBuilder caching', () => {
-    test('It should cache single-element paths', () => {
-        const a = FieldPathBuilder.build([ 999 ]);
-        const b = FieldPathBuilder.build([ 999 ]);
+    return builder;
+}
 
-        expect(a).toBe(b);
-    });
+describe('FieldPathBuilder.add()', () => {
+    const registry = new FieldPathRegistry();
 
-    test('It should cache two-element paths', () => {
-        const a = FieldPathBuilder.build([ 11, 22 ]);
-        const b = FieldPathBuilder.build([ 11, 22 ]);
+    test('It should add to the last element without an index', () => {
+        const builder = start(registry, [ 3, 1, 4 ]);
 
-        expect(a).toBe(b);
+        builder.add(2);
+
+        expect(builder.node).toBe(registry.reach([ 3, 1, 6 ]));
     });
 
-    test('It should distinguish different paths', () => {
-        const a = FieldPathBuilder.build([ 100 ]);
-        const b = FieldPathBuilder.build([ 101 ]);
+    test('It should add to the first, a middle and the last element by index', () => {
+        const cases = [
+            [ 0, [ 8, 1, 4, 1 ] ],
+            [ 2, [ 3, 1, 9, 1 ] ],
+            [ 3, [ 3, 1, 4, 6 ] ]
+        ];
 
-        expect(a).not.toBe(b);
+        for (const [ index, expected ] of cases) {
+            const builder = start(registry, [ 3, 1, 4, 1 ]);
+
+            builder.add(5, index);
+
+            expect(builder.node).toBe(registry.reach(expected));
+        }
     });
 
-    test('It should distinguish paths of different lengths', () => {
-        const a = FieldPathBuilder.build([ 7 ]);
-        const b = FieldPathBuilder.build([ 7, 0 ]);
+    test('It should add to the element of a one-element path by index', () => {
+        const builder = start(registry, [ 7 ]);
 
-        expect(a).not.toBe(b);
+        builder.add(1, 0);
+
+        expect(builder.node).toBe(registry.reach([ 8 ]));
+    });
+
+    test('It should reject indexes outside the path', () => {
+        const builder = start(registry, [ 3, 1 ]);
+
+        expect(() => builder.add(1, -1)).toThrow('out of range');
+        expect(() => builder.add(1, 2)).toThrow('out of range');
+        expect(builder.node).toBe(registry.reach([ 3, 1 ]));
+    });
+
+    test('It should reject adding to an empty path', () => {
+        const builder = start(registry, [ ]);
+
+        expect(() => builder.add(1)).toThrow('path is empty');
     });
 });
