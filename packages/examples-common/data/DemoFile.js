@@ -131,6 +131,7 @@ class DemoFile {
     static get DEADLOCK_REPLAY_100576291() { return deadlockReplay100576291; }
     static get DEADLOCK_REPLAY_112633589() { return deadlockReplay112633589; }
     static get DEADLOCK_REPLAY_143765824() { return deadlockReplay143765824; }
+    static get DEADLOCK_REPLAY_147726071() { return deadlockReplay147726071; }
     static get DEADLOCK_BROADCAST_38625795() { return deadlockBroadcast38625795; }
 
     // === DOTA2 ===
@@ -222,6 +223,11 @@ const deadlockReplay143765824 = new DemoFile(DemoSource.REPLAY, 143765824, Game.
     date: '2026-11-25',
     size: 608211268,
     match: { team1: 'Leviathan', team2: 'Buff Enjoyers', event: 'Deadlock Night Shift EU', mapNumber: 3 }
+});
+const deadlockReplay147726071 = new DemoFile(DemoSource.REPLAY, 147726071, Game.DEADLOCK, 6895, {
+    date: '2026-12-03',
+    size: 291140212,
+    match: { team1: 'Leviathan', team2: 'Kastalia', event: 'Deadlock Night Shift EU', mapNumber: 3 }
 });
 
 // === DOTA2 ===
