@@ -31,6 +31,10 @@ class StringTableEntryExtractor {
     }
 
     *retrieve() {
+        if (this._entriesCount < 0) {
+            throw new Error(`Invalid string table entries count [ ${this._entriesCount} ]`);
+        }
+
         this._bitReader.reset();
 
         const instructions = /** @type {StringTableInstructions} */ (this._table.instructions);
@@ -42,6 +46,10 @@ class StringTableEntryExtractor {
         let count = 0;
 
         for (let i = 0; i < this._entriesCount; i++) {
+            if (this._bitReader.getUnreadCount() <= 0) {
+                throw new Error(`Unexpected end of string table data at entry [ ${i} ] of [ ${this._entriesCount} ]`);
+            }
+
             let key = '';
             let value = null;
 
@@ -109,6 +117,10 @@ class StringTableEntryExtractor {
                 if (isCompressed) {
                     value = Snappy.decompress(value);
                 }
+            }
+
+            if (this._bitReader.getUnreadCount() < 0) {
+                throw new Error(`String table entry [ ${i} ] overran buffer`);
             }
 
             const entry = new StringTableEntry(this._table, index, key, value);

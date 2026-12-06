@@ -126,7 +126,7 @@ class DemoStreamCutEditor extends Transform {
 
         return this._codec.createDemoPacketMessage(
             DemoPacketType.DEM_STRING_TABLES,
-            StringTableCodec.toDemoStringTables(tables)
+            StringTableCodec.encodeDemoTables(tables)
         );
     }
 

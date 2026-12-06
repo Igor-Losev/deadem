@@ -1,8 +1,8 @@
-import Assert from '../../core/Assert.js';
+/** @import Serializer from '../fields/Serializer.js' */
+/** @import FieldPath from '../fields/path/FieldPath.js' */
+/** @import FieldPathTrie from '../fields/path/FieldPathTrie.js' */
 
 import FieldStorageType from '../enums/FieldStorageType.js';
-
-import Serializer from '../fields/Serializer.js';
 
 /**
  * Storage plan for entity state.
@@ -14,8 +14,6 @@ class EntityStateLayout {
      * @param {Serializer} serializer
      */
     constructor(serializer) {
-        Assert.isTrue(serializer instanceof Serializer);
-
         /** @private */
         this._serializer = serializer;
 
@@ -131,13 +129,26 @@ class EntityStateLayout {
     }
 
     /**
+     * Fills the node of a field that an entity has for the first time.
+     *
+     * @internal
+     * @public
+     * @param {FieldPathTrie} node
+     */
+    resolve(node) {
+        this._serializer.resolve(node);
+
+        node.meta = this.peekOrAssign(/** @type {FieldPath} */ (node.fieldPath).id);
+    }
+
+    /**
      * @protected
      * @param {number} fieldPathId
      * @returns {EntityFieldMeta}
      */
     _classify(fieldPathId) {
         const container = this._serializer.getIsContainerForFieldPathId(fieldPathId);
-        const descriptor = this._serializer.getStorageForFieldPathId(fieldPathId);
+        const descriptor = this._serializer.getDecoderForFieldPathId(fieldPathId).storage;
 
         switch (descriptor.type) {
             case FieldStorageType.FLOAT:

@@ -1,6 +1,9 @@
 /** @import DemoPacketRaw from '../data/DemoPacketRaw.js' */
+/** @import StringTable from '../data/tables/string/StringTable.js' */
 
 import Assert from '../core/Assert.js';
+
+import DemoFormat from '../data/DemoFormat.js';
 
 import DemoPacketType from '../data/enums/DemoPacketType.js';
 
@@ -19,11 +22,17 @@ class PlayerPacketIndex {
     /** @private @type {Array<DemoPacketRaw>} */
     _packets;
 
-    /** @private @type {Map<number, *>} */
-    _stringTableSnapshots = new Map();
+    /** @private @type {Map<number, Array<StringTable>>} */
+    _stringTableSnapshots;
 
     /** @private */
     _tickOffsets = new Int32Array(0);
+
+    /** @private */
+    _ticks = {
+        first: DemoFormat.INITIAL_TICK,
+        last: DemoFormat.INITIAL_TICK
+    };
 
     /** @private */
     _uniqueTicks = new Int32Array(0);
@@ -33,15 +42,26 @@ class PlayerPacketIndex {
      * @constructor
      * @param {PacketCodec} codec
      * @param {Array<DemoPacketRaw>} packets
+     * @param {Map<number, Array<StringTable>>} stringTableSnapshots - String tables before each `DEM_FULL_PACKET`, by packet index.
      */
-    constructor(codec, packets) {
+    constructor(codec, packets, stringTableSnapshots) {
         Assert.isTrue(codec instanceof PacketCodec, 'Invalid codec: expected an instance of PacketCodec');
         Assert.isTrue(Array.isArray(packets), 'packets must be an array');
+        Assert.isTrue(stringTableSnapshots instanceof Map, 'Invalid stringTableSnapshots: expected an instance of Map');
 
         this._codec = codec;
         this._packets = packets;
+        this._stringTableSnapshots = stringTableSnapshots;
 
         this._build();
+    }
+
+    /**
+     * @public
+     * @returns {number}
+     */
+    get firstTick() {
+        return this._ticks.first;
     }
 
     /**
@@ -52,6 +72,14 @@ class PlayerPacketIndex {
      */
     get keyframes() {
         return this._keyframes;
+    }
+
+    /**
+     * @public
+     * @returns {number}
+     */
+    get lastTick() {
+        return this._ticks.last;
     }
 
     /**
@@ -116,31 +144,30 @@ class PlayerPacketIndex {
     }
 
     /**
-     * Returns the packets and string table snapshots to replay up to the specified tick.
+     * Returns the packets and string table snapshot to replay up to the specified tick.
      *
      * @public
      * @param {number} tick
-     * @returns {{bootstrap: Array<number>, snapshots: Array<*>, from: number, to: number}}
+     * @returns {{bootstrap: Array<number>, stringTables: Array<StringTable>|null, from: number, to: number}}
      */
     getSeekPlan(tick) {
         Assert.isTrue(Number.isInteger(tick), 'tick must be an integer');
 
-        const keyframeIndex = this._findKeyframeBefore(tick);
-        const afterTickPosition = this._findTickPositionAfter(tick);
+        const targetTick = Math.max(tick, this._ticks.first);
 
-        const from = keyframeIndex !== undefined ? keyframeIndex : 0;
+        const keyframeIndex = this._findKeyframeBefore(targetTick);
+        const afterTickPosition = this._findTickPositionAfter(targetTick);
+
+        const from = keyframeIndex ?? this._tickOffsets[0];
         const to = afterTickPosition !== -1 ? this._tickOffsets[afterTickPosition] : this._packets.length;
 
-        const keyframePosition = this._keyframes.indexOf(keyframeIndex);
-
-        const snapshots = this._keyframes
-            .slice(0, keyframePosition + 1)
-            .map(index => this._stringTableSnapshots.get(index))
-            .filter(snapshot => snapshot !== undefined);
+        const stringTables = keyframeIndex !== null
+            ? (this._stringTableSnapshots.get(keyframeIndex) ?? null)
+            : null;
 
         return {
             bootstrap: this._bootstrap.slice(),
-            snapshots,
+            stringTables,
             from,
             to
         };
@@ -202,10 +229,8 @@ class PlayerPacketIndex {
      * @protected
      */
     _build() {
-        const uniqueTicks = [];
-        const tickOffsets = [];
-
-        let lastTick = null;
+        let start = -1;
+        let firstTick = DemoFormat.INITIAL_TICK;
 
         for (let i = 0; i < this._packets.length; i++) {
             const packet = this._packets[i];
@@ -213,17 +238,27 @@ class PlayerPacketIndex {
 
             if (this._codec.getIsBootstrap(packet)) {
                 this._bootstrap.push(i);
+            } else if (start === -1 && tick !== DemoFormat.INITIAL_TICK) {
+                start = i;
+                firstTick = tick;
             }
 
             if (packet.is(DemoPacketType.DEM_FULL_PACKET)) {
-                this._keyframes.push(i);
+                const isSeekable = i === start || tick > firstTick;
 
-                const fullPacket = this._codec.decodeDemoPacketRaw(packet);
-
-                if (fullPacket !== null && fullPacket.is(DemoPacketType.DEM_FULL_PACKET)) {
-                    this._stringTableSnapshots.set(i, fullPacket.data.stringTables);
+                if (isSeekable) {
+                    this._keyframes.push(i);
                 }
             }
+        }
+
+        const uniqueTicks = [ ];
+        const tickOffsets = [ ];
+
+        let lastTick = null;
+
+        for (let i = start === -1 ? 0 : start; i < this._packets.length; i++) {
+            const tick = this._packets[i].tick.value;
 
             if (tick !== lastTick) {
                 uniqueTicks.push(tick);
@@ -236,6 +271,9 @@ class PlayerPacketIndex {
 
         this._uniqueTicks = Int32Array.from(uniqueTicks);
         this._tickOffsets = Int32Array.from(tickOffsets);
+
+        this._ticks.first = this._uniqueTicks.length > 0 ? this._uniqueTicks[0] : DemoFormat.INITIAL_TICK;
+        this._ticks.last = this._uniqueTicks.length > 0 ? this._uniqueTicks[this._uniqueTicks.length - 1] : DemoFormat.INITIAL_TICK;
     }
 
     /**
@@ -243,14 +281,14 @@ class PlayerPacketIndex {
      *
      * @protected
      * @param {number} tick
-     * @returns {number} Packet index of the keyframe.
+     * @returns {number|null} Packet index of the keyframe, or null if none exists at or before the tick.
      */
     _findKeyframeBefore(tick) {
         Assert.isTrue(Number.isInteger(tick), 'tick must be an integer');
 
         let left = 0;
         let right = this._keyframes.length - 1;
-        let result = 0;
+        let result = -1;
 
         while (left <= right) {
             const mid = (left + right) >>> 1;
@@ -265,7 +303,7 @@ class PlayerPacketIndex {
             }
         }
 
-        return this._keyframes[result];
+        return result !== -1 ? this._keyframes[result] : null;
     }
 
     /**

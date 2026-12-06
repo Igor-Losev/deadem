@@ -171,6 +171,10 @@ class ProtoWireReader {
         const buffer = this._buffer;
         const offset = this._offset;
 
+        if (offset + 4 > buffer.length) {
+            throw new Error(`Unable to read [ 4 ] byte(s), only [ ${buffer.length - offset} ] left`);
+        }
+
         this._offset += 4;
 
         return (buffer[offset] | (buffer[offset + 1] << 8) | (buffer[offset + 2] << 16) | (buffer[offset + 3] << 24)) >>> 0;

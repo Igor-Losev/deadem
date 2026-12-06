@@ -7,7 +7,8 @@
   "scripts": {
     "lint": "eslint",
     "proto:build": "node scripts/proto/build.js",
-    "proto:sync": "node scripts/proto/sync.js"
+    "proto:sync": "node scripts/proto/sync.js",
+    "verify:player-parity": "node scripts/verify/player-parity.js"
   },
   "dependencies": {
     "@bufbuild/buf": "1.73.0",

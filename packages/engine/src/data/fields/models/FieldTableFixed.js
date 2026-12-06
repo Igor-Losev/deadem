@@ -1,8 +1,6 @@
 /** @import FieldExtractor from '../FieldExtractor.js' */
 /** @import FieldDefinition from '../FieldDefinition.js' */
-/** @import FieldStorageDescriptor from '../decoding/FieldStorageDescriptor.js' */
 /** @import FieldPath from '../path/FieldPath.js' */
-/** @import { FieldDecoderFn } from '../decoding/FieldDecoder.js' */
 
 import Assert from '../../../core/Assert.js';
 
@@ -54,11 +52,11 @@ class FieldTableFixed extends Field {
      * @public
      * @param {FieldPath} fieldPath
      * @param {number} index
-     * @returns {FieldDecoderFn}
+     * @returns {FieldDecoder}
      */
     getDecoderForFieldPath(fieldPath, index) {
         if (fieldPath.length === index) {
-            return this._fieldDecoderBase.fn;
+            return this._fieldDecoderBase;
         }
 
         return this._serializer.getDecoderForFieldPath(fieldPath, index);
@@ -104,20 +102,6 @@ class FieldTableFixed extends Field {
         }
 
         return this._name;
-    }
-
-    /**
-     * @public
-     * @param {FieldPath} fieldPath
-     * @param {number} index
-     * @returns {FieldStorageDescriptor}
-     */
-    getStorageForFieldPath(fieldPath, index) {
-        if (fieldPath.length === index) {
-            return this._fieldDecoderBase.storage;
-        }
-
-        return this._serializer.getStorageForFieldPath(fieldPath, index);
     }
 
     /**

@@ -1,11 +1,15 @@
 /** @import BitReader from '../core/BitReader.js' */
 
+/** @import FieldPathRegistry from '../data/fields/path/FieldPathRegistry.js' */
+/** @import FieldPathTrie from '../data/fields/path/FieldPathTrie.js' */
+
 import FieldPathOperation from '../data/enums/FieldPathOperation.js';
 
-import HuffmanTree from '../data/fields/path/HuffmanTree.js';
 import FieldPathBuilder from '../data/fields/path/FieldPathBuilder.js';
+import HuffmanTree from '../data/fields/path/HuffmanTree.js';
 
 const HUFFMAN_TREE_DEPTH = HuffmanTree.DEPTH;
+const MAXIMUM_FIELD_PATHS = 65536;
 const OPERATIONS = HuffmanTree.OPERATIONS;
 const BITS_TABLE = HuffmanTree.PRECALCULATED_TABLE.bits;
 const OPS_TABLE = HuffmanTree.PRECALCULATED_TABLE.operations;
@@ -22,20 +26,21 @@ class FieldPathExtractor {
 
         /** @private */
         this._fieldPathBuilder = new FieldPathBuilder();
-        /** @private @type {Array<number>} */
-        this._ids = [ ];
+        /** @private @type {Array<FieldPathTrie>} */
+        this._nodes = [ ];
     }
 
     /**
      * @public
-     * @returns {Array<number>}
+     * @param {FieldPathRegistry} fieldPathRegistry
+     * @returns {Array<FieldPathTrie>}
      */
-    allIds() {
+    all(fieldPathRegistry) {
         const bitReader = this._bitReader;
         const builder = this._fieldPathBuilder;
-        const ids = this._ids;
+        const nodes = this._nodes;
 
-        builder.reset();
+        builder.reset(fieldPathRegistry);
 
         let count = 0;
 
@@ -59,14 +64,18 @@ class FieldPathExtractor {
                 break;
             }
 
+            if (count >= MAXIMUM_FIELD_PATHS) {
+                throw new Error(`Entity field path count exceeds maximum [ ${MAXIMUM_FIELD_PATHS} ]`);
+            }
+
             /** @type {Function} */ (operation.executor)(bitReader, builder);
 
-            ids[count++] = builder.build().id;
+            nodes[count++] = builder.node;
         }
 
-        ids.length = count;
+        nodes.length = count;
 
-        return ids;
+        return nodes;
     }
 }
 

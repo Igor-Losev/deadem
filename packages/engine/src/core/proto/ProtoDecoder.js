@@ -194,9 +194,20 @@ class ProtoDecoder {
             if (field === null) {
                 reader.skip(wire);
             } else if (wire === field.wireType) {
-                const value = field.message !== null
-                    ? this.getNestedDecoder(number)._decode(reader, reader.readUVarInt32() + reader.offset, depth + 1)
-                    : this.readScalar(field, reader);
+                let value;
+
+                if (field.message !== null) {
+                    const length = reader.readUVarInt32();
+                    const nestedEnd = reader.offset + length;
+
+                    if (nestedEnd > end) {
+                        throw new Error(`Nested message [ ${field.name} ] exceeds parent boundary by [ ${nestedEnd - end} ] byte(s)`);
+                    }
+
+                    value = this.getNestedDecoder(number)._decode(reader, nestedEnd, depth + 1);
+                } else {
+                    value = this.readScalar(field, reader);
+                }
 
                 if (!field.repeated) {
                     message[field.name] = value;
@@ -206,15 +217,29 @@ class ProtoDecoder {
                     message[field.name].push(value);
                 }
             } else if (wire === WireType.LengthDelimited && field.repeated && field.message === null) {
-                const packedEnd = reader.readUVarInt32() + reader.offset;
+                const length = reader.readUVarInt32();
+                const packedEnd = reader.offset + length;
+
+                if (packedEnd > end) {
+                    throw new Error(`Packed field [ ${field.name} ] exceeds parent boundary by [ ${packedEnd - end} ] byte(s)`);
+                }
+
                 const values = message[field.name] === field.defaultValue ? (message[field.name] = [ ]) : message[field.name];
 
                 while (reader.offset < packedEnd) {
                     values.push(this.readScalar(field, reader));
                 }
+
+                if (reader.offset > packedEnd) {
+                    throw new Error(`Packed field [ ${field.name} ] overran its boundary by [ ${reader.offset - packedEnd} ] byte(s)`);
+                }
             } else {
                 reader.skip(wire);
             }
+        }
+
+        if (reader.offset > end) {
+            throw new Error(`Message [ ${this._descriptor.typeName} ] overran its boundary by [ ${reader.offset - end} ] byte(s)`);
         }
 
         return message;

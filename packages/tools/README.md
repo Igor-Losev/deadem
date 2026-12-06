@@ -21,3 +21,11 @@ npm run proto:sync -- --workspaces=dota2
 npm run proto:build -- --workspaces=deadlock 
 npm run proto:sync -- --workspaces=deadlock
 ```
+
+## Verify
+
+```sh
+npm run verify:player-parity -- --game=deadlock --file=demos/deadlock/143765824-6868.dem
+npm run verify:player-parity -- --game=cs2 --file=demos/cs2/2026-11-26-lynn-vision-vs-parivision-m2-dust2.dem
+npm run verify:player-parity -- --game=dota2 --file=demos/dota2/9107450956.dem
+```

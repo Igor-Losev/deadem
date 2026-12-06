@@ -27,4 +27,26 @@ describe('StringTableEntryExtractor.retrieve()', () => {
             expect(entry.value).toBe(null);
         });
     });
+
+    describe('When entriesCount or entry data is out of bounds', () => {
+        const table = new StringTable(0, StringTableType.USER_INFO, 0, new StringTableInstructions(0, false, false));
+
+        test('It should throw instead of looping forever on huge entriesCount', () => {
+            const extractor = new StringTableEntryExtractor(new Uint8Array(0), table, 2_000_000_000);
+
+            expect(() => Array.from(extractor.retrieve())).toThrow('Unexpected end of string table data');
+        });
+
+        test('It should throw on negative entriesCount', () => {
+            const extractor = new StringTableEntryExtractor(new Uint8Array(0), table, -1);
+
+            expect(() => Array.from(extractor.retrieve())).toThrow('Invalid string table entries count');
+        });
+
+        test('It should throw when an entry key lacks a null terminator before EOF', () => {
+            const extractor = new StringTableEntryExtractor(new Uint8Array([ 0b00000011, 0x41 ]), table, 1);
+
+            expect(() => Array.from(extractor.retrieve())).toThrow('overran buffer');
+        });
+    });
 });

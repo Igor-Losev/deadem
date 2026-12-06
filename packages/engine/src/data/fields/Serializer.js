@@ -1,19 +1,21 @@
 /** @import FieldTableFixed from './models/FieldTableFixed.js' */
 /** @import FieldTableVariable from './models/FieldTableVariable.js' */
-/** @import { FieldDecoderFn } from './decoding/FieldDecoder.js' */
-/** @import FieldStorageDescriptor from './decoding/FieldStorageDescriptor.js' */
+/** @import FieldDecoder from './decoding/FieldDecoder.js' */
 /** @import FieldPath from './path/FieldPath.js' */
+/** @import FieldPathTrie from './path/FieldPathTrie.js' */
 
 /** @import FieldDefinition from './FieldDefinition.js' */
 /** @import FieldExtractor from './FieldExtractor.js' */
 
 import Assert from '../../core/Assert.js';
 
+import EntityStateLayout from '../entity/EntityStateLayout.js';
+
 import FieldModel from '../enums/FieldModel.js';
 
 import Field from './Field.js';
 import FieldAccessor from './FieldAccessor.js';
-import FieldPathBuilder from './path/FieldPathBuilder.js';
+import FieldPathRegistry from './path/FieldPathRegistry.js';
 import SerializerKey from './SerializerKey.js';
 
 const ELEMENT_INDEX_LENGTH = 4;
@@ -36,14 +38,15 @@ class Serializer {
         /** @private */
         this._fields = fields;
 
-        /** @private @type {Array<FieldDecoderFn|null>} */
-        this._decoderCache = [];
+        /** @private */
+        this._fieldPathRegistry = new FieldPathRegistry();
+        /** @private */
+        this._layout = new EntityStateLayout(this);
+
         /** @private @type {Array<*>} */
         this._definitionCache = [];
         /** @private @type {Array<*>} */
         this._nameCache = [];
-        /** @private @type {Array<*>} */
-        this._storageCache = [];
     }
 
     /**
@@ -55,11 +58,29 @@ class Serializer {
     }
 
     /**
+     * @internal
+     * @public
+     * @returns {FieldPathRegistry}
+     */
+    get fieldPathRegistry() {
+        return this._fieldPathRegistry;
+    }
+
+    /**
      * @public
      * @returns {Array<Field>}
      */
     get fields() {
         return this._fields;
+    }
+
+    /**
+     * @internal
+     * @public
+     * @returns {EntityStateLayout}
+     */
+    get layout() {
+        return this._layout;
     }
 
     /**
@@ -90,53 +111,28 @@ class Serializer {
     }
 
     /**
-     * Resolves the decoder function for a given field path.
+     * Resolves the decoder for a given field path.
      *
      * @public
      * @param {FieldPath} fieldPath
      * @param {number=} fieldPathIndex
-     * @returns {FieldDecoderFn}
+     * @returns {FieldDecoder}
      */
     getDecoderForFieldPath(fieldPath, fieldPathIndex = 0) {
-        if (fieldPathIndex === 0) {
-            const cached = this._decoderCache[fieldPath.id];
-
-            if (cached !== undefined && cached !== null) {
-                return cached;
-            }
-        }
-
         const field = this._fields[fieldPath.get(fieldPathIndex)];
-        const decoder = field.getDecoderForFieldPath(fieldPath, fieldPathIndex + 1);
 
-        if (fieldPathIndex === 0) {
-            const cache = this._decoderCache;
-
-            for (let i = cache.length; i <= fieldPath.id; i++) {
-                cache.push(null);
-            }
-
-            cache[fieldPath.id] = decoder;
-        }
-
-        return decoder;
+        return field.getDecoderForFieldPath(fieldPath, fieldPathIndex + 1);
     }
 
     /**
-     * Resolves the decoder function for a cached field path id.
+     * Resolves the decoder for a cached field path id.
      *
      * @public
      * @param {number} fieldPathId
-     * @returns {FieldDecoderFn}
+     * @returns {FieldDecoder}
      */
     getDecoderForFieldPathId(fieldPathId) {
-        const cached = this._decoderCache[fieldPathId];
-
-        if (cached !== undefined && cached !== null) {
-            return cached;
-        }
-
-        return this.getDecoderForFieldPath(FieldPathBuilder.getById(fieldPathId));
+        return this.getDecoderForFieldPath(this._fieldPathRegistry.getById(fieldPathId));
     }
 
     /**
@@ -180,7 +176,7 @@ class Serializer {
             return cached;
         }
 
-        return this.getDefinitionForFieldPath(FieldPathBuilder.getById(fieldPathId));
+        return this.getDefinitionForFieldPath(this._fieldPathRegistry.getById(fieldPathId));
     }
 
     /**
@@ -218,7 +214,7 @@ class Serializer {
             segments = segments.slice(field.segments.length);
 
             if (segments.length === 0) {
-                return new FieldAccessor(field, FieldPathBuilder.build(path));
+                return new FieldAccessor(field, this._fieldPathRegistry, this._fieldPathRegistry.reach(path));
             }
 
             switch (field.model) {
@@ -228,7 +224,7 @@ class Serializer {
                         return null;
                     }
 
-                    return new FieldAccessor(field, FieldPathBuilder.build(path), parseInt(segments[0], 10));
+                    return new FieldAccessor(field, this._fieldPathRegistry, this._fieldPathRegistry.reach(path), parseInt(segments[0], 10));
                 }
                 case FieldModel.TABLE_VARIABLE: {
                     if (!Serializer.getIsElementIndex(segments[0])) {
@@ -240,7 +236,7 @@ class Serializer {
                     segments = segments.slice(1);
 
                     if (segments.length === 0) {
-                        return new FieldAccessor(field, FieldPathBuilder.build(path), elementIndex);
+                        return new FieldAccessor(field, this._fieldPathRegistry, this._fieldPathRegistry.reach(path), elementIndex);
                     }
 
                     path.push(elementIndex);
@@ -288,7 +284,7 @@ class Serializer {
      * @returns {{ collection: number, index: number }|null} The length field path id of the collection and the element index, or null.
      */
     getCollectionElementForFieldPathId(fieldPathId) {
-        const path = FieldPathBuilder.getById(fieldPathId).path;
+        const path = this._fieldPathRegistry.getById(fieldPathId).path;
 
         /** @type {Serializer} */
         let serializer = this;
@@ -300,9 +296,9 @@ class Serializer {
 
             switch (field.model) {
                 case FieldModel.ARRAY_VARIABLE:
-                    return { collection: FieldPathBuilder.build(path.slice(0, i + 1)).id, index: path[i + 1] };
+                    return { collection: this._fieldPathRegistry.build(path.slice(0, i + 1)).id, index: path[i + 1] };
                 case FieldModel.TABLE_VARIABLE: {
-                    element = { collection: FieldPathBuilder.build(path.slice(0, i + 1)).id, index: path[i + 1] };
+                    element = { collection: this._fieldPathRegistry.build(path.slice(0, i + 1)).id, index: path[i + 1] };
 
                     serializer = /** @type {FieldTableVariable} */ (field).serializer;
 
@@ -339,7 +335,7 @@ class Serializer {
      * @returns {boolean}
      */
     getIsContainerForFieldPathId(fieldPathId) {
-        const fieldPath = FieldPathBuilder.getById(fieldPathId);
+        const fieldPath = this._fieldPathRegistry.getById(fieldPathId);
 
         const field = this._fields[fieldPath.get(0)];
 
@@ -384,51 +380,18 @@ class Serializer {
             return cached;
         }
 
-        return this.getNameForFieldPath(FieldPathBuilder.getById(fieldPathId));
+        return this.getNameForFieldPath(this._fieldPathRegistry.getById(fieldPathId));
     }
 
     /**
-     * Resolves the storage descriptor for a given field path.
+     * Fills the node of a field seen for the first time.
      *
+     * @internal
      * @public
-     * @param {FieldPath} fieldPath
-     * @param {number=} fieldPathIndex
-     * @returns {FieldStorageDescriptor}
+     * @param {FieldPathTrie} node
      */
-    getStorageForFieldPath(fieldPath, fieldPathIndex = 0) {
-        if (fieldPathIndex === 0) {
-            const cached = this._storageCache[fieldPath.id] ?? null;
-
-            if (cached !== null) {
-                return cached;
-            }
-        }
-
-        const field = this._fields[fieldPath.get(fieldPathIndex)];
-        const storage = field.getStorageForFieldPath(fieldPath, fieldPathIndex + 1);
-
-        if (fieldPathIndex === 0) {
-            this._storageCache[fieldPath.id] = storage;
-        }
-
-        return storage;
-    }
-
-    /**
-     * Resolves the storage descriptor for a cached field path id.
-     *
-     * @public
-     * @param {number} fieldPathId
-     * @returns {FieldStorageDescriptor}
-     */
-    getStorageForFieldPathId(fieldPathId) {
-        const cached = this._storageCache[fieldPathId] ?? null;
-
-        if (cached !== null) {
-            return cached;
-        }
-
-        return this.getStorageForFieldPath(FieldPathBuilder.getById(fieldPathId));
+    resolve(node) {
+        node.decoder = this.getDecoderForFieldPath(this._fieldPathRegistry.register(node)).fn;
     }
 
     /**

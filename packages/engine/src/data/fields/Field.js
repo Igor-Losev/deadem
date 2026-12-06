@@ -1,10 +1,9 @@
 /** @import FieldModel from '../enums/FieldModel.js' */
 
 /** @import FieldPath from './path/FieldPath.js' */
-/** @import FieldStorageDescriptor from './decoding/FieldStorageDescriptor.js' */
+/** @import FieldDecoder from './decoding/FieldDecoder.js' */
 
 /** @import FieldExtractor from './FieldExtractor.js' */
-/** @import { FieldDecoderFn } from './decoding/FieldDecoder.js' */
 
 import Assert from '../../core/Assert.js';
 
@@ -125,7 +124,7 @@ class Field {
      * @public
      * @param {FieldPath} _fieldPath
      * @param {number} _index
-     * @returns {FieldDecoderFn}
+     * @returns {FieldDecoder}
      */
     getDecoderForFieldPath(_fieldPath, _index) {
         throw new Error('Abstract: getDecoderForFieldPath()');
@@ -180,17 +179,6 @@ class Field {
      */
     getNameForFieldPath(_fieldPath, _index = 0) {
         throw new Error('Abstract: getNameForFieldPath()');
-    }
-
-    /**
-     * @abstract
-     * @public
-     * @param {FieldPath} _fieldPath
-     * @param {number} _index
-     * @returns {FieldStorageDescriptor}
-     */
-    getStorageForFieldPath(_fieldPath, _index) {
-        throw new Error('Abstract: getStorageForFieldPath()');
     }
 
     /**

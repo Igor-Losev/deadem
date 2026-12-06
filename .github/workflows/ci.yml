@@ -64,41 +64,55 @@ jobs:
           - name: deadlock
             demo_dir: demos/deadlock
             demo_files: |
-              36126255-5637
               51543455-6140
               75438101-6448
               75439032-6448
               100576005-6679
+              143765824-6868
+            parity_demos: |
+              100576005-6679
+              143765824-6868
             demo_cdn_prefix: https://deadem.com/demos/deadlock
             parser_script: ./packages/examples-node-deadlock/scripts/101_parse_multiple.js
+            fingerprint_file: ./packages/examples-node-deadlock/fingerprints/143765824-6868.json
           - name: cs2
             demo_dir: demos/cs2
             demo_files: |
+              2026-11-26-lynn-vision-vs-parivision-m2-dust2
               2026-08-15-spirit-vs-big-m3-mirage
               2026-05-15-natus-vincere-vs-vitality-m3-inferno
               2026-05-11-furia-vs-spirit-m1-dust2
               2025-03-07-falcons-vs-liquid-m2-dust2
-              2024-08-19-ninjas-in-pyjamas-vs-parivision-m1-ancient
+            parity_demos: |
+              2026-11-26-lynn-vision-vs-parivision-m2-dust2
+              2026-08-15-spirit-vs-big-m3-mirage
             demo_cdn_prefix: https://deadem.com/demos/cs2
             parser_script: ./packages/examples-node-cs2/scripts/101_parse_multiple.js
+            fingerprint_file: ./packages/examples-node-cs2/fingerprints/2026-11-26-lynn-vision-vs-parivision-m2-dust2.json
           - name: dota2
             demo_dir: demos/dota2
             demo_files: |
-              5177640686
               6006667545
               8773493455
               8777738576
               8783006717
               8783086929
               8960991322
+              9107450956
+            parity_demos: |
+              8960991322
+              9107450956
             demo_cdn_prefix: https://deadem.com/demos/dota2
             parser_script: ./packages/examples-node-dota2/scripts/101_parse_multiple.js
+            fingerprint_file: ./packages/examples-node-dota2/fingerprints/9107450956.json
 
     env:
       DEMO_DIR: ${{ matrix.demo_dir }}
       DEMO_FILES: ${{ matrix.demo_files }}
       DEMO_CDN_PREFIX: ${{ matrix.demo_cdn_prefix }}
+      PARITY_DEMOS: ${{ matrix.parity_demos }}
       PARSER_SCRIPT: ${{ matrix.parser_script }}
+      FINGERPRINT_FILE: ${{ matrix.fingerprint_file }}
 
     steps:
       - uses: actions/checkout@v5
@@ -137,3 +151,12 @@ jobs:
 
       - name: Run Replay Regression
         run: node "$PARSER_SCRIPT" --matches="$DEMO_FILES"
+
+      - name: Run Fingerprint
+        run: node ./packages/examples-node-${{ matrix.name }}/scripts/004_fingerprint.js --compare="$FINGERPRINT_FILE"
+
+      - name: Run Player Parity
+        run: |
+          for name in $PARITY_DEMOS; do
+            npm run verify:player-parity -- --game=${{ matrix.name }} --file="$DEMO_DIR/$name.dem"
+          done

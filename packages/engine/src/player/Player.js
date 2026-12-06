@@ -1,7 +1,6 @@
 /** @import SchemaRegistry from '../schema/SchemaRegistry.js' */
 
 /** @import Demo from '../data/Demo.js' */
-/** @import DemoPacketRaw from '../data/DemoPacketRaw.js' */
 /** @import { PlaybackInterruptionReason } from '../errors/PlaybackInterruptedError.js' */
 /** @import { NodeReadable } from '#core/stream/Pipeline.js' */
 /** @import { InterceptorMap, InterceptorPreStage } from '../data/InterceptorRegistry.js' */
@@ -10,6 +9,8 @@
 /** @import { MemoryTrackerStats } from '../diagnostics/trackers/MemoryTracker.base.js' */
 /** @import { PacketTrackerStats } from '../diagnostics/trackers/PacketTracker.js' */
 /** @import { PerformanceTrackerStats } from '../diagnostics/trackers/PerformanceTracker.js' */
+
+/** @import PlayerPacketIndex from './PlayerPacketIndex.js' */
 
 import Assert from '../core/Assert.js';
 import Logger from '../core/Logger.js';
@@ -35,7 +36,7 @@ import DemoStreamPacketExtractor from '../stream/DemoStreamPacketExtractor.js';
 import DemoSession from '../DemoSession.js';
 
 import PlaybackLoop from './PlaybackLoop.js';
-import PlayerPacketIndex from './PlayerPacketIndex.js';
+import PlayerPacketIndexBuilder from './PlayerPacketIndexBuilder.js';
 import ReplaySession from './ReplaySession.js';
 
 /**
@@ -211,22 +212,19 @@ class Player {
             throw new Error('Unable to load: unsupported demo source, only REPLAY is supported');
         }
 
-        const packets = await this._extract(reader, demoSource);
-
-        this._index = new PlayerPacketIndex(this._codec, packets);
+        this._index = await this._extract(reader, demoSource);
         this._replay = new ReplaySession(this._session, this._index, this._configuration.breakInterval);
 
-        const first = this._index.getOrFail(0);
-        const last = this._index.getOrFail(this._index.length - 1);
+        Assert.isTrue(this._index.length > 0, 'Unable to load: demo contains no packets');
 
-        this._ticks.first = first.tick.value;
-        this._ticks.last = last.tick.value;
+        this._ticks.first = this._index.firstTick;
+        this._ticks.last = this._index.lastTick;
 
         this._diagnostics.memory.on();
 
         this._transition(PlayerState.LOADED);
 
-        await this.seekToTick(first.tick.value);
+        await this.seekToTick(this._ticks.first);
     }
 
     /**
@@ -437,11 +435,10 @@ class Player {
      * @protected
      * @param {NodeReadable|ReadableStream} reader
      * @param {DemoSource} source
-     * @returns {Promise<Array<DemoPacketRaw>>}
+     * @returns {Promise<PlayerPacketIndex>}
      */
     async _extract(reader, source) {
-        /** @type {Array<DemoPacketRaw>} */
-        const packets = [ ];
+        const builder = new PlayerPacketIndexBuilder(this._codec);
 
         const chain = [
             new DemoStreamBufferSplitter(this._configuration, this._diagnostics),
@@ -453,16 +450,18 @@ class Player {
 
             this._diagnostics.performance.start(PerformanceTrackerCategory.PARSER);
 
-            this._pipeline = new Pipeline(/** @type {*} */ (reader), chain, new WritableSink((packet) => packets.push(packet)));
+            this._pipeline = new Pipeline(/** @type {*} */ (reader), chain, new WritableSink(packet => builder.add(packet)));
 
             await this._pipeline.ready();
 
-            this._diagnostics.logger.info(`Extracted [ ${packets.length} ] packets`);
+            const index = builder.build();
 
-            return packets;
+            this._diagnostics.logger.info(`Extracted [ ${index.length} ] packets`);
+
+            return index;
         } catch (error) {
             if (Pipeline.getIsAbortError(error)) {
-                return packets;
+                return builder.build();
             }
 
             this._diagnostics.logger.error('Extract failed', error);

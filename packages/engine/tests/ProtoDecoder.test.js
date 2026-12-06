@@ -142,4 +142,20 @@ describe('ProtoDecoder', () => {
     test('It should reject oneof fields', () => {
         expect(() => new ProtoDecoder(createOneofRegistry().getMessage('TestChoice'))).toThrow('Unsupported oneof field [ TestChoice.left ]');
     });
+
+    describe('When the buffer is truncated or malformed', () => {
+        test.each([
+            [ 'a truncated varint', [ 0x08, 0x80 ], 'overran its boundary' ],
+            [ 'a truncated fixed32 float', [ 0x25, 0x00, 0x00 ], 'Unable to read [ 4 ] byte(s)' ],
+            [ 'an unclosed StartGroup', [ 0x0b ], 'Skipped past the end of the buffer' ],
+            [ 'a nested message exceeding the parent boundary', [ 0x32, 0xFF, 0xFF, 0xFF, 0xFF, 0x0F ], 'exceeds parent boundary' ],
+            [ 'a packed repeated field exceeding the parent boundary', [ 0x4a, 0xFF, 0xFF, 0xFF, 0xFF, 0x0F ], 'exceeds parent boundary' ],
+            [ 'a packed repeated field whose last element overruns its boundary', [ 0x4a, 0x01, 0x80, 0x01 ], 'overran its boundary' ],
+            [ 'an unknown field skipping past a nested message boundary', [ 0x32, 0x02, 0xf2, 0x01, 0x05, 0x10, 0x01, 0x00, 0x00, 0x00 ], 'overran its boundary' ]
+        ])('It should throw on %s', (_, bytes, message) => {
+            const decoder = ProtoDecoder.fromDescriptor(createRegistry().getMessage('TestState'));
+
+            expect(() => decoder.decode(Uint8Array.from(bytes))).toThrow(message);
+        });
+    });
 });

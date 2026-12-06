@@ -87,11 +87,15 @@ class VarInt32 {
 
             const byte = buffer[offset];
 
-            value |= (byte & 127) << (7 * offset);
+            if (offset === MAXIMUM_SIZE_BYTES - 1 && (byte & 0xF0) !== 0) {
+                throw new Error(`Invalid VarInt32: fifth byte [ ${byte} ] overflows 32 bits`);
+            }
+
+            value |= (byte & 0x7F) << (7 * offset);
 
             offset += 1;
 
-            continuation = (byte & 128) === 128;
+            continuation = (byte & 0x80) === 0x80;
         }
 
         return new VarInt32(value, offset);

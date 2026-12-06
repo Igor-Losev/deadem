@@ -1,3 +1,7 @@
+/** @import { EntityFieldMeta } from '../../entity/EntityStateLayout.js' */
+
+/** @import { FieldDecoderFn } from '../decoding/FieldDecoder.js' */
+
 import FieldPath from './FieldPath.js';
 
 const INDEX_OFFSET = 1; // Path starts from -1
@@ -19,6 +23,11 @@ class FieldPathTrie {
 
         /** @private @type {FieldPath|null} */
         this._fieldPath = null;
+
+        /** @type {FieldDecoderFn} */
+        this.decoder = /** @type {*} */ (null); // Null until the field is seen
+        /** @type {EntityFieldMeta} */
+        this.meta = /** @type {*} */ (null); // Null until an entity has the field
 
         this.depth = depth;
         this.parent = /** @type {FieldPathTrie} */ (parent === null ? this : parent);
@@ -56,6 +65,22 @@ class FieldPathTrie {
         }
 
         return next;
+    }
+
+    /**
+     * Returns the node of this path with `value` added to the element at `index`.
+     *
+     * @public
+     * @param {number} value
+     * @param {number} index
+     * @returns {FieldPathTrie}
+     */
+    increment(value, index) {
+        if (index === this.depth - 1) {
+            return this.parent.descend(this.value + value);
+        }
+
+        return this.parent.increment(value, index).descend(this.value);
     }
 
     /**

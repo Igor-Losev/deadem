@@ -46,12 +46,21 @@ describe('VarInt32.parse()', () => {
             [ 'a one-byte value', [ 0x07 ], 7, 1 ],
             [ 'only the first value', [ 0x07, 0xFF ], 7, 1 ],
             [ 'a value padded to two bytes', [ 0x87, 0x00 ], 7, 2 ],
-            [ 'the tick -1', [ 0xFF, 0xFF, 0xFF, 0xFF, 0x0F ], -1, 5 ],
-            [ 'no more than five bytes', [ 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x01 ], -1, 5 ]
+            [ 'the tick -1', [ 0xFF, 0xFF, 0xFF, 0xFF, 0x0F ], -1, 5 ]
         ])('It should read %s', (_, bytes, value, size) => {
             const varInt = VarInt32.parse(Uint8Array.from(bytes));
 
             expect([ varInt?.value, varInt?.size ]).toEqual([ value, size ]);
+        });
+    });
+
+    describe('When the fifth byte overflows 32 bits', () => {
+        test.each([
+            [ 'a continuation bit on the fifth byte', [ 0xFF, 0xFF, 0xFF, 0xFF, 0x80 ] ],
+            [ 'bits above 32 on the fifth byte', [ 0xFF, 0xFF, 0xFF, 0xFF, 0x10 ] ],
+            [ 'six continuation bytes', [ 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x01 ] ]
+        ])('It should throw for %s', (_, bytes) => {
+            expect(() => VarInt32.parse(Uint8Array.from(bytes))).toThrow('overflows 32 bits');
         });
     });
 
