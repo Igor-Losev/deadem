@@ -1,8 +1,6 @@
-import Assert from '../../core/Assert.js';
+/** @import Serializer from '../fields/Serializer.js' */
 
 import FieldStorageType from '../enums/FieldStorageType.js';
-
-import Serializer from '../fields/Serializer.js';
 
 /**
  * Storage plan for entity state.
@@ -14,8 +12,6 @@ class EntityStateLayout {
      * @param {Serializer} serializer
      */
     constructor(serializer) {
-        Assert.isTrue(serializer instanceof Serializer);
-
         /** @private */
         this._serializer = serializer;
 

@@ -9,6 +9,8 @@
 
 import Assert from '../../core/Assert.js';
 
+import EntityStateLayout from '../entity/EntityStateLayout.js';
+
 import FieldModel from '../enums/FieldModel.js';
 
 import Field from './Field.js';
@@ -36,6 +38,9 @@ class Serializer {
         /** @private */
         this._fields = fields;
 
+        /** @private */
+        this._layout = new EntityStateLayout(this);
+
         /** @private @type {Array<FieldDecoderFn|null>} */
         this._decoderCache = [];
         /** @private @type {Array<*>} */
@@ -58,6 +63,15 @@ class Serializer {
      */
     get fields() {
         return this._fields;
+    }
+
+    /**
+     * @internal
+     * @public
+     * @returns {EntityStateLayout}
+     */
+    get layout() {
+        return this._layout;
     }
 
     /**
