@@ -155,14 +155,14 @@ class Entity {
     /**
      * Reads a field by its flattened name. Returns a scalar, a fully
      * reconstructed array, or a plain object for a struct. Nested names
-     * like `'m_vecImbuements.0000.m_vecImbuedAbilities'` drill in. Returns
-     * `undefined` when the name does not resolve.
+     * like `'m_PlayerDataGlobal.m_vecImbuements.0000.m_vecImbuedAbilities'`
+     * drill in. Returns `undefined` when the name does not resolve.
      *
-     *     'm_flHealth'
-     *     'm_vecAbilities'                                        // full array
-     *     'm_vecAbilities.0000'                                   // single element
+     *     'm_iHealth'
+     *     'm_CCitadelAbilityComponent.m_vecAbilities'             // full array
+     *     'm_CCitadelAbilityComponent.m_vecAbilities.0000'        // single element
      *     'CBodyComponent.m_skeletonInstance.m_vecOrigin.m_vecX'  // drill into fixed table
-     *     'm_vecState.0000.m_bits'                                // drill into struct element
+     *     'm_vecFOWEntities.0000.m_nHealthPercent'                // drill into struct element
      *
      * Arrays are not guaranteed to be contiguous — indices with no data
      * appear as `undefined` in the reconstructed array. For example,
