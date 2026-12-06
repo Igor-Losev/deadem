@@ -34,7 +34,6 @@ class DemoStreamPacketExtractor extends Transform {
     /** @private */
     _counts = {
         bytes: 0,
-        chunks: 0,
         packets: 0
     };
 
@@ -63,14 +62,6 @@ class DemoStreamPacketExtractor extends Transform {
 
         this._diagnostics = diagnostics;
         this._source = source;
-    }
-
-    /**
-     * @public
-     * @returns {{bytes: number, chunks: number, packets: number}}
-     */
-    get counts() {
-        return this._counts;
     }
 
     /**
@@ -152,7 +143,6 @@ class DemoStreamPacketExtractor extends Transform {
         }
 
         this._counts.bytes += buffer.length - this._tail.length;
-        this._counts.chunks += 1;
     }
 }
 
