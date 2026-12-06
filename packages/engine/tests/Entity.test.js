@@ -386,7 +386,7 @@ describe('EntityMutationEvent', () => {
         expect(mutations).toHaveLength(2);
         expect(mutations[0].fieldPath).toBe(fp1);
         expect(mutations[0].value).toBe(123);
-        expect(mutations[1].fieldPath.code).toBe(fp2.code);
+        expect(mutations[1].fieldPath).toBe(fp2);
         expect(mutations[1].value).toBe('abc');
         expect(event.mutations).toBe(mutations);
     });
