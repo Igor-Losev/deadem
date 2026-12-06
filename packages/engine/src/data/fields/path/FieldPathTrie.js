@@ -68,6 +68,22 @@ class FieldPathTrie {
     }
 
     /**
+     * Returns the node of this path with `value` added to the element at `index`.
+     *
+     * @public
+     * @param {number} value
+     * @param {number} index
+     * @returns {FieldPathTrie}
+     */
+    increment(value, index) {
+        if (index === this.depth - 1) {
+            return this.parent.descend(this.value + value);
+        }
+
+        return this.parent.increment(value, index).descend(this.value);
+    }
+
+    /**
      * Returns the node standing for the given path, creating the missing ones.
      *
      * @public

@@ -13,8 +13,6 @@ class FieldPathBuilder {
      * @constructor
      */
     constructor() {
-        /** @private @type {FieldPathRegistry} */
-        this._registry = /** @type {*} */ (null);
         /** @private @type {FieldPathTrie} */
         this._node = /** @type {*} */ (null);
     }
@@ -47,15 +45,11 @@ class FieldPathBuilder {
             return;
         }
 
-        if (index > last) {
-            throw new Error(`Unable to add value [ ${value} ] - index [ ${index} ] is bigger than path length [ ${this._node.depth} ]`);
+        if (index < 0 || index > last) {
+            throw new Error(`Unable to add value [ ${value} ] - index [ ${index} ] is out of range [ 0 .. ${last} ]`);
         }
 
-        const path = this._node.toPath();
-
-        path[index] += value;
-
-        this._node = this._registry.reach(path);
+        this._node = this._node.increment(value, index);
     }
 
     /**
@@ -103,29 +97,7 @@ class FieldPathBuilder {
      * @param {FieldPathRegistry} registry
      */
     reset(registry) {
-        this._registry = registry;
         this._node = registry.initial;
-    }
-
-    /**
-     * Sets the value at the given index.
-     *
-     * @public
-     * @param {number} value
-     * @param {number=} index
-     */
-    set(value, index) {
-        if (index === undefined || index === this._node.depth - 1) {
-            this._node = this._node.parent.descend(value);
-
-            return;
-        }
-
-        const path = this._node.toPath();
-
-        path[index] = value;
-
-        this._node = this._registry.reach(path);
     }
 }
 
