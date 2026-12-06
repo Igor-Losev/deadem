@@ -6,9 +6,9 @@ import { fileURLToPath } from 'node:url';
 const directory = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig(({ command, mode }) => {
-    const libraryLoader = command === 'serve' || mode === 'preview'
-        ? 'src/loaders/libraryLoader.local.js'
-        : 'src/loaders/libraryLoader.cdn.js';
+    const loadLibrary = command === 'serve' || mode === 'preview'
+        ? 'src/libraries/loadLibrary.local.js'
+        : 'src/libraries/loadLibrary.cdn.js';
 
     return {
         define: {
@@ -19,17 +19,24 @@ export default defineConfig(({ command, mode }) => {
         ],
         resolve: {
             alias: {
-                '#libraryLoader': path.join(directory, libraryLoader)
+                '#loadLibrary': path.join(directory, loadLibrary)
             }
         },
         server: {
             open: true,
             proxy: {
+                '/demos': {
+                    target: 'https://deadem.com',
+                    changeOrigin: true
+                },
                 '/tv': {
                     target: 'https://dist1-ord1.steamcontent.com',
                     changeOrigin: true
                 }
             }
+        },
+        worker: {
+            format: 'es'
         }
     };
 });

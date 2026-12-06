@@ -1,0 +1,43 @@
+import { getFieldTypes, getTypeKey } from './fieldTypes';
+
+/**
+ * A type such as `CNetworkUtlVector<CHandle<CBaseEntity>>` belongs to the array and to its elements, only the elements are handles.
+ */
+function getIsHandle(key, type, value) {
+  return Number.isInteger(value) && (type.startsWith('CHandle<') || (type.includes('<CHandle<') && /\.\d+$/.test(key)));
+}
+
+export function getFields(demo, entity) {
+  const types = getFieldTypes(entity.class);
+
+  return Object.entries(entity.unpackFlattened()).map(([ key, value ]) => {
+    const type = types.get(getTypeKey(key)) ?? '?';
+
+    return { key, linked: getIsHandle(key, type, value) && demo.getEntityByHandle(value) !== null, type, value };
+  });
+}
+
+export function getChangedKeys(entityDiff, entity) {
+  const changes = entityDiff.events
+    .filter(({ handle, operation }) => handle === entity.handle && operation === 'UPDATE')
+    .flatMap((event) => event.changes);
+
+  return new Set(changes.map(({ name }) => name));
+}
+
+/**
+ * Returns the classes in alphabetical order, each with its entities.
+ */
+export function groupByClass(entities) {
+  const groups = new Map();
+
+  for (const entity of entities) {
+    if (!groups.has(entity.class)) {
+      groups.set(entity.class, { entities: [ ], id: entity.class.id, name: entity.class.name });
+    }
+
+    groups.get(entity.class).entities.push(entity);
+  }
+
+  return [ ...groups.values() ].sort((left, right) => left.name.localeCompare(right.name));
+}

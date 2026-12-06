@@ -1,0 +1,76 @@
+import { amber, blue, deepPurple, green, orange, teal } from '@mui/material/colors';
+import { alpha } from '@mui/material/styles';
+
+export const COLORS = {
+  accent: deepPurple.A100,
+  accentBackground: alpha(deepPurple.A100, 0.12),
+  accentStrong: deepPurple.A200,
+  changed: amber[300],
+  clip: amber[300],
+  entityClass: deepPurple.A100,
+  jsonBoolean: deepPurple.A200,
+  jsonKey: deepPurple.A100,
+  jsonNumber: green.A200,
+  jsonString: teal[200],
+  success: green.A200
+};
+
+export const TEXT_COLORS = {
+  primary: 'rgba(255, 255, 255, 0.92)',
+  secondary: 'rgba(255, 255, 255, 0.65)',
+  tertiary: 'rgba(255, 255, 255, 0.5)',
+  disabled: 'rgba(255, 255, 255, 0.3)'
+};
+
+export const SURFACE_COLORS = {
+  page: '#0f0f1a',
+  pageGradient: 'linear-gradient(145deg, #0f0f1a 0%, #1a1a2e 40%, #16213e 100%)',
+  panel: 'rgba(36, 36, 58, 0.84)',
+  panelOpaque: '#222238',
+  raised: '#2d2d45',
+  sunken: '#151522',
+  header: 'rgba(255, 255, 255, 0.025)',
+  tableHeader: '#1e1e2e',
+  element: 'rgba(255, 255, 255, 0.08)'
+};
+
+export const BORDER_COLORS = {
+  subtle: 'rgba(255, 255, 255, 0.08)',
+  strong: 'rgba(255, 255, 255, 0.12)'
+};
+
+export const ROW_COLORS = {
+  hover: 'rgba(255, 255, 255, 0.04)',
+  selected: COLORS.accentBackground
+};
+
+export const TEAM_COLORS = {
+  2: orange[400],
+  3: blue[400]
+};
+
+export const SCROLLBAR_COLORS = {
+  thumb: 'rgba(255, 255, 255, 0.15)',
+  thumbHover: 'rgba(255, 255, 255, 0.25)'
+};
+
+export const BORDER_RADIUS_PX = {
+  small: 6,
+  large: 8
+};
+
+export const ICON_SIZE = {
+  sm: '1rem',
+  md: '1.25rem',
+  lg: '1.5rem',
+  xl: '2rem'
+};
+
+export const FONT_MONO = '\'SF Mono\', \'Fira Code\', \'Fira Mono\', Menlo, Consolas, monospace';
+
+export const FONT_SIZE = {
+  xs: '0.6875rem',
+  sm: '0.75rem',
+  md: '0.8125rem',
+  lg: '0.875rem'
+};
