@@ -3,9 +3,9 @@ import TableRowsIcon from '@mui/icons-material/TableRows';
 import { useMemo, useState } from 'react';
 
 import EmptyState from '../../components/EmptyState';
-import ListTitle from '../ListTitle';
-import SideList from '../SideList';
-import SplitPanel from '../SplitPanel';
+import ListTitle from '../../components/ListTitle';
+import SideList from '../../components/SideList';
+import SplitPanel from '../../components/SplitPanel';
 
 import EntryPanel from './EntryPanel';
 

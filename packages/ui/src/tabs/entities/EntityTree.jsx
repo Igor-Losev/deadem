@@ -1,9 +1,8 @@
 import { useState } from 'react';
 
 import ListRow from '../../components/ListRow';
-import * as shared from '../../shared.styles';
-
-import * as styles from './EntityTree.styles';
+import * as shared from '../../theme/shared.styles';
+import { BORDER_COLORS, COLORS, FONT_SIZE, TEXT_COLORS } from '../../theme/tokens';
 
 function Chevron({ open }) {
   return (
@@ -66,3 +65,40 @@ export default function EntityTree({ groups, onSelect, query, selectedHandle }) 
     );
   });
 }
+
+const baseRow = {
+  alignItems: 'center',
+  display: 'flex',
+  fontSize: FONT_SIZE.md,
+  gap: 6,
+  lineHeight: '24px',
+  padding: '3px 8px',
+  userSelect: 'none'
+};
+
+const baseChevron = {
+  fill: 'none',
+  flexShrink: 0,
+  stroke: TEXT_COLORS.tertiary,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+  strokeWidth: 1.5,
+  transition: 'transform 0.15s'
+};
+const baseDot = { backgroundColor: BORDER_COLORS.strong, borderRadius: '50%', flexShrink: 0, height: 7, width: 7 };
+
+const styles = {
+  row: baseRow,
+
+  chevron: baseChevron,
+
+  openChevron: { ...baseChevron, transform: 'rotate(90deg)' },
+  className: { color: COLORS.entityClass, fontWeight: 600 },
+  classId: { color: TEXT_COLORS.tertiary, fontSize: FONT_SIZE.sm },
+  entities: { borderLeft: `1px dashed ${BORDER_COLORS.strong}`, marginLeft: 15 },
+  entityRow: { ...baseRow, paddingLeft: 16 },
+  dot: baseDot,
+  activeDot: { ...baseDot, backgroundColor: COLORS.success },
+  label: { color: TEXT_COLORS.tertiary },
+  value: { color: TEXT_COLORS.secondary }
+};

@@ -6,7 +6,7 @@ import { memo, useMemo } from 'react';
 import EmptyState from '../../components/EmptyState';
 import HeaderCells from '../../components/HeaderCells';
 import useSort from '../../components/useSort';
-import { PACKET_HISTORY_SIZE } from '../../player/config';
+import { PACKET_HISTORY_SIZE } from '../../player/player';
 import Query from '../Query';
 
 import PacketRow from './PacketRow';

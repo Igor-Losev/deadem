@@ -1,7 +1,6 @@
-import { PACKET_HISTORY_SIZE } from './config';
+import { PACKET_HISTORY_SIZE, waitForPaint } from './player';
 import recordDiff from './recordDiff';
 import { createStore } from './store';
-import waitForPaint from './waitForPaint';
 
 /**
  * Plays a demo and shares with the components its current tick and the content of that tick.

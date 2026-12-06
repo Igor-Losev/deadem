@@ -1,10 +1,9 @@
 import { Box, Table, TableBody, TableCell, TableRow } from '@mui/material';
 
 import EmptyState from '../../components/EmptyState';
-import * as shared from '../../shared.styles';
-import getValueKind from '../getValueKind';
-
-import * as styles from './InfoCard.styles';
+import * as shared from '../../theme/shared.styles';
+import { BORDER_COLORS, BORDER_RADIUS_PX, FONT_MONO, FONT_SIZE, ICON_SIZE, SURFACE_COLORS } from '../../theme/tokens';
+import { getValueKind } from '../values';
 
 const NUMBER_FORMAT = { maximumFractionDigits: 5 };
 
@@ -39,3 +38,18 @@ export default function InfoCard({ data, icon: Icon, labels, title }) {
     </Box>
   );
 }
+
+const styles = {
+  card: {
+    backgroundColor: SURFACE_COLORS.header,
+    border: `1px solid ${BORDER_COLORS.subtle}`,
+    borderRadius: `${BORDER_RADIUS_PX.large}px`,
+    pb: 1.5
+  },
+
+  header: { alignItems: 'center', display: 'flex', fontSize: FONT_SIZE.lg, fontWeight: 600, gap: 1, pb: 1, pt: 2, px: 2 },
+  icon: { color: 'primary.main', fontSize: ICON_SIZE.md },
+  table: { '& td': { border: 0, px: 2, py: 0.5, verticalAlign: 'baseline' } },
+  label: { color: 'text.secondary', fontSize: FONT_SIZE.md, whiteSpace: 'nowrap', width: '1%' },
+  value: { fontFamily: FONT_MONO, fontSize: FONT_SIZE.sm, wordBreak: 'break-word' }
+};

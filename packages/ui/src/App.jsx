@@ -6,10 +6,9 @@ import loadLibrary from '#loadLibrary';
 
 import packageJson from '../package.json';
 
-import * as styles from './App.styles';
 import { GAMES } from './games/games';
 import HeaderActions from './header/HeaderActions';
-import Parser from './Parser';
+import Screen from './Screen';
 
 export default function App() {
   useEffect(() => {
@@ -30,8 +29,16 @@ export default function App() {
       </Box>
 
       <Box component='main' sx={styles.main}>
-        <Parser />
+        <Screen />
       </Box>
     </Container>
   );
 }
+
+const styles = {
+  page: { display: 'flex', flexDirection: 'column', height: '100dvh', overflow: 'hidden', width: '100%' },
+  header: { alignItems: 'center', display: 'flex', minHeight: 56 },
+  logo: { alignItems: 'center', display: 'flex', flex: 1, gap: 1 },
+  title: { color: 'text.primary', fontSize: '1.1rem', fontWeight: 600, letterSpacing: '-0.01em', whiteSpace: 'nowrap' },
+  main: { display: 'flex', flex: 1, flexDirection: 'column', minHeight: 0, py: 2 }
+};

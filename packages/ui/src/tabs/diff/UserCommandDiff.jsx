@@ -2,10 +2,10 @@ import { memo } from 'react';
 
 import Query from '../Query';
 
+import { filterEvents } from './diff';
 import * as diff from './diff.styles';
 import DiffList from './DiffList';
 import FieldChange from './FieldChange';
-import filterEvents from './filterEvents';
 
 function UserCommandDiff({ events, filter }) {
   const query = new Query(filter);

@@ -5,16 +5,15 @@ import { useMemo, useState } from 'react';
 
 import CopyButton from '../../components/CopyButton';
 import EmptyState from '../../components/EmptyState';
+import ListTitle from '../../components/ListTitle';
 import PanelToolbar from '../../components/PanelToolbar';
-import * as shared from '../../shared.styles';
-import jsonReplacer from '../jsonReplacer';
-import ListTitle from '../ListTitle';
-import SideList from '../SideList';
-import SplitPanel from '../SplitPanel';
+import SideList from '../../components/SideList';
+import SplitPanel from '../../components/SplitPanel';
+import resolvePlayerName from '../../games/resolvePlayerName';
+import * as shared from '../../theme/shared.styles';
+import { jsonReplacer, toPlainObject } from '../values';
 
-import resolvePlayerName from './resolvePlayerName';
 import StatePanel from './StatePanel';
-import toPlainObject from './toPlainObject';
 
 function getItems(demo) {
   return demo.getUserCommands().map((command) => {

@@ -1,7 +1,5 @@
 import { Box, Typography } from '@mui/material';
 
-import * as styles from './MatchName.styles';
-
 export default function MatchName({ match: { event, map, mapNumber, team1, team2 } }) {
   const details = [ mapNumber && `m${mapNumber}`, map, event ].filter(Boolean).join(' · ');
 
@@ -12,3 +10,7 @@ export default function MatchName({ match: { event, map, mapNumber, team1, team2
     </Box>
   );
 }
+
+const styles = {
+  match: { display: 'flex', flexDirection: 'column', lineHeight: 1.2 }
+};

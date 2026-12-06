@@ -3,8 +3,7 @@ import { Button } from '@mui/material';
 
 import PopupCard from '../components/PopupCard';
 import { GAMES } from '../games/games';
-
-import * as styles from './SelectGameCard.styles';
+import * as shared from '../theme/shared.styles';
 
 export default function SelectGameCard({ name, onCancel, onSelect }) {
   return (
@@ -20,3 +19,7 @@ export default function SelectGameCard({ name, onCancel, onSelect }) {
     </PopupCard>
   );
 }
+
+const styles = {
+  game: { ...shared.toolbarButton, color: 'text.primary', justifyContent: 'space-between' }
+};

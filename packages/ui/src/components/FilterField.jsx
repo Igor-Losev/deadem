@@ -2,7 +2,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import SearchIcon from '@mui/icons-material/Search';
 import { IconButton, InputAdornment, TextField } from '@mui/material';
 
-import * as styles from './FilterField.styles';
+import { FONT_SIZE, ICON_SIZE } from '../theme/tokens';
 
 export default function FilterField({ icon: Icon = SearchIcon, onChange, placeholder, value }) {
   const handleKeyDown = (event) => {
@@ -39,3 +39,10 @@ export default function FilterField({ icon: Icon = SearchIcon, onChange, placeho
     />
   );
 }
+
+const styles = {
+  input: { fontSize: FONT_SIZE.md, height: 32 },
+  searchIcon: { color: 'text.tertiary', fontSize: ICON_SIZE.sm },
+  clearIcon: { fontSize: ICON_SIZE.sm },
+  clearButton: { color: 'text.tertiary', marginRight: '-8px', padding: '2px', '&:hover': { color: 'text.primary' } }
+};

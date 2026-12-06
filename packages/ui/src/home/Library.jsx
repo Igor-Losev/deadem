@@ -9,11 +9,19 @@ import Navigation from '../components/Navigation';
 import RowCells from '../components/RowCells';
 import useSort from '../components/useSort';
 import { GAMES } from '../games/games';
+import { ROW_COLORS } from '../theme/tokens';
 
 import formatMegabytes from './formatMegabytes';
-import * as styles from './Library.styles';
 import MatchName from './MatchName';
 import OpenDemoModal from './OpenDemoModal';
+
+const styles = {
+  actions: { whiteSpace: 'nowrap', width: 88 },
+  detail: { whiteSpace: 'nowrap' },
+  match: { width: '100%' },
+  row: { '&:hover': { backgroundColor: ROW_COLORS.hover } },
+  position: { color: 'text.secondary', width: 40 }
+};
 
 const TOURNAMENT_FILES = DemoFile.getAll().filter(({ meta }) => meta?.match);
 

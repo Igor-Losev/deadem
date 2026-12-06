@@ -4,16 +4,15 @@ import { useMemo, useState } from 'react';
 
 import EmptyState from '../../components/EmptyState';
 import FilterField from '../../components/FilterField';
+import HighlightedJson from '../../components/HighlightedJson';
 import ListRow from '../../components/ListRow';
 import PanelToolbar from '../../components/PanelToolbar';
 import VirtualList from '../../components/VirtualList';
-import * as shared from '../../shared.styles';
-import HighlightedJson from '../HighlightedJson';
+import * as shared from '../../theme/shared.styles';
+import { TEXT_COLORS } from '../../theme/tokens';
+import EntryDetailModal from '../EntryDetailModal';
 import Query from '../Query';
-
-import EntryDetailModal from './EntryDetailModal';
-import * as styles from './EntryPanel.styles';
-import getValuePreview from './getValuePreview';
+import { getValuePreview } from '../values';
 
 function getLongest(texts) {
   return texts.reduce((longest, { length }) => Math.max(longest, length), 0);
@@ -74,3 +73,16 @@ export default function EntryPanel({ contentVersion, table }) {
     </>
   );
 }
+
+const COLUMN_MIN_LENGTH = 6;
+const COLUMN_MAX_LENGTH = 64;
+
+const getWidth = (textLength) => `${Math.min(Math.max(textLength, COLUMN_MIN_LENGTH), COLUMN_MAX_LENGTH) + 1}ch`;
+
+const baseColumn = { ...shared.ellipsis, minWidth: `${COLUMN_MIN_LENGTH}ch` };
+
+const styles = {
+  slot: { color: TEXT_COLORS.tertiary, flexShrink: 0, width: 44 },
+  getKey: (textLength) => ({ ...baseColumn, flex: `0 1 ${getWidth(textLength)}` }),
+  getValue: (textLength) => ({ ...baseColumn, flex: `1 1 ${getWidth(textLength)}` })
+};

@@ -1,7 +1,7 @@
 import { Box } from '@mui/material';
 import { useMemo } from 'react';
 
-import { DANCER_VIEW_BOX, getDancerAnimationPaths } from './animation-ai-rocket-science';
+import { DANCER_VIEW_BOX, getDancerAnimationPaths } from './header';
 
 export default function DancerAnimation({ frame }) {
   const paths = useMemo(() => getDancerAnimationPaths(frame), [ frame ]);

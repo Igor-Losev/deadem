@@ -1,4 +1,4 @@
-import { DIFF_MAX_ROWS } from './config';
+import { DIFF_MAX_ROWS } from './player';
 
 function createChanges(tick = -1, prevTick = -1) {
   return { counts: { }, eventCount: 0, events: [ ], fullSnapshot: false, overflow: false, prevTick, tick, unitCount: 0 };

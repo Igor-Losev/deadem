@@ -1,10 +1,10 @@
 import { Modal, Paper } from '@mui/material';
 
 import PopupHeader from '../components/PopupHeader';
-import * as shared from '../shared.styles';
+import * as shared from '../theme/shared.styles';
+import { SURFACE_COLORS } from '../theme/tokens';
 
 import Library from './Library';
-import * as styles from './LibraryModal.styles';
 
 export default function LibraryModal({ onClose, onDemoOpen, open }) {
   return (
@@ -16,3 +16,14 @@ export default function LibraryModal({ onClose, onDemoOpen, open }) {
     </Modal>
   );
 }
+
+const styles = {
+  window: {
+    backgroundColor: SURFACE_COLORS.panelOpaque,
+    display: 'flex',
+    flexDirection: 'column',
+    height: 'min(600px, 80vh)',
+    overflow: 'hidden',
+    width: 'min(960px, calc(100vw - 64px))'
+  }
+};

@@ -1,8 +1,9 @@
 import CloseIcon from '@mui/icons-material/Close';
 import { Box, Typography } from '@mui/material';
 
+import { FONT_SIZE } from '../theme/tokens';
+
 import ActionButton from './ActionButton';
-import * as styles from './PopupHeader.styles';
 
 export default function PopupHeader({ closeTitle = 'Close', onClose, title }) {
   return (
@@ -12,3 +13,9 @@ export default function PopupHeader({ closeTitle = 'Close', onClose, title }) {
     </Box>
   );
 }
+
+const styles = {
+  header: { alignItems: 'center', borderBottom: 1, borderColor: 'divider', display: 'flex', flexShrink: 0, gap: 1, minHeight: 41, pl: 1.5, pr: 0.75 },
+  title: { color: 'text.primary', fontSize: FONT_SIZE.lg, fontWeight: 600 },
+  close: { ml: 'auto' }
+};

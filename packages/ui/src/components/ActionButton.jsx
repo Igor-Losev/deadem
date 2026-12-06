@@ -1,6 +1,6 @@
 import { IconButton, Tooltip } from '@mui/material';
 
-import * as styles from './ActionButton.styles';
+import { COLORS, ICON_SIZE } from '../theme/tokens';
 
 export default function ActionButton({ active = false, disabled = false, icon: Icon, iconSize = 'sm', onClick, title }) {
   return (
@@ -11,3 +11,9 @@ export default function ActionButton({ active = false, disabled = false, icon: I
     </Tooltip>
   );
 }
+
+const styles = {
+  button: { color: 'text.secondary', '&:hover': { color: 'text.primary' } },
+  activeButton: { color: COLORS.accent },
+  getIcon: (size) => ({ fontSize: ICON_SIZE[size] })
+};

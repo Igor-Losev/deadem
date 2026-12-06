@@ -1,12 +1,12 @@
 import { memo } from 'react';
 
-import * as shared from '../../shared.styles';
+import * as shared from '../../theme/shared.styles';
 import Query from '../Query';
 
+import { filterEvents } from './diff';
 import * as diff from './diff.styles';
 import DiffList from './DiffList';
 import FieldChange from './FieldChange';
-import filterEvents from './filterEvents';
 
 function EntityDiff({ events, filter, onEntityOpen }) {
   const query = new Query(filter);

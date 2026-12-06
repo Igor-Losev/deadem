@@ -2,9 +2,9 @@ import FolderIcon from '@mui/icons-material/Folder';
 import { Box, Button, Link, Typography } from '@mui/material';
 import { useState } from 'react';
 
-import * as shared from '../shared.styles';
+import * as shared from '../theme/shared.styles';
+import { FONT_SIZE } from '../theme/tokens';
 
-import * as styles from './Home.styles';
 import LibraryModal from './LibraryModal';
 import UploadForm from './UploadForm';
 
@@ -35,3 +35,10 @@ export default function Home({ onDemoOpen, onFileOpen }) {
     </>
   );
 }
+
+const styles = {
+  start: { ...shared.screenCenter, flexDirection: 'column', gap: 1.5 },
+  title: { fontSize: '1.1rem', fontWeight: 500, mb: 0.5 },
+  games: { color: 'text.secondary', fontWeight: 400 },
+  footer: { bottom: 16, color: 'text.tertiary', fontSize: FONT_SIZE.sm, position: 'absolute', textAlign: 'center' }
+};

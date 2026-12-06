@@ -5,8 +5,8 @@ import { useEffect, useMemo, useState } from 'react';
 
 import EmptyState from '../../components/EmptyState';
 import FilterField from '../../components/FilterField';
+import SplitPanel from '../../components/SplitPanel';
 import Query from '../Query';
-import SplitPanel from '../SplitPanel';
 
 import { groupByClass } from './entities';
 import EntityDetails from './EntityDetails';

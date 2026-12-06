@@ -1,7 +1,7 @@
 import SearchOffIcon from '@mui/icons-material/SearchOff';
 
 import EmptyState from '../../components/EmptyState';
-import * as shared from '../../shared.styles';
+import * as shared from '../../theme/shared.styles';
 
 import * as styles from './diff.styles';
 

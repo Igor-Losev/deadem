@@ -1,11 +1,11 @@
 import { memo, useState } from 'react';
 
+import EntryDetailModal from '../EntryDetailModal';
 import Query from '../Query';
-import EntryDetailModal from '../stringTables/EntryDetailModal';
 
+import { filterEvents } from './diff';
 import DiffList from './DiffList';
 import EntryChange from './EntryChange';
-import filterEvents from './filterEvents';
 
 function StringTableDiff({ events, filter }) {
   const [ selected, setSelected ] = useState(null);

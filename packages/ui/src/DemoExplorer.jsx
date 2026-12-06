@@ -10,9 +10,10 @@ import VisibilityIcon from '@mui/icons-material/Visibility';
 import { Box, Chip, Paper, Tooltip } from '@mui/material';
 import { useState } from 'react';
 
-import BottomBar from './bottomBar/BottomBar';
 import Navigation from './components/Navigation';
-import * as styles from './DemoExplorer.styles';
+import TabPanel from './components/TabPanel';
+import { getBarHeight } from './playback/playback';
+import PlaybackBar from './playback/PlaybackBar';
 import usePlayer from './player/usePlayer';
 import DiffExplorer from './tabs/diff/DiffExplorer';
 import EntityExplorer from './tabs/entities/EntityExplorer';
@@ -22,12 +23,12 @@ import PacketExplorer from './tabs/packets/PacketExplorer';
 import StringTables from './tabs/stringTables/StringTables';
 import MatchSummary from './tabs/summary/MatchSummary';
 import TabHelp from './tabs/TabHelp';
-import { TAB_LABELS } from './tabs/tabLabels';
-import TabPanel from './tabs/TabPanel';
+import { TAB_LABELS } from './tabs/tabs';
 import UserCommands from './tabs/userCommands/UserCommands';
 import useTabs from './tabs/useTabs';
 import useWatchlist from './tabs/watchlist/useWatchlist';
 import Watchlist from './tabs/watchlist/Watchlist';
+import { COLORS, FONT_SIZE, ICON_SIZE } from './theme/tokens';
 
 const TABS = [
   { key: 'summary', icon: <GroupsIcon />, label: TAB_LABELS.summary, live: true, overflow: 'auto' },
@@ -96,7 +97,24 @@ export default function DemoExplorer({ demoFile, onClose }) {
         </Box>
       </Paper>
 
-      <BottomBar demoFile={demoFile} playing={playing} rate={rate} seeking={seeking} />
+      <PlaybackBar demoFile={demoFile} playing={playing} rate={rate} seeking={seeking} />
     </>
   );
 }
+
+const styles = {
+  fileChip: { flexShrink: 1000, fontSize: FONT_SIZE.md, maxWidth: 200, minWidth: 72, mr: 1 },
+
+  pausedUpdatesChip: {
+    backgroundColor: COLORS.accentBackground,
+    color: COLORS.accent,
+    fontSize: FONT_SIZE.sm,
+    fontWeight: 600,
+    height: 28,
+    '& .MuiChip-icon': { color: COLORS.accent, fontSize: ICON_SIZE.sm, marginLeft: '10px', marginRight: '-4px' },
+    '& .MuiChip-label': { paddingLeft: '12px', paddingRight: '12px' }
+  },
+
+  getContent: (hasScore) => ({ display: 'flex', flexDirection: 'column', marginBottom: `${getBarHeight(hasScore)}px`, minHeight: 0 }),
+  getTab: (overflow) => ({ display: 'flex', flexDirection: 'column', minHeight: 0, overflow })
+};
