@@ -74,6 +74,7 @@ jobs:
               143765824-6868
             demo_cdn_prefix: https://deadem.com/demos/deadlock
             parser_script: ./packages/examples-node-deadlock/scripts/101_parse_multiple.js
+            fingerprint_file: ./packages/examples-node-deadlock/fingerprints/143765824-6868.json
           - name: cs2
             demo_dir: demos/cs2
             demo_files: |
@@ -87,6 +88,7 @@ jobs:
               2026-08-15-spirit-vs-big-m3-mirage
             demo_cdn_prefix: https://deadem.com/demos/cs2
             parser_script: ./packages/examples-node-cs2/scripts/101_parse_multiple.js
+            fingerprint_file: ./packages/examples-node-cs2/fingerprints/2026-11-26-lynn-vision-vs-parivision-m2-dust2.json
           - name: dota2
             demo_dir: demos/dota2
             demo_files: |
@@ -102,6 +104,7 @@ jobs:
               9107450956
             demo_cdn_prefix: https://deadem.com/demos/dota2
             parser_script: ./packages/examples-node-dota2/scripts/101_parse_multiple.js
+            fingerprint_file: ./packages/examples-node-dota2/fingerprints/9107450956.json
 
     env:
       DEMO_DIR: ${{ matrix.demo_dir }}
@@ -109,6 +112,7 @@ jobs:
       DEMO_CDN_PREFIX: ${{ matrix.demo_cdn_prefix }}
       PARITY_DEMOS: ${{ matrix.parity_demos }}
       PARSER_SCRIPT: ${{ matrix.parser_script }}
+      FINGERPRINT_FILE: ${{ matrix.fingerprint_file }}
 
     steps:
       - uses: actions/checkout@v5
@@ -147,6 +151,9 @@ jobs:
 
       - name: Run Replay Regression
         run: node "$PARSER_SCRIPT" --matches="$DEMO_FILES"
+
+      - name: Run Fingerprint
+        run: node ./packages/examples-node-${{ matrix.name }}/scripts/004_fingerprint.js --compare="$FINGERPRINT_FILE"
 
       - name: Run Player Parity
         run: |
