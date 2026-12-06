@@ -146,9 +146,9 @@ Cutter:
 
 | Configuration | Ticks/sec | MB/sec | 30-min replay, sec | Max RSS, MB |
 | --- | --- | --- | --- | --- |
-| Everything | 43 575 | 57 | ~1.24 | 429 |
-| Chat only | 182 698 | 240 | ~0.30 | 310 |
-| Player controllers only | 102 018 | 134 | ~0.53 | 276 |
+| Everything | 55 374 | 73 | ~0.98 | 282 |
+| Chat only | 268 499 | 352 | ~0.20 | 360 |
+| Player controllers only | 119 915 | 157 | ~0.45 | 290 |
 
 ```js
 // Everything
@@ -161,7 +161,7 @@ new ParserConfiguration({ messagePacketTypes: [ MessagePacketType.DOTA_UM_CHAT_M
 new ParserConfiguration({ messagePacketTypes: [ MessagePacketType.SVC_PACKET_ENTITIES ], entityClasses: [ 'CDOTAPlayerController' ] })
 ```
 
-Measured with [`000_benchmark.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-dota2/scripts/000_benchmark.js) on Node.js v22.14.0. Filters and speed tips are in the [engine documentation](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/README.md#performance).
+Measured with [`000_benchmark.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-dota2/scripts/000_benchmark.js) on Node.js v26.14.0. Filters, speed and memory tips are in the [engine documentation](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/README.md#performance).
 
 ## License
 

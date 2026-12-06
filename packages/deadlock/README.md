@@ -153,10 +153,10 @@ Cutter:
 
 | Configuration | Ticks/sec | MB/sec | 30-min replay, sec | Max RSS, MB |
 | --- | --- | --- | --- | --- |
-| Everything | 17 408 | 57 | ~6.62 | 232 |
-| Chat only | 87 077 | 283 | ~1.32 | 218 |
-| Player controllers only | 63 757 | 207 | ~1.81 | 199 |
-| User commands only | 47 327 | 154 | ~2.43 | 158 |
+| Everything | 17 847 | 58 | ~6.45 | 242 |
+| Chat only | 112 524 | 366 | ~1.02 | 354 |
+| Player controllers only | 63 639 | 207 | ~1.81 | 310 |
+| User commands only | 50 484 | 164 | ~2.28 | 244 |
 
 ```js
 // Everything
@@ -172,7 +172,7 @@ new ParserConfiguration({ messagePacketTypes: [ MessagePacketType.SVC_PACKET_ENT
 new ParserConfiguration({ messagePacketTypes: [ MessagePacketType.SVC_USER_COMMANDS ] })
 ```
 
-Measured with [`000_benchmark.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-deadlock/scripts/000_benchmark.js) on Node.js v22.14.0. Filters and speed tips are in the [engine documentation](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/README.md#performance).
+Measured with [`000_benchmark.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-deadlock/scripts/000_benchmark.js) on Node.js v26.14.0. Filters, speed and memory tips are in the [engine documentation](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/README.md#performance).
 
 ## License
 

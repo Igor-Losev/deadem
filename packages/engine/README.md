@@ -557,11 +557,14 @@ The table below shows parse speed relative to `ParserConfiguration.DEFAULT`:
 | Configuration | Deadlock | Counter-Strike 2 | Dota 2 |
 | --- | --- | --- | --- |
 | Everything, `ParserConfiguration.DEFAULT` | 1× | 1× | 1× |
-| One entity class: `SVC_PACKET_ENTITIES` + `entityClasses` with the player controller | 3.7× | 2.8× | 2.3× |
-| Player input only: `SVC_USER_COMMANDS` | 2.7× | 1.8× | — |
-| One chat message type, no entities and no user commands | 5.0× | 3.7× | 4.2× |
+| One entity class: `SVC_PACKET_ENTITIES` + `entityClasses` with the player controller | 3.6× | 2.9× | 2.2× |
+| Player input only: `SVC_USER_COMMANDS` | 2.8× | 1.7× | — |
+| One chat message type, no entities and no user commands | 6.3× | 4.7× | 4.8× |
 
 Absolute numbers and memory usage are in the performance sections of [`@deademx/deadlock`](https://github.com/Igor-Losev/deadem/blob/main/packages/deadlock/README.md#performance), [`@deademx/cs2`](https://github.com/Igor-Losev/deadem/blob/main/packages/cs2/README.md#performance) and [`@deademx/dota2`](https://github.com/Igor-Losev/deadem/blob/main/packages/dota2/README.md#performance).
+
+> [!TIP]
+> On Node.js 24+, `--max-semi-space-size=16` cuts Max RSS by about 20% at the same speed: Deadlock 242 → 190 MB, Counter-Strike 2 236 → 179 MB, Dota 2 282 → 227 MB.
 
 ### Stream Tuning
 
