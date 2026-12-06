@@ -1,3 +1,5 @@
+/** @import { FieldDecoderFn } from '../decoding/FieldDecoder.js' */
+
 import FieldPath from './FieldPath.js';
 
 const INDEX_OFFSET = 1; // Path starts from -1
@@ -19,6 +21,9 @@ class FieldPathTrie {
 
         /** @private @type {FieldPath|null} */
         this._fieldPath = null;
+
+        /** @type {FieldDecoderFn} */
+        this.decoder = /** @type {*} */ (null); // Null until the field is seen
 
         this.depth = depth;
         this.parent = /** @type {FieldPathTrie} */ (parent === null ? this : parent);

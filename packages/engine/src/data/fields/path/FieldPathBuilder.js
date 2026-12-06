@@ -20,6 +20,14 @@ class FieldPathBuilder {
     }
 
     /**
+     * @public
+     * @returns {FieldPathTrie}
+     */
+    get node() {
+        return this._node;
+    }
+
+    /**
      * Increments the value at the given index.
      *
      * @public
@@ -48,16 +56,6 @@ class FieldPathBuilder {
         path[index] += value;
 
         this._node = this._registry.reach(path);
-    }
-
-    /**
-     * Builds the {@link FieldPath} from the current state.
-     *
-     * @public
-     * @returns {FieldPath}
-     */
-    build() {
-        return this._node.fieldPath !== null ? this._node.fieldPath : this._registry.register(this._node);
     }
 
     /**
