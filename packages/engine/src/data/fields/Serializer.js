@@ -42,8 +42,6 @@ class Serializer {
         this._definitionCache = [];
         /** @private @type {Array<*>} */
         this._nameCache = [];
-        /** @private @type {Array<*>} */
-        this._storageCache = [];
     }
 
     /**
@@ -396,22 +394,9 @@ class Serializer {
      * @returns {FieldStorageDescriptor}
      */
     getStorageForFieldPath(fieldPath, fieldPathIndex = 0) {
-        if (fieldPathIndex === 0) {
-            const cached = this._storageCache[fieldPath.id] ?? null;
-
-            if (cached !== null) {
-                return cached;
-            }
-        }
-
         const field = this._fields[fieldPath.get(fieldPathIndex)];
-        const storage = field.getStorageForFieldPath(fieldPath, fieldPathIndex + 1);
 
-        if (fieldPathIndex === 0) {
-            this._storageCache[fieldPath.id] = storage;
-        }
-
-        return storage;
+        return field.getStorageForFieldPath(fieldPath, fieldPathIndex + 1);
     }
 
     /**
@@ -422,12 +407,6 @@ class Serializer {
      * @returns {FieldStorageDescriptor}
      */
     getStorageForFieldPathId(fieldPathId) {
-        const cached = this._storageCache[fieldPathId] ?? null;
-
-        if (cached !== null) {
-            return cached;
-        }
-
         return this.getStorageForFieldPath(FieldPathBuilder.getById(fieldPathId));
     }
 
