@@ -122,7 +122,9 @@ class ReplaySession {
         let processed = 0;
 
         /** @type {Array<StringTableMutationEvent>|null} */
-        let snapshotEvents = this._extractSnapshots(plan.snapshots);
+        let snapshotEvents = plan.stringTables !== null
+            ? this._session.extractStringTableSnapshot(plan.stringTables)
+            : null;
 
         for (let position = plan.from; position < plan.to; position++) {
             this._processPacket(this._index.getOrFail(position), snapshotEvents);
@@ -141,22 +143,6 @@ class ReplaySession {
         this._cursor = plan.to;
 
         return this._lastTick;
-    }
-
-    /**
-     * @protected
-     * @param {Array<*>} snapshots
-     * @returns {Array<StringTableMutationEvent>}
-     */
-    _extractSnapshots(snapshots) {
-        /** @type {Array<StringTableMutationEvent>} */
-        const events = [ ];
-
-        for (let i = 0; i < snapshots.length; i++) {
-            events.push(...this._session.extractStringTableSnapshot(snapshots[i]));
-        }
-
-        return events;
     }
 
     /**

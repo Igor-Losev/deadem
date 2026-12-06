@@ -47,6 +47,21 @@ class DemoMessageHandler {
     }
 
     /**
+     * Handles a {@link MessagePacketType.NET_TICK} (ID = 4).
+     *
+     * @public
+     * @param {MessagePacket} messagePacket
+     */
+    handleNetTick(messagePacket) {
+        /** @type {*} */
+        const message = messagePacket.data;
+
+        if (Number.isInteger(message?.tick)) {
+            this._demo.setServerTick(message.tick);
+        }
+    }
+
+    /**
      * Handles a {@link MessagePacketType.SVC_SERVER_INFO} (ID = 40).
      *
      * @public
@@ -284,7 +299,8 @@ class DemoMessageHandler {
     }
 
     /**
-     * Handles a {@link MessagePacketType.SVC_USER_COMMANDS} (ID = 76).
+     * Handles a {@link MessagePacketType.SVC_USER_COMMANDS} (ID = 76) or
+     * {@link MessagePacketType.SVC_USER_COMMAND_KEYFRAME} (ID = 79).
      *
      * @public
      * @param {MessagePacket} messagePacket
@@ -303,6 +319,7 @@ class DemoMessageHandler {
         }
 
         const events = [ ];
+        const serverTick = this._demo.serverTick;
 
         for (let i = 0; i < commandsRaw.length; i++) {
             const commandRaw = commandsRaw[i];
@@ -310,8 +327,16 @@ class DemoMessageHandler {
 
             const existing = this._demo.getUserCommand(slot);
 
-            if (snapshot && existing !== null) {
-                continue;
+            if (snapshot) {
+                if (existing !== null) {
+                    continue;
+                }
+
+                const isFutureCommand = serverTick !== null && commandRaw.serverTickExecuted > serverTick + 1;
+
+                if (isFutureCommand) {
+                    continue;
+                }
             }
 
             const isKeyframe = commandRaw.data && commandRaw.data.length > 0;
@@ -325,6 +350,10 @@ class DemoMessageHandler {
 
                 this._demo.registerUserCommand(command);
             } else if (isDelta && existing !== null) {
+                if (commandRaw.cmdNumber < existing.number) {
+                    continue;
+                }
+
                 gap = Math.max(0, commandRaw.cmdNumber - existing.number - 1);
 
                 existing.applyDelta(commandRaw.cmdNumber, commandRaw.deltaData);

@@ -1,3 +1,5 @@
+/** @import StringTable from '../data/tables/string/StringTable.js' */
+
 import Assert from '../core/Assert.js';
 import Logger from '../core/Logger.js';
 
@@ -18,12 +20,12 @@ class StringTableHandler {
     /**
      * @public
      * @constructor
-     * @param {SchemaRegistry} registry
+     * @param {SchemaRegistry|null} registry - When `null`, entry values stay raw bytes.
      * @param {StringTableContainer} container
-     * @param {Logger} logger
+     * @param {Logger} [logger=Logger.NOOP]
      */
-    constructor(registry, container, logger) {
-        Assert.isTrue(registry instanceof SchemaRegistry, 'Invalid registry: expected an instance of SchemaRegistry');
+    constructor(registry, container, logger = Logger.NOOP) {
+        Assert.isTrue(registry === null || registry instanceof SchemaRegistry, 'Invalid registry: expected an instance of SchemaRegistry or null');
         Assert.isTrue(container instanceof StringTableContainer, 'Invalid container: expected an instance of StringTableContainer');
         Assert.isTrue(logger instanceof Logger, 'Invalid logger: expected an instance of Logger');
 
@@ -117,15 +119,15 @@ class StringTableHandler {
             const stringTableType = this._resolveOrSynthesize(tableData.tableName);
             const existing = this._container.getByName(stringTableType.name);
 
-            const table = existing !== null
-                ? this._codec.createTable(existing.id, stringTableType, existing.flags, existing.instructions)
-                : this._codec.createTable(this._container.size + created, stringTableType, tableData.tableFlags, null);
+            const tableId = existing !== null ? existing.id : this._container.size + created;
+            const flags = existing !== null ? existing.flags : tableData.tableFlags;
+            const instructions = existing !== null ? existing.instructions : null;
 
             if (existing === null) {
                 created += 1;
             }
 
-            const entries = this._codec.decodeItems(table, tableData.items);
+            const { table, entries } = this._codec.decodeDemoTable(tableData, tableId, stringTableType, flags, instructions);
 
             this._logger.debug(`Registering StringTable: [ ${table.id} ] [ ${table.type.name} ]`);
 
@@ -136,35 +138,23 @@ class StringTableHandler {
     }
 
     /**
-     * Reads the string tables of a `DEM_FULL_PACKET` snapshot. Does not change the tables.
+     * Builds events that replace the current tables with a captured snapshot. Does not change the tables.
      *
      * @public
-     * @param {*} snapshotData
+     * @param {Array<StringTable>} tables
      * @returns {Array<StringTableMutationEvent>}
      */
-    extractSnapshot(snapshotData) {
-        /** @type {Array<StringTableMutationEvent>} */
-        const events = [ ];
+    extractSnapshot(tables) {
+        Assert.isTrue(Array.isArray(tables), 'Invalid tables: expected an array');
 
-        for (let i = 0; i < snapshotData.tables.length; i++) {
-            const tableData = snapshotData.tables[i];
-            const type = this._registry.resolveStringTableTypeByName(tableData.tableName);
+        const events = this.extractClear();
 
-            const existingTable = type !== null
-                ? this._container.getByName(type.name)
-                : null;
+        for (let i = 0; i < tables.length; i++) {
+            const source = tables[i];
+            const type = this._resolveOrSynthesize(source.type.name);
+            const { table, entries } = this._codec.decodeRawTable(source, type);
 
-            if (existingTable === null) {
-                this._logger.warn(`Unable to find a table [ ${tableData.tableName} ]`);
-
-                continue;
-            }
-
-            events.push(new StringTableMutationEvent(
-                StringTableOperation.UPDATE,
-                existingTable,
-                this._codec.decodeItems(existingTable, tableData.items)
-            ));
+            events.push(new StringTableMutationEvent(StringTableOperation.CREATE, table, entries));
         }
 
         return events;
@@ -189,7 +179,7 @@ class StringTableHandler {
         return [ new StringTableMutationEvent(
             StringTableOperation.UPDATE,
             stringTable,
-            this._codec.decodeUpdate(stringTable, updateData)
+            this._codec.decodeUpdate(updateData, stringTable)
         ) ];
     }
 
@@ -211,6 +201,10 @@ class StringTableHandler {
      * @returns {StringTableType}
      */
     _resolveOrSynthesize(name) {
+        if (this._registry === null) {
+            return StringTableType.synthesize(name);
+        }
+
         let type = this._registry.resolveStringTableTypeByName(name);
 
         if (type === null) {

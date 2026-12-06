@@ -4,6 +4,7 @@ import Assert from '../core/Assert.js';
 
 const PACKAGES_DIRECTORY = path.resolve(import.meta.dirname, '../../..');
 
+const ENTRY_FILE = 'index.js';
 const ENUMS_DIRECTORY = 'src/data/enums';
 const PROTO_SOURCE_DIRECTORY = 'proto/source';
 const PROTO_GENERATED_DIRECTORY = 'proto/generated';
@@ -28,6 +29,8 @@ class Workspace {
         /** @private */
         this._code = code;
         /** @private */
+        this._entryFile = path.join(directory, ENTRY_FILE);
+        /** @private */
         this._folder = folder;
         /** @private */
         this._game = game;
@@ -47,6 +50,14 @@ class Workspace {
      */
     get code() {
         return this._code;
+    }
+
+    /**
+     * @public
+     * @returns {string}
+     */
+    get entryFile() {
+        return this._entryFile;
     }
 
     /**

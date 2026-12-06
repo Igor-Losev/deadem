@@ -96,7 +96,7 @@ A demo stream has two layers of packets. The outer layer is the demo container i
  └─ DEM_FILE_INFO                            last tick
 ```
 
-Sequential reading works well for a single pass from start to end. For random access, however, it is too slow. Jumping to the middle of a match would require replaying every delta from the first half. To avoid this, the format embeds a full snapshot (`DEM_FULL_PACKET`) roughly once every 60 seconds. A snapshot stores the full state of entities and string tables. Instead of replaying from the beginning of the file, a seek can start from the nearest earlier snapshot. The same snapshots also allow cutting a standalone clip from the middle of a match.
+Sequential reading works well for a single pass from start to end. For random access, however, it is too slow. Jumping to the middle of a match would require replaying every delta from the first half. To avoid this, the format embeds a snapshot (`DEM_FULL_PACKET`) roughly once every 60 seconds. A snapshot stores entity state, string tables and user command keyframes. Instead of replaying from the beginning of the file, a seek can start from the nearest earlier snapshot. The same snapshots also allow cutting a standalone clip from the middle of a match.
 
 The engine provides three classes built around these properties:
 
@@ -104,7 +104,7 @@ The engine provides three classes built around these properties:
 - `Player` buffers the demo, indexes its snapshots, and supports seeking to any tick and real-time playback.
 - `Cutter` indexes the snapshots in one pass, then copies a tick window into a new standalone `.dem` file without decoding game state.
 
-`Parser` and `Player` share the same [interceptor](#interceptors) API and build the same `Demo` state. `Cutter` works at the packet level and does not use interceptors.
+`Parser` and `Player` share the same [interceptor](#interceptors) API and maintain state in `Demo`. `Cutter` works at the packet level and does not use interceptors.
 
 ## Data Model
 
@@ -418,6 +418,9 @@ for (const controller of controllers) {
 await player.dispose();
 ```
 
+> [!NOTE]
+> String tables at each snapshot are rebuilt from the packet chain during `load()`, so they match `Parser` after a seek. Entity snapshots in `DEM_FULL_PACKET` can be partial in Deadlock and Counter-Strike 2, omitting inactive entities and some delta-accumulated fields until their next update. On delayed broadcasts, `DEM_FULL_PACKET` can also carry future user commands. The engine discards them, leaving those slots empty until a subsequent keyframe command.
+
 ### Navigation
 
 Two methods move one tick at a time:
@@ -529,7 +532,7 @@ Filtering out unneeded messages and entity classes is the primary way to speed u
 | `messagePacketTypes` | `Array<MessagePacketType>\|null` | `null` | Allowlist of message types |
 | `messagePacketTypesExclude` | `Array<MessagePacketType>\|null` | `null` | Blocklist of message types |
 
-Four message types always pass the filter because the engine requires them for decoding: `SVC_SERVER_INFO`, `SVC_CREATE_STRING_TABLE`, `SVC_UPDATE_STRING_TABLE` and `SVC_CLEAR_ALL_STRING_TABLES`.
+Five message types always pass the filter because the engine requires them for decoding: `NET_TICK`, `SVC_SERVER_INFO`, `SVC_CREATE_STRING_TABLE`, `SVC_UPDATE_STRING_TABLE` and `SVC_CLEAR_ALL_STRING_TABLES`.
 
 ```js
 import { MessagePacketType, Parser, ParserConfiguration, Player, PlayerConfiguration } from '@deademx/deadlock';
@@ -607,7 +610,7 @@ const health = pawn.getField<number>('m_iHealth'); // number, an unset field is 
 | Baseline | The default field values of a class. A new entity starts from them. | [`ClassBaseline`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/data/ClassBaseline.js) |
 | Class | The type of an entity, for example `CCitadelPlayerPawn`. It defines the fields. | [`Class`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/data/Class.js) |
 | Cutter | Indexes a demo in one pass, then cuts a tick window into a standalone `.dem` file. | [`Cutter`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/cut/Cutter.js) |
-| Demo | The state at the current tick: entities, string tables, user commands and server info. | [`Demo`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/data/Demo.js) |
+| Demo | The state at the current tick: entities, string tables, user commands, server info and server tick. | [`Demo`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/data/Demo.js) |
 | Demo packet | An outer packet of a demo stream, one of 19 types. | [`DemoPacket`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/data/DemoPacket.js), [`DemoPacketType`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/data/enums/DemoPacketType.js) |
 | Entity | An object of the game world with a class and named fields, for example a hero or an ability. | [`Entity`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/data/entity/Entity.js) |
 | Field | A named value of an entity, for example `m_iHealth`. Dots join nested names. | [`Field`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/data/fields/Field.js) |
@@ -616,7 +619,7 @@ const health = pawn.getField<number>('m_iHealth'); // number, an unset field is 
 | Message packet | An inner packet of a demo packet, for example an entity update or a chat message. Each game package adds its own `MessagePacketType` values. | [`MessagePacket`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/data/MessagePacket.js), [`MessagePacketType`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/data/enums/MessagePacketType.js) |
 | Parser | Reads a demo once, from start to end. | [`Parser`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/Parser.js) |
 | Player | Buffers a demo, then seeks, steps and plays it. | [`Player`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/player/Player.js) |
-| Snapshot | The state of entities and string tables in a `DEM_FULL_PACKET`, about once a minute. `Player` uses it to seek and `Cutter` uses it to start a clip. | — |
+| Snapshot | A `DEM_FULL_PACKET` frame embedded roughly once a minute with entity state, string tables and user command keyframes. `Player` uses it to seek and `Cutter` uses it to start a clip. | — |
 | String table | A data container with indexed entries, each with a text string and optional binary data. | [`StringTable`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/data/tables/string/StringTable.js), [`StringTableType`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/data/enums/StringTableType.js) |
 | Tick | One step of the server simulation, usually 64 per second in Deadlock and Counter-Strike 2 and 30 in Dota 2. | [`Server`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/data/Server.js) (`tickRate`) |
 | User command | The input of one player at a tick: buttons, view angles and movement. | [`UserCommand`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/data/UserCommand.js) |

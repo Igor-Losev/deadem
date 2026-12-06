@@ -1,4 +1,5 @@
 /** @import DemoPacketRaw from './data/DemoPacketRaw.js' */
+/** @import StringTable from './data/tables/string/StringTable.js' */
 /** @import StringTableMutationEvent from './data/tables/string/StringTableMutationEvent.js' */
 
 import Assert from './core/Assert.js';
@@ -69,14 +70,14 @@ class DemoSession {
     }
 
     /**
-     * Reads the string tables of a `DEM_FULL_PACKET` snapshot. Does not change the tables.
+     * Builds events that restore the string tables of a keyframe snapshot.
      *
      * @public
-     * @param {*} snapshotData
+     * @param {Array<StringTable>} tables
      * @returns {Array<StringTableMutationEvent>}
      */
-    extractStringTableSnapshot(snapshotData) {
-        return this._stringTableHandler.extractSnapshot(snapshotData);
+    extractStringTableSnapshot(tables) {
+        return this._stringTableHandler.extractSnapshot(tables);
     }
 
     /**
