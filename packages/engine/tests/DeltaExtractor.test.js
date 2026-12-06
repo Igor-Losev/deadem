@@ -153,4 +153,17 @@ describe('DeltaExtractor', () => {
         expect(() => new DeltaExtractor(new Uint8Array([ 0x4a, 0x02, 0x05, 0x0a ]), decoder).merge({})).toThrow('wire type [ 2 ] for field [ nums ]');
         expect(() => new DeltaExtractor(new Uint8Array([ 0x51, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 ]), decoder).merge({})).toThrow('wire type [ 1 ] for field [ precise ]');
     });
+
+    describe('When the delta payload is malformed or oversized', () => {
+        test.each([
+            [ 'a nested field exceeding the parent boundary', [ 0x32, 0xFF, 0xFF, 0xFF, 0xFF, 0x0F ], 'exceeds parent boundary' ],
+            [ 'a repeated element exceeding the parent boundary', [ 0x42, 0x06, 0x02, 0xFF, 0xFF, 0xFF, 0xFF, 0x0F ], 'exceeds parent boundary' ],
+            [ 'an oversized repeated declared length', [ 0x42, 0x05, 0xFF, 0xFF, 0xFF, 0xFF, 0x0F ], 'exceeds maximum' ],
+            [ 'an oversized repeated element index', [ 0x42, 0x06, 0xFA, 0xFF, 0xFF, 0xFF, 0x0F, 0x00 ], 'exceeds maximum' ]
+        ])('It should throw on %s', (_, bytes, message) => {
+            const decoder = createStateDecoder();
+
+            expect(() => new DeltaExtractor(Uint8Array.from(bytes), decoder).merge({ })).toThrow(message);
+        });
+    });
 });

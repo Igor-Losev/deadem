@@ -2,10 +2,11 @@
 
 import FieldPathOperation from '../data/enums/FieldPathOperation.js';
 
-import HuffmanTree from '../data/fields/path/HuffmanTree.js';
 import FieldPathBuilder from '../data/fields/path/FieldPathBuilder.js';
+import HuffmanTree from '../data/fields/path/HuffmanTree.js';
 
 const HUFFMAN_TREE_DEPTH = HuffmanTree.DEPTH;
+const MAXIMUM_FIELD_PATHS = 65536;
 const OPERATIONS = HuffmanTree.OPERATIONS;
 const BITS_TABLE = HuffmanTree.PRECALCULATED_TABLE.bits;
 const OPS_TABLE = HuffmanTree.PRECALCULATED_TABLE.operations;
@@ -57,6 +58,10 @@ class FieldPathExtractor {
 
             if (operation === FieldPathOperation.FINISH) {
                 break;
+            }
+
+            if (count >= MAXIMUM_FIELD_PATHS) {
+                throw new Error(`Entity field path count exceeds maximum [ ${MAXIMUM_FIELD_PATHS} ]`);
             }
 
             /** @type {Function} */ (operation.executor)(bitReader, builder);

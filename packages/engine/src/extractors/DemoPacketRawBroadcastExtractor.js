@@ -1,6 +1,7 @@
 import Assert from '../core/Assert.js';
 import BitReader from '../core/BitReader.js';
 
+import DemoFormat from '../data/DemoFormat.js';
 import DemoPacketRaw from '../data/DemoPacketRaw.js';
 import VarInt32 from '../data/VarInt32.js';
 
@@ -49,6 +50,10 @@ class DemoPacketRawBroadcastExtractor {
                 break;
             }
 
+            if (type.value < 0) {
+                throw new Error(`Invalid packet type [ ${type.value} ]`);
+            }
+
             offset += type.size;
 
             let tick;
@@ -74,6 +79,10 @@ class DemoPacketRawBroadcastExtractor {
                 yield null;
 
                 break;
+            }
+
+            if (frame.value > DemoFormat.MAXIMUM_PACKET_SIZE_BYTES) {
+                throw new Error(`Invalid packet size [ ${frame.value} ] bytes`);
             }
 
             offset += frame.size;

@@ -1,5 +1,7 @@
 import snappy from 'snappyjs';
 
+const MAXIMUM_UNCOMPRESSED_SIZE_BYTES = 64 * 1024 * 1024;
+
 class Snappy {
     constructor() {
 
@@ -22,7 +24,7 @@ class Snappy {
      * @returns {Uint8Array}
      */
     decompress(buffer) {
-        return snappy.uncompress(buffer);
+        return snappy.uncompress(buffer, MAXIMUM_UNCOMPRESSED_SIZE_BYTES);
     }
 }
 

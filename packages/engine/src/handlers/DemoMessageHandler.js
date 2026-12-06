@@ -145,6 +145,10 @@ class DemoMessageHandler {
             throw new Error('CSVCMsg_PacketEntities found, but server data is missing');
         }
 
+        if (message.updatedEntries < 0) {
+            throw new Error(`Invalid CSVCMsg_PacketEntities.updatedEntries [ ${message.updatedEntries} ]`);
+        }
+
         const bitReader = new BitReader(message.entityData);
 
         const entityClassFilter = this._entityClassFilter;
@@ -157,6 +161,10 @@ class DemoMessageHandler {
         let index = -1;
 
         for (let i = 0; i < message.updatedEntries; i++) {
+            if (bitReader.getUnreadCount() <= 0) {
+                throw new Error(`Unexpected end of entityData at entry [ ${i} ] of [ ${message.updatedEntries} ]`);
+            }
+
             index += bitReader.readUVarInt() + 1;
 
             const command = bitReader.readBitsAsUInt(2);
@@ -292,6 +300,10 @@ class DemoMessageHandler {
 
                     break;
                 }
+            }
+
+            if (bitReader.getUnreadCount() < 0) {
+                throw new Error(`Entity packet entry [ ${i} ] overran entityData buffer`);
             }
         }
 

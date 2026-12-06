@@ -54,7 +54,11 @@ class PipelineNode {
      * @public
      */
     abort() {
-        this._readable.destroy();
+        const error = new Error('The operation was aborted');
+
+        error.name = 'AbortError';
+
+        this._readable.destroy(error);
     }
 
     /**

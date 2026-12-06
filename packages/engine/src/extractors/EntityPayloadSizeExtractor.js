@@ -37,7 +37,7 @@ class EntityPayloadSizeExtractor {
                 shift += 7;
             }
 
-            yield value;
+            yield value >>> 0;
         }
     }
 }

@@ -1,5 +1,7 @@
 import Assert from '../core/Assert.js';
 
+const MAXIMUM_CLASSES = (1 << 30) - 1;
+
 class Server {
     /**
      * @public
@@ -9,9 +11,9 @@ class Server {
      * @param {number} tickInterval
      */
     constructor(maxClasses, maxClients, tickInterval) {
-        Assert.isTrue(Number.isInteger(maxClasses));
-        Assert.isTrue(Number.isInteger(maxClients));
-        Assert.isTrue(typeof tickInterval === 'number');
+        Assert.isTrue(Number.isInteger(maxClasses) && maxClasses > 0 && maxClasses <= MAXIMUM_CLASSES, `Invalid maxClasses [ ${maxClasses} ]: expected an integer in 1..${MAXIMUM_CLASSES}`);
+        Assert.isTrue(Number.isInteger(maxClients) && maxClients >= 0, `Invalid maxClients [ ${maxClients} ]: expected a non-negative integer`);
+        Assert.isTrue(Number.isFinite(tickInterval) && tickInterval > 0, `Invalid tickInterval [ ${tickInterval} ]: expected a positive finite number`);
 
         /** @private */
         this._maxClasses = maxClasses;
