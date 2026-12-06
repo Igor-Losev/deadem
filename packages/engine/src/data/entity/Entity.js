@@ -370,8 +370,16 @@ class Entity {
      * @param {*} value
      */
     updateByFieldPathId(fieldPathId, value) {
-        const meta = this._class.layout.peekOrAssign(fieldPathId);
+        this.updateByMeta(this._class.layout.peekOrAssign(fieldPathId), value);
+    }
 
+    /**
+     * @internal
+     * @public
+     * @param {EntityFieldMeta} meta
+     * @param {*} value
+     */
+    updateByMeta(meta, value) {
         // The server sends only the new length of a shrinking collection,
         // the fields of the removed elements have to be dropped here.
         if (meta.elements !== null && this._getIsPresent(meta) && value < this._read(meta)) {
@@ -416,11 +424,11 @@ class Entity {
                 this._state.misc = new Map();
             }
 
-            this._state.misc.set(fieldPathId, value);
+            this._state.misc.set(meta.id, value);
         }
 
         if (this._changed !== null) {
-            this._changed.add(fieldPathId);
+            this._changed.add(meta.id);
         }
     }
 
