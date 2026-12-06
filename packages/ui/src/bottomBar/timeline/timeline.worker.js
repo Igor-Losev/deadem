@@ -14,7 +14,8 @@ function syncTicks(ticks, count, tick) {
 }
 
 /**
- * Posts a track, the ticks of one counter, every time the counter changes.
+ * Posts a track, the ticks of one counter, when the counter appears and every time it changes.
+ * A track without events still lists its player in the filters.
  * A player stays in the starting team, because CS2 teams switch sides.
  * `missed` is the number of events that ended before the recording started.
  */
@@ -27,13 +28,11 @@ async function postTracks(blob, game) {
 
       if (!tracks.has(id)) {
         tracks.set(id, { team, ticks: new Array(ended).fill(null) });
+      } else if (tracks.get(id).ticks.length === count) {
+        continue;
       }
 
       const track = tracks.get(id);
-
-      if (track.ticks.length === count) {
-        continue;
-      }
 
       syncTicks(track.ticks, count, tick);
 
