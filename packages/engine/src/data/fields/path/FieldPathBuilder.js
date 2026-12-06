@@ -32,7 +32,7 @@ class FieldPathBuilder {
      * @returns {FieldPath}
      */
     static build(path) {
-        return register(root.reach(path));
+        return FieldPathBuilder.register(root.reach(path));
     }
 
     /**
@@ -45,6 +45,38 @@ class FieldPathBuilder {
      */
     static getById(id) {
         return paths[id];
+    }
+
+    /**
+     * Returns the trie node of the given path, creating missing nodes.
+     *
+     * @public
+     * @static
+     * @param {Array<number>} path
+     * @returns {FieldPathTrie}
+     */
+    static reach(path) {
+        return root.reach(path);
+    }
+
+    /**
+     * Returns the {@link FieldPath} of the given node, creating it on miss.
+     *
+     * @public
+     * @static
+     * @param {FieldPathTrie} node
+     * @returns {FieldPath}
+     */
+    static register(node) {
+        if (node.fieldPath !== null) {
+            return node.fieldPath;
+        }
+
+        const fieldPath = node.resolve(paths.length);
+
+        paths.push(fieldPath);
+
+        return fieldPath;
     }
 
     /**
@@ -85,7 +117,7 @@ class FieldPathBuilder {
      * @returns {FieldPath}
      */
     build() {
-        return this._node.fieldPath !== null ? this._node.fieldPath : register(this._node);
+        return this._node.fieldPath !== null ? this._node.fieldPath : FieldPathBuilder.register(this._node);
     }
 
     /**
@@ -155,22 +187,6 @@ class FieldPathBuilder {
 
         this._node = root.reach(path);
     }
-}
-
-/**
- * @param {FieldPathTrie} node
- * @returns {FieldPath}
- */
-function register(node) {
-    if (node.fieldPath !== null) {
-        return node.fieldPath;
-    }
-
-    const fieldPath = node.resolve(paths.length);
-
-    paths.push(fieldPath);
-
-    return fieldPath;
 }
 
 export default FieldPathBuilder;

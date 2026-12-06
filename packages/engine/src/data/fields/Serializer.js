@@ -230,7 +230,7 @@ class Serializer {
             segments = segments.slice(field.segments.length);
 
             if (segments.length === 0) {
-                return new FieldAccessor(field, FieldPathBuilder.build(path));
+                return new FieldAccessor(field, FieldPathBuilder.reach(path));
             }
 
             switch (field.model) {
@@ -240,7 +240,7 @@ class Serializer {
                         return null;
                     }
 
-                    return new FieldAccessor(field, FieldPathBuilder.build(path), parseInt(segments[0], 10));
+                    return new FieldAccessor(field, FieldPathBuilder.reach(path), parseInt(segments[0], 10));
                 }
                 case FieldModel.TABLE_VARIABLE: {
                     if (!Serializer.getIsElementIndex(segments[0])) {
@@ -252,7 +252,7 @@ class Serializer {
                     segments = segments.slice(1);
 
                     if (segments.length === 0) {
-                        return new FieldAccessor(field, FieldPathBuilder.build(path), elementIndex);
+                        return new FieldAccessor(field, FieldPathBuilder.reach(path), elementIndex);
                     }
 
                     path.push(elementIndex);
