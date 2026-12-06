@@ -34,7 +34,7 @@ export default function StringTables({ contentVersion, demo }) {
     <SplitPanel
       list={<SideList items={items} onSelect={setSelectedId} selectedKey={selectedId} />}
       narrow
-      toolbar={<ListTitle count={tables.length} title='String tables' />}
+      toolbar={<ListTitle count={tables.length} title='String Tables' />}
     >
       {selectedTable === undefined
         ? <EmptyState icon={TableRowsIcon} text='Select a table to view its entries' />
