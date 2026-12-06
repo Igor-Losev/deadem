@@ -17,7 +17,6 @@ import ParserDiagnostics from '../diagnostics/ParserDiagnostics.js';
 import PacketCodec from '../schema/PacketCodec.js';
 
 import DemoStreamBufferSplitter from '../stream/DemoStreamBufferSplitter.js';
-import DemoStreamHeaderValidator from '../stream/DemoStreamHeaderValidator.js';
 import DemoStreamPacketExtractor from '../stream/DemoStreamPacketExtractor.js';
 import DemoStreamPacketWriter from '../stream/DemoStreamPacketWriter.js';
 
@@ -78,7 +77,6 @@ class Cutter {
 
         const chain = [
             new DemoStreamBufferSplitter(this._configuration, this._diagnostics),
-            new DemoStreamHeaderValidator(this._configuration),
             new DemoStreamPacketExtractor(this._configuration, this._diagnostics, DemoSource.REPLAY),
             new DemoStreamCutEditor(this._configuration, plan, this._codec)
         ];
@@ -129,7 +127,6 @@ class Cutter {
 
         const chain = [
             new DemoStreamBufferSplitter(this._configuration, this._diagnostics),
-            new DemoStreamHeaderValidator(this._configuration),
             new DemoStreamPacketExtractor(this._configuration, this._diagnostics, demoSource),
             indexer
         ];

@@ -6,6 +6,8 @@ import Transform from '#core/stream/Transform.js';
 
 import StreamConfiguration from '../configurations/StreamConfiguration.js';
 
+import DemoFormat from '../data/DemoFormat.js';
+
 import DemoSource from '../data/enums/DemoSource.js';
 import PerformanceTrackerCategory from '../data/enums/PerformanceTrackerCategory.js';
 
@@ -15,13 +17,16 @@ import DemoPacketRawBroadcastExtractor from '../extractors/DemoPacketRawBroadcas
 import DemoPacketRawReplayExtractor from '../extractors/DemoPacketRawReplayExtractor.js';
 
 const EMPTY_BUFFER = new Uint8Array(0);
+const HEADER_SIZE_BYTES = DemoFormat.REPLAY_HEADER_SIZE_BYTES;
+const STAMP = DemoFormat.STAMP;
 
 /**
  * Extracts one or more {@link DemoPacketRaw} from a given buffer.
  *
  * Packets may vary in size, so if a chunk doesn't contain the complete data,
  * the {@link DemoStreamPacketExtractor} will wait for subsequent chunks to complete
- * the extraction of the {@link DemoPacketRaw}.
+ * the extraction of the {@link DemoPacketRaw}. A replay stream starts with a header,
+ * which is validated and skipped.
  *
  * The counterpart of {@link DemoStreamPacketWriter}.
  */
@@ -73,6 +78,10 @@ class DemoStreamPacketExtractor extends Transform {
      * @returns {Promise<void>}
      */
     async _finalize() {
+        if (this._source === DemoSource.REPLAY && this._counts.bytes === 0) {
+            throw new Error(`Invalid replay header: expected [ ${HEADER_SIZE_BYTES} ] bytes, got [ ${this._tail.length} ]`);
+        }
+
         if (this._tail.length !== 0) {
             this._diagnostics.logger.warn(`DemoStreamPacketExtractor._flush() is called. However, there are [ ${this._tail.length} ] unhandled bytes. This should never happen`);
         }
@@ -94,6 +103,20 @@ class DemoStreamPacketExtractor extends Transform {
             buffer = combined;
 
             this._tail = EMPTY_BUFFER;
+        }
+
+        if (this._source === DemoSource.REPLAY && this._counts.bytes === 0) {
+            if (buffer.length < HEADER_SIZE_BYTES) {
+                this._tail = buffer;
+
+                return;
+            }
+
+            validateStamp(buffer);
+
+            buffer = buffer.subarray(HEADER_SIZE_BYTES);
+
+            this._counts.bytes += HEADER_SIZE_BYTES;
         }
 
         let extractor;
@@ -128,7 +151,19 @@ class DemoStreamPacketExtractor extends Transform {
             }
         }
 
+        this._counts.bytes += buffer.length - this._tail.length;
         this._counts.chunks += 1;
+    }
+}
+
+/**
+ * @param {Uint8Array} header
+ */
+function validateStamp(header) {
+    for (let i = 0; i < STAMP.length; i++) {
+        if (header[i] !== STAMP[i]) {
+            throw new Error('Invalid replay header: unexpected stamp');
+        }
     }
 }
 
