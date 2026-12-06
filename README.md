@@ -26,10 +26,10 @@ The packages depend only on:
 
 ## Documentation
 
-- **[`@deademx/engine`](./packages/engine/README.md)**: model and API reference (start here).
-- **[`@deademx/deadlock`](./packages/deadlock/README.md)**: Deadlock.
-- **[`@deademx/cs2`](./packages/cs2/README.md)**: Counter-Strike 2.
-- **[`@deademx/dota2`](./packages/dota2/README.md)**: Dota 2.
+- [`@deademx/engine`](./packages/engine/README.md): model and API reference (start here).
+- [`@deademx/deadlock`](./packages/deadlock/README.md): Deadlock.
+- [`@deademx/cs2`](./packages/cs2/README.md): Counter-Strike 2.
+- [`@deademx/dota2`](./packages/dota2/README.md): Dota 2.
 
 ## Packages
 
