@@ -148,7 +148,7 @@ class EntityStateLayout {
      */
     _classify(fieldPathId) {
         const container = this._serializer.getIsContainerForFieldPathId(fieldPathId);
-        const descriptor = this._serializer.getStorageForFieldPathId(fieldPathId);
+        const descriptor = this._serializer.getDecoderForFieldPathId(fieldPathId).storage;
 
         switch (descriptor.type) {
             case FieldStorageType.FLOAT:

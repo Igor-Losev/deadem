@@ -1,7 +1,6 @@
 /** @import FieldTableFixed from './models/FieldTableFixed.js' */
 /** @import FieldTableVariable from './models/FieldTableVariable.js' */
-/** @import { FieldDecoderFn } from './decoding/FieldDecoder.js' */
-/** @import FieldStorageDescriptor from './decoding/FieldStorageDescriptor.js' */
+/** @import FieldDecoder from './decoding/FieldDecoder.js' */
 /** @import FieldPath from './path/FieldPath.js' */
 /** @import FieldPathTrie from './path/FieldPathTrie.js' */
 
@@ -112,17 +111,28 @@ class Serializer {
     }
 
     /**
-     * Resolves the decoder function for a given field path.
+     * Resolves the decoder for a given field path.
      *
      * @public
      * @param {FieldPath} fieldPath
      * @param {number=} fieldPathIndex
-     * @returns {FieldDecoderFn}
+     * @returns {FieldDecoder}
      */
     getDecoderForFieldPath(fieldPath, fieldPathIndex = 0) {
         const field = this._fields[fieldPath.get(fieldPathIndex)];
 
         return field.getDecoderForFieldPath(fieldPath, fieldPathIndex + 1);
+    }
+
+    /**
+     * Resolves the decoder for a cached field path id.
+     *
+     * @public
+     * @param {number} fieldPathId
+     * @returns {FieldDecoder}
+     */
+    getDecoderForFieldPathId(fieldPathId) {
+        return this.getDecoderForFieldPath(this._fieldPathRegistry.getById(fieldPathId));
     }
 
     /**
@@ -374,31 +384,6 @@ class Serializer {
     }
 
     /**
-     * Resolves the storage descriptor for a given field path.
-     *
-     * @public
-     * @param {FieldPath} fieldPath
-     * @param {number=} fieldPathIndex
-     * @returns {FieldStorageDescriptor}
-     */
-    getStorageForFieldPath(fieldPath, fieldPathIndex = 0) {
-        const field = this._fields[fieldPath.get(fieldPathIndex)];
-
-        return field.getStorageForFieldPath(fieldPath, fieldPathIndex + 1);
-    }
-
-    /**
-     * Resolves the storage descriptor for a cached field path id.
-     *
-     * @public
-     * @param {number} fieldPathId
-     * @returns {FieldStorageDescriptor}
-     */
-    getStorageForFieldPathId(fieldPathId) {
-        return this.getStorageForFieldPath(this._fieldPathRegistry.getById(fieldPathId));
-    }
-
-    /**
      * Fills the node of a field seen for the first time.
      *
      * @internal
@@ -406,7 +391,7 @@ class Serializer {
      * @param {FieldPathTrie} node
      */
     resolve(node) {
-        node.decoder = this.getDecoderForFieldPath(this._fieldPathRegistry.register(node));
+        node.decoder = this.getDecoderForFieldPath(this._fieldPathRegistry.register(node)).fn;
     }
 
     /**

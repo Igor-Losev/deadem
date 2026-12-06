@@ -1,8 +1,6 @@
 /** @import FieldExtractor from '../FieldExtractor.js' */
 /** @import FieldDefinition from '../FieldDefinition.js' */
-/** @import FieldStorageDescriptor from '../decoding/FieldStorageDescriptor.js' */
 /** @import FieldPath from '../path/FieldPath.js' */
-/** @import { FieldDecoderFn } from '../decoding/FieldDecoder.js' */
 
 import Assert from '../../../core/Assert.js';
 
@@ -40,10 +38,10 @@ class FieldArrayFixed extends Field {
 
     /**
      * @public
-     * @returns {FieldDecoderFn}
+     * @returns {FieldDecoder}
      */
     getDecoderForFieldPath() {
-        return this._fieldDecoder.fn;
+        return this._fieldDecoder;
     }
 
     /**
@@ -68,14 +66,6 @@ class FieldArrayFixed extends Field {
         }
 
         return this._name;
-    }
-
-    /**
-     * @public
-     * @returns {FieldStorageDescriptor}
-     */
-    getStorageForFieldPath() {
-        return this._fieldDecoder.storage;
     }
 
     /**

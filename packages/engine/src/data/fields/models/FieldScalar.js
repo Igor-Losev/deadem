@@ -1,7 +1,5 @@
 /** @import FieldExtractor from '../FieldExtractor.js' */
 /** @import FieldDefinition from '../FieldDefinition.js' */
-/** @import FieldStorageDescriptor from '../decoding/FieldStorageDescriptor.js' */
-/** @import { FieldDecoderFn } from '../decoding/FieldDecoder.js' */
 
 import Assert from '../../../core/Assert.js';
 
@@ -38,10 +36,10 @@ class FieldScalar extends Field {
 
     /**
      * @public
-     * @returns {FieldDecoderFn}
+     * @returns {FieldDecoder}
      */
     getDecoderForFieldPath() {
-        return this._fieldDecoder.fn;
+        return this._fieldDecoder;
     }
 
     /**
@@ -58,14 +56,6 @@ class FieldScalar extends Field {
      */
     getNameForFieldPath() {
         return this._name;
-    }
-
-    /**
-     * @public
-     * @returns {FieldStorageDescriptor}
-     */
-    getStorageForFieldPath() {
-        return this._fieldDecoder.storage;
     }
 
     /**
