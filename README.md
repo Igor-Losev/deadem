@@ -24,13 +24,20 @@ The packages depend only on:
 - [`@bufbuild/protobuf`](https://www.npmjs.com/package/@bufbuild/protobuf): Protobuf descriptors.
 - [`snappyjs`](https://www.npmjs.com/package/snappyjs): Snappy decompression.
 
+## Documentation
+
+- **[`@deademx/engine`](./packages/engine/README.md)**: model and API reference (start here).
+- **[`@deademx/deadlock`](./packages/deadlock/README.md)**: Deadlock.
+- **[`@deademx/cs2`](./packages/cs2/README.md)**: Counter-Strike 2.
+- **[`@deademx/dota2`](./packages/dota2/README.md)**: Dota 2.
+
 ## Packages
 
 ### Published
 
 | Package | Description |
 | --- | --- |
-| [`@deademx/engine`](./packages/engine/README.md) | Shared Source 2 engine: parser, replay player, demo cutter, interceptor pipeline, broadcast client, configuration. Its README describes the model and the API. |
+| [`@deademx/engine`](./packages/engine/README.md) | Shared Source 2 engine: parser, replay player, demo cutter, interceptor pipeline, broadcast client, configuration. |
 | [`@deademx/deadlock`](./packages/deadlock/README.md) | Deadlock implementation built on top of `@deademx/engine`. |
 | [`@deademx/cs2`](./packages/cs2/README.md) | Counter-Strike 2 implementation built on top of `@deademx/engine`. |
 | [`@deademx/dota2`](./packages/dota2/README.md) | Dota 2 implementation built on top of `@deademx/engine`. |
