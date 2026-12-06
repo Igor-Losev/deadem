@@ -17,12 +17,16 @@ export function getFields(demo, entity) {
   });
 }
 
-export function getChangedKeys(entityDiff, entity) {
+/**
+ * A container, such as the length of a vector, has no row of its own, so its change is left out.
+ */
+export function getChangedKeys(entityDiff, entity, fields) {
+  const keys = new Set(fields.map(({ key }) => key));
   const changes = entityDiff.events
     .filter(({ handle, operation }) => handle === entity.handle && operation === 'UPDATE')
     .flatMap((event) => event.changes);
 
-  return new Set(changes.map(({ name }) => name));
+  return new Set(changes.map(({ name }) => name).filter((name) => keys.has(name)));
 }
 
 /**

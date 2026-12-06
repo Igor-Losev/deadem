@@ -8,6 +8,7 @@ import { Box, IconButton, Tooltip } from '@mui/material';
 import { memo } from 'react';
 
 import ActionButton from '../components/ActionButton';
+import { useStore } from '../player/store';
 
 import * as styles from './Controls.styles';
 import usePlaybackKeys from './usePlaybackKeys';
@@ -18,10 +19,12 @@ function Controls({ disabled, player, playing }) {
 
   usePlaybackKeys(player, disabled);
 
+  const tick = useStore(player.tickStore, !playing);
+
   return (
     <Box sx={styles.controls}>
       <ActionButton disabled={disabled} icon={SkipPreviousIcon} iconSize='xl' onClick={() => player.seek(player.ticks.first)} title='Skip to Start' />
-      <ActionButton disabled={disabled || playing} icon={ChevronLeftIcon} iconSize='xl' onClick={() => player.prevTick()} title='Previous Tick (←)' />
+      <ActionButton disabled={disabled || playing || tick <= player.ticks.first} icon={ChevronLeftIcon} iconSize='xl' onClick={() => player.prevTick()} title='Previous Tick (←)' />
 
       <Tooltip arrow title={playTitle}>
         <IconButton aria-label={playTitle} disabled={disabled} onClick={() => player.togglePlayback()} sx={styles.playButton}>

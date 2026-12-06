@@ -20,7 +20,7 @@ export default function EntityDetails({ contentVersion, demo, entity, entityDiff
   const [ sorted, setSorted ] = useState(false);
 
   const fields = useMemo(() => getFields(demo, entity), [ contentVersion, demo, entity ]);
-  const changedKeys = useMemo(() => getChangedKeys(entityDiff, entity), [ entity, entityDiff ]);
+  const changedKeys = useMemo(() => getChangedKeys(entityDiff, entity, fields), [ entity, entityDiff, fields ]);
 
   const query = new Query(filter);
   const showsChangedOnly = changedOnly && changedKeys.size > 0;

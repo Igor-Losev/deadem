@@ -109,7 +109,7 @@ class DemoPlayer {
   }
 
   async prevTick() {
-    if (!this._getIsIdle()) {
+    if (!this._getIsIdle() || this._getIsAtFirstTick()) {
       return;
     }
 
@@ -194,6 +194,11 @@ class DemoPlayer {
     while (hasNext && this._player.getCurrentTick() < tick) {
       hasNext = this._player.nextTick();
     }
+  }
+
+  /** @private */
+  _getIsAtFirstTick() {
+    return this._player.getCurrentTick() <= this._ticks.first;
   }
 
   /** @private */
