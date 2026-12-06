@@ -34,17 +34,18 @@ export default function EntryChange({ change: { id, key, next, previous }, onCli
 
   return (
     <ListRow onClick={onClick}>
-      <div style={diff.field}>
+      <div style={diff.row}>
         {operation !== 'UPDATE' && <span style={styles.getEntryChip(operation)}>{operation}</span>}
-        <span style={diff.name}>{key || '—'}<span style={styles.slot}> #{id}</span>:</span>
-        {fields === null && <Change next={getPreview(next)} previous={previous === null ? null : getPreview(previous)} />}
+        <span style={diff.key}>{key || '—'}</span>
+        <span style={styles.slot}>#{id}</span>
+        {fields === null && <span style={diff.change}><Change next={getPreview(next)} previous={previous === null ? null : getPreview(previous)} /></span>}
         {fields?.length === 0 && <span style={styles.slot}>decoded value unchanged</span>}
       </div>
 
       {fields?.map((field) => (
-        <div key={field.key} style={styles.keyRow}>
-          <span style={diff.name}>{field.key}:</span>
-          <Change next={field.next} previous={field.previous} />
+        <div key={field.key} style={styles.fieldRow}>
+          <span style={diff.key}>{field.key}</span>
+          <span style={diff.change}><Change next={field.next} previous={field.previous} /></span>
         </div>
       ))}
     </ListRow>
