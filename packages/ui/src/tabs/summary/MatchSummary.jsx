@@ -11,8 +11,6 @@ import { useStore } from '../../player/store';
 import * as shared from '../../theme/shared.styles';
 import { BORDER_COLORS, ROW_COLORS, TEAM_COLORS, TEXT_COLORS } from '../../theme/tokens';
 
-import { COLUMNS } from './summary';
-
 function PlayerName({ handle, name, onEntityOpen }) {
   return handle === undefined ? name : <span onClick={() => onEntityOpen(handle)} style={styles.playerLink} title='Open entity'>{name}</span>;
 }
@@ -20,7 +18,7 @@ function PlayerName({ handle, name, onEntityOpen }) {
 function MatchSummary({ active, contentVersion, demoFile: { game, player: demoPlayer }, onEntityOpen, seeking }) {
   const tick = useStore(demoPlayer.tickStore, active && !seeking);
 
-  const columns = COLUMNS[game.code];
+  const columns = game.summaryColumns;
   const [ , ...statColumns ] = columns;
 
   const players = useMemo(() => game.getPlayers(demoPlayer.getDemo()), [ contentVersion, demoPlayer, game, tick ]);
