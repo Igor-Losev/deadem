@@ -112,11 +112,10 @@ class DemoPlayer {
       return;
     }
 
-    this._history = [ ];
     this._update({ seeking: true });
 
     try {
-      await this._player.prevTick();
+      await this._runSeek(() => this._player.prevTick());
     } catch (error) {
       this._onError(`Previous tick failed: ${error.message}`);
     }
@@ -208,13 +207,32 @@ class DemoPlayer {
   }
 
   /**
+   * Runs a seek of the engine player, which replays packets. The history restarts only if the tick changes.
+   *
+   * @private
+   */
+  async _runSeek(seek) {
+    const history = this._history;
+    const tick = this._player.getCurrentTick();
+
+    this._history = [ ];
+
+    try {
+      await seek();
+    } finally {
+      if (this._player.getCurrentTick() === tick) {
+        this._history = history;
+      }
+    }
+  }
+
+  /**
    * Seeks to the tick, or to the next recorded one if the tick is empty.
    *
    * @private
    */
   async _seekToRecordedTick(tick) {
-    this._history = [ ];
-    await this._player.seekToTick(tick);
+    await this._runSeek(() => this._player.seekToTick(tick));
 
     this._advanceTo(tick);
   }
