@@ -99,8 +99,9 @@ The table lists the most common data. [Deadem Explorer](https://deadem.com) show
 | Active weapon | Entity | `m_pWeaponServices.m_hActiveWeapon` on the pawn, for example `CAK47` or `CWeaponAWP` |
 | Rounds, warmup and bomb | Entity | `CCSGameRulesProxy`, under `m_pGameRules`: `m_totalRoundsPlayed`, `m_bWarmupPeriod`, `m_bFreezePeriod`, `m_bBombPlanted` |
 | Team names and score | Entity | `CCSTeam`: `m_iTeamNum`, `m_szClanTeamname`, `m_iScore` |
-| Kills, damage, bomb and other game events | Message | `GE_SOURCE1_LEGACY_GAME_EVENT`, for example `player_death` with `userid`, `attacker`, `weapon`, `headshot` |
-| Chat | Message | `USER_MESSAGE_SAY_TEXT_2`, as in [`105_parse_chat.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-cs2/scripts/105_parse_chat.js) |
+| Kill feed | Legacy game event | `player_death`: `userid` and `attacker` (player slots), `weapon`, `headshot` |
+| Damage per hit | Legacy game event | `player_hurt`: `userid` and `attacker` (player slots), `dmg_health`, `hitgroup` |
+| Chat | Message | `USER_MESSAGE_SAY_TEXT_2`: `param1` (player name), `param2` (text) |
 | Player info | String table | `StringTableType.USER_INFO`: `name`, `steamid` |
 | Player input | User command | `command.state`: `base.viewangles`, `inputHistory` |
 

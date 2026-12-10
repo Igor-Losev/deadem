@@ -200,6 +200,7 @@ Interceptors are synchronous. Returned promises are not awaited.
 | `ENTITY_PACKET` | (demoPacket: [`DemoPacket`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/data/DemoPacket.js), messagePacket: [`MessagePacket`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/data/MessagePacket.js), events: Array<[`EntityMutationEvent`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/data/entity/EntityMutationEvent.js)>) => void |
 | `STRING_TABLE` | (demoPacket: [`DemoPacket`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/data/DemoPacket.js), messagePacket: [`MessagePacket`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/data/MessagePacket.js) \| null, events: Array<[`StringTableMutationEvent`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/data/tables/string/StringTableMutationEvent.js)>) => void |
 | `USER_COMMAND` | (demoPacket: [`DemoPacket`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/data/DemoPacket.js), messagePacket: [`MessagePacket`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/data/MessagePacket.js), events: Array<[`UserCommandEvent`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/data/UserCommandEvent.js)>) => void |
+| `LEGACY_GAME_EVENT` | (demoPacket: [`DemoPacket`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/data/DemoPacket.js), messagePacket: [`MessagePacket`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/data/MessagePacket.js), event: [`LegacyGameEvent`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/data/LegacyGameEvent.js)) => void |
 
 ### `InterceptorStage.DEMO_PACKET`
 
@@ -329,6 +330,49 @@ parser.registerPostInterceptor(InterceptorStage.USER_COMMAND, (demoPacket, messa
 > [!NOTE]
 > `USER_COMMAND` is `POST`-only. Registering it with `PRE`, or in `@deademx/dota2`, throws an error.
 
+### `InterceptorStage.LEGACY_GAME_EVENT`
+
+Source 2 games can send legacy game events in the Source 1 format. An event has a name and typed keys, for example `player_death` with `attacker`, `weapon` and `headshot`. Counter-Strike 2 relies on them the most.
+
+Two message types carry the events:
+
+- `GE_SOURCE1_LEGACY_GAME_EVENT_LIST` contains the list of possible events. It arrives once, before the first tick.
+- `GE_SOURCE1_LEGACY_GAME_EVENT` contains one event.
+
+The stage runs once per event, with a [`LegacyGameEvent`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/data/LegacyGameEvent.js) that joins the event with the list.
+
+```js
+import { InterceptorStage, MessagePacketType, Parser, ParserConfiguration } from '@deademx/cs2';
+
+const parser = new Parser(new ParserConfiguration({
+    messagePacketTypes: [ MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT ]
+}));
+
+parser.registerPostInterceptor(InterceptorStage.LEGACY_GAME_EVENT, (demoPacket, messagePacket, event) => {
+    if (event.name !== 'player_death') return;
+
+    const { attacker, userid, weapon, headshot } = event.values;
+
+    console.log(`Tick [ ${demoPacket.tick} ] | Attacker slot [ ${attacker} ] | Victim slot [ ${userid} ] | ${weapon} | Headshot [ ${headshot} ]`);
+});
+```
+
+The list also gives each key a type. The type defines the value:
+
+| [`LegacyGameEventKeyType`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/data/enums/LegacyGameEventKeyType.js) | Value | Example |
+| --- | --- | --- |
+| `STRING` | `string` | `player_death.weapon` |
+| `FLOAT`, `LONG`, `SHORT`, `BYTE` | `number` | `player_death.distance` |
+| `BOOL` | `boolean` | `player_death.headshot` |
+| `UINT64` | `bigint` | `player_disconnect.xuid` |
+| `PLAYER_SLOT` | Player slot. The controller is entity slot + 1, and the `USER_INFO` entry with this id holds the player. `65535` means no player | `player_death.attacker` |
+| `PLAYER_PAWN` | Pawn handle for `demo.getEntityByHandle()`. `16777215` means no pawn, as in handle fields | `player_death.attacker_pawn` |
+
+`demo.getLegacyGameEventDescriptors()` lists the events a demo declares, with their keys. A Counter-Strike 2 demo declares about 270 events but sends only about 40 of them.
+
+> [!NOTE]
+> `LEGACY_GAME_EVENT` is `POST`-only. Registering it with `PRE` throws an error.
+
 ### Interceptor Flow
 
 Outer demo packets wrap inner message packets, which wrap the state events they trigger:
@@ -343,22 +387,26 @@ PRE DEMO_PACKET
      ├─ PRE MESSAGE_PACKET
      │   └─ NET_TICK
      ├─ POST MESSAGE_PACKET
-     ├─ ...
-     ├─ PRE MESSAGE_PACKET
-     │   └─ SVC_PACKET_ENTITIES
-     │       ├─ PRE ENTITY_PACKET
-     │       │   └─ events
-     │       └─ POST ENTITY_PACKET
-     ├─ POST MESSAGE_PACKET
      ├─ PRE MESSAGE_PACKET
      │   └─ SVC_UPDATE_STRING_TABLE
      │       ├─ PRE STRING_TABLE
      │       │   └─ events
      │       └─ POST STRING_TABLE
      ├─ POST MESSAGE_PACKET
+     ├─ ...
+     ├─ PRE MESSAGE_PACKET
+     │   └─ GE_SOURCE1_LEGACY_GAME_EVENT
+     │       └─ POST LEGACY_GAME_EVENT
+     ├─ POST MESSAGE_PACKET
      ├─ PRE MESSAGE_PACKET
      │   └─ SVC_USER_COMMANDS
      │       └─ POST USER_COMMAND
+     ├─ POST MESSAGE_PACKET
+     ├─ PRE MESSAGE_PACKET
+     │   └─ SVC_PACKET_ENTITIES
+     │       ├─ PRE ENTITY_PACKET
+     │       │   └─ events
+     │       └─ POST ENTITY_PACKET
      ├─ POST MESSAGE_PACKET
      └─ ...
 POST DEMO_PACKET
@@ -619,6 +667,7 @@ const health = pawn.getField<number>('m_iHealth'); // number, an unset field is 
 | Field | A named value of an entity, for example `m_iHealth`. Dots join nested names. | [`Field`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/data/fields/Field.js) |
 | Handle | A number that references an entity by its index and a serial. | [`Demo.getEntityByHandle`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/data/Demo.js) |
 | Interceptor | A callback that receives each packet before or after the engine applies it. | [`InterceptorStage`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/data/enums/InterceptorStage.js) |
+| Legacy game event | A game event in the Source 1 format that Source 2 games still send, for example `player_death`. | [`LegacyGameEvent`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/data/LegacyGameEvent.js) |
 | Message packet | An inner packet of a demo packet, for example an entity update or a chat message. Each game package adds its own `MessagePacketType` values. | [`MessagePacket`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/data/MessagePacket.js), [`MessagePacketType`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/data/enums/MessagePacketType.js) |
 | Parser | Reads a demo once, from start to end. | [`Parser`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/Parser.js) |
 | Player | Buffers a demo, then seeks, steps and plays it. | [`Player`](https://github.com/Igor-Losev/deadem/blob/main/packages/engine/src/player/Player.js) |
