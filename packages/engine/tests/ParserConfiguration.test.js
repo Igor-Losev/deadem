@@ -21,12 +21,21 @@ describe('ParserConfiguration', () => {
         expect(configuration.getIsMessagePacketTypeAllowed(MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT_LIST.id)).toBe(false);
     });
 
-    test('It should respect an explicit exclusion of the legacy game event list', () => {
-        const configuration = new ParserConfiguration({
+    test('It should reject excluding the list while legacy game events are allowed', () => {
+        expect(() => new ParserConfiguration({
             messagePacketTypesExclude: [ MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT_LIST ]
+        })).toThrow('requires MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT_LIST');
+    });
+
+    test('It should allow excluding both legacy game events and their list', () => {
+        const configuration = new ParserConfiguration({
+            messagePacketTypesExclude: [
+                MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT,
+                MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT_LIST
+            ]
         });
 
         expect(configuration.getIsMessagePacketTypeAllowed(MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT_LIST.id)).toBe(false);
-        expect(configuration.getIsMessagePacketTypeAllowed(MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT.id)).toBe(true);
+        expect(configuration.getIsMessagePacketTypeAllowed(MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT.id)).toBe(false);
     });
 });

@@ -1,103 +1,88 @@
+/** @import { CMsgPlayerInfo } from '@deademx/cs2/proto' */
+
 import { InterceptorStage, MessagePacketType, Parser, ParserConfiguration, Printer, StringTableType } from '@deademx/cs2';
 
 import DemoFile from '@deademx/examples-common/data/DemoFile.js';
 
 import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
 
+const NO_PLAYER_SLOT = 65535;
+
+/**
+ * @typedef {{
+ *     attacker: number,
+ *     userid: number,
+ *     assister: number,
+ *     weapon: string,
+ *     distance: number,
+ *     penetrated: number,
+ *     headshot: boolean,
+ *     noscope: boolean,
+ *     attackerblind: boolean,
+ *     thrusmoke: boolean,
+ *     assistedflash: boolean
+ * }} PlayerDeathValues
+ */
+
 (async () => {
     const reader = await DemoProvider.resolve(DemoFile.CS2_REPLAY_20261006_FALCONS_VS_NATUS_VINCERE_M1_INFERNO);
 
     const parser = new Parser(new ParserConfiguration({
-        messagePacketTypes: [
-            MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT_LIST,
-            MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT
-        ]
+        messagePacketTypes: [ MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT ]
     }));
 
-    const descriptors = new Map();
-    const players = new Map();
-
-    parser.registerPostInterceptor(InterceptorStage.DEMO_PACKET, (demoPacket) => {
-        if (players.size === 0 && !demoPacket.getIsInitial()) {
-            const userInfo = parser.getDemo().stringTableContainer.getByName(StringTableType.USER_INFO.name);
-
-            for (const entry of userInfo.getEntries()) {
-                if (entry.value !== null && Number.isInteger(entry.value.userid)) {
-                    players.set(entry.value.userid, entry.value.name);
-                }
-            }
-        }
-    });
-
-    parser.registerPostInterceptor(InterceptorStage.MESSAGE_PACKET, (demoPacket, messagePacket) => {
-        if (messagePacket.is(MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT_LIST)) {
-            for (const descriptor of messagePacket.data.descriptors) {
-                descriptors.set(descriptor.eventid, descriptor);
-            }
-
+    parser.registerPostInterceptor(InterceptorStage.LEGACY_GAME_EVENT, (demoPacket, messagePacket, event) => {
+        if (event.name !== 'player_death') {
             return;
         }
 
-        if (!messagePacket.is(MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT)) {
-            return;
+        const death = /** @type {PlayerDeathValues} */ (event.values);
+
+        let attackerName = 'world';
+
+        if (death.attacker !== NO_PLAYER_SLOT) {
+            attackerName = getPlayerName(parser, death.attacker);
         }
 
-        const descriptor = descriptors.get(messagePacket.data.eventid);
-
-        if (descriptor === undefined || descriptor.name !== 'player_death') {
-            return;
-        }
-
-        const event = zip(descriptor, messagePacket.data.keys);
-
-        const attacker = getName(players, event.attacker);
-        const victim = getName(players, event.userid);
-
-        let assister = null;
-
-        if (event.assister !== 65535) {
-            assister = getName(players, event.assister);
-        }
+        const victimName = getPlayerName(parser, death.userid);
 
         const flags = [ ];
 
-        if (event.headshot) {
+        if (death.headshot) {
             flags.push('HS');
         }
 
-        if (event.noscope) {
+        if (death.noscope) {
             flags.push('NS');
         }
 
-        if (event.attackerblind) {
+        if (death.attackerblind) {
             flags.push('BLIND');
         }
 
-        if (event.thrusmoke) {
+        if (death.thrusmoke) {
             flags.push('SMOKE');
         }
 
-        if (event.penetrated > 0) {
-            flags.push(`WB×${event.penetrated}`);
+        if (death.penetrated > 0) {
+            flags.push(`WB×${death.penetrated}`);
         }
 
-        let tag = '';
+        let line = `${attackerName.padEnd(20)} → ${victimName.padEnd(20)} ${death.weapon.padEnd(12)} ${death.distance.toFixed(1).padStart(6)}m`;
 
         if (flags.length > 0) {
-            tag = ` [${flags.join(',')}]`;
+            line += ` [${flags.join(',')}]`;
         }
 
-        let assist = '';
+        if (death.assister !== NO_PLAYER_SLOT) {
+            line += ` + ${getPlayerName(parser, death.assister)}`;
 
-        if (assister !== null) {
-            assist = ` + ${assister}`;
-
-            if (event.assistedflash) {
-                assist += ' (flash)';
+            if (death.assistedflash) {
+                line += ' (flash)';
             }
         }
 
-        console.log(`${attacker.padEnd(20)} → ${victim.padEnd(20)} ${event.weapon.padEnd(12)} ${event.distance.toFixed(1).padStart(6)}m${tag}${assist}`);
+        console.log(line);
     });
 
     await parser.parse(reader);
@@ -109,48 +94,15 @@ import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
 })();
 
 /**
- * @param {object} descriptor
- * @param {Array<object>} keys
- * @returns {object}
- */
-function zip(descriptor, keys) {
-    const out = { };
-
-    for (let i = 0; i < descriptor.keys.length; i++) {
-        out[descriptor.keys[i].name] = valueOf(keys[i]);
-    }
-
-    return out;
-}
-
-/**
- * @param {object} key
- * @returns {*}
- */
-function valueOf(key) {
-    if (key === null || key === undefined) {
-        return null;
-    }
-
-    switch (key.type) {
-        case 1: return key.valString;
-        case 2: return key.valFloat;
-        case 3: return key.valLong;
-        case 4: return key.valShort;
-        case 5: return key.valByte;
-        case 6: return key.valBool;
-        case 7: return key.valUint64;
-        case 8: return key.valLong;
-        case 9: return key.valShort;
-        default: return null;
-    }
-}
-
-/**
- * @param {Map<number, string>} players
- * @param {number} userid
+ * Game events identify players by slot: the userinfo string table entry with the same id.
+ *
+ * @param {Parser} parser
+ * @param {number} slot
  * @returns {string}
  */
-function getName(players, userid) {
-    return players.get(userid) || `userid=${userid}`;
+function getPlayerName(parser, slot) {
+    const userInfo = parser.getDemo().stringTableContainer.getByType(StringTableType.USER_INFO);
+    const player = /** @type {CMsgPlayerInfo|null} */ (userInfo?.getEntryById(slot)?.value ?? null);
+
+    return player?.name || `slot ${slot}`;
 }

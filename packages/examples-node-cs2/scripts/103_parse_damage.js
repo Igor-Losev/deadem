@@ -1,94 +1,58 @@
+/** @import { CMsgPlayerInfo } from '@deademx/cs2/proto' */
+
 import { InterceptorStage, MessagePacketType, Parser, ParserConfiguration, Printer, StringTableType } from '@deademx/cs2';
 
 import DemoFile from '@deademx/examples-common/data/DemoFile.js';
 
 import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
 
+const NO_PLAYER_SLOT = 65535;
+const HITGROUP_HEAD = 1;
+
+/**
+ * @typedef {{ attacker: number, userid: number, dmg_health: number, hitgroup: number, weapon: string }} PlayerHurtValues
+ */
+
 (async () => {
     const reader = await DemoProvider.resolve(DemoFile.CS2_REPLAY_20261006_FALCONS_VS_NATUS_VINCERE_M1_INFERNO);
 
     const parser = new Parser(new ParserConfiguration({
-        messagePacketTypes: [
-            MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT_LIST,
-            MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT
-        ]
+        messagePacketTypes: [ MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT ]
     }));
 
-    const descriptors = new Map();
-    const players = new Map();
     const stats = new Map();
 
-    parser.registerPostInterceptor(InterceptorStage.DEMO_PACKET, (demoPacket) => {
-        if (players.size > 0 || demoPacket.getIsInitial()) {
+    parser.registerPostInterceptor(InterceptorStage.LEGACY_GAME_EVENT, (demoPacket, messagePacket, event) => {
+        if (event.name !== 'player_hurt') {
             return;
         }
 
-        const userInfo = parser.getDemo().stringTableContainer.getByName(StringTableType.USER_INFO.name);
+        const hurt = /** @type {PlayerHurtValues} */ (event.values);
 
-        for (const entry of userInfo.getEntries()) {
-            if (entry.value === null || !Number.isInteger(entry.value.userid)) {
-                continue;
-            }
-
-            players.set(entry.value.userid, entry.value.name);
-
-            stats.set(entry.value.userid, {
-                name: entry.value.name,
-                hits: 0,
-                damage: 0,
-                headHits: 0,
-                byWeapon: new Map()
-            });
-        }
-    });
-
-    parser.registerPostInterceptor(InterceptorStage.MESSAGE_PACKET, (demoPacket, messagePacket) => {
-        if (messagePacket.is(MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT_LIST)) {
-            for (const descriptor of messagePacket.data.descriptors) {
-                descriptors.set(descriptor.eventid, descriptor);
-            }
-
+        if (hurt.attacker === NO_PLAYER_SLOT || hurt.attacker === hurt.userid) {
             return;
         }
 
-        if (!messagePacket.is(MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT)) {
-            return;
+        if (!stats.has(hurt.attacker)) {
+            stats.set(hurt.attacker, { slot: hurt.attacker, name: getPlayerName(parser, hurt.attacker), hits: 0, damage: 0, headHits: 0, byWeapon: new Map() });
         }
 
-        const descriptor = descriptors.get(messagePacket.data.eventid);
-
-        if (descriptor === undefined || descriptor.name !== 'player_hurt') {
-            return;
-        }
-
-        const event = zip(descriptor, messagePacket.data.keys);
-
-        if (event.attacker === event.userid) {
-            return;
-        }
-
-        const row = stats.get(event.attacker);
-
-        if (row === undefined) {
-            return;
-        }
+        const row = stats.get(hurt.attacker);
 
         row.hits += 1;
-        row.damage += event.dmg_health;
+        row.damage += hurt.dmg_health;
 
-        if (event.hitgroup === 1) {
+        if (hurt.hitgroup === HITGROUP_HEAD) {
             row.headHits += 1;
         }
 
-        row.byWeapon.set(event.weapon, (row.byWeapon.get(event.weapon) || 0) + event.dmg_health);
+        row.byWeapon.set(hurt.weapon, (row.byWeapon.get(hurt.weapon) || 0) + hurt.dmg_health);
     });
 
     await parser.parse(reader);
     await parser.dispose();
 
-    const ranked = [ ...stats.values() ]
-        .filter(row => row.hits > 0)
-        .sort((a, b) => b.damage - a.damage);
+    const ranked = [ ...stats.values() ].sort((a, b) => b.damage - a.damage || a.slot - b.slot);
 
     console.log('\n=== Damage dealt ===');
     console.log(`${'Player'.padEnd(20)} ${'Hits'.padStart(5)} ${'Dmg'.padStart(6)} ${'HS%'.padStart(5)} ${'Avg/Hit'.padStart(8)}  Top weapons`);
@@ -112,39 +76,15 @@ import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
 })();
 
 /**
- * @param {object} descriptor
- * @param {Array<object>} keys
- * @returns {object}
+ * Game events identify players by slot: the userinfo string table entry with the same id.
+ *
+ * @param {Parser} parser
+ * @param {number} slot
+ * @returns {string}
  */
-function zip(descriptor, keys) {
-    const out = { };
+function getPlayerName(parser, slot) {
+    const userInfo = parser.getDemo().stringTableContainer.getByType(StringTableType.USER_INFO);
+    const player = /** @type {CMsgPlayerInfo|null} */ (userInfo?.getEntryById(slot)?.value ?? null);
 
-    for (let i = 0; i < descriptor.keys.length; i++) {
-        out[descriptor.keys[i].name] = valueOf(keys[i]);
-    }
-
-    return out;
-}
-
-/**
- * @param {object} key
- * @returns {*}
- */
-function valueOf(key) {
-    if (key === null || key === undefined) {
-        return null;
-    }
-
-    switch (key.type) {
-        case 1: return key.valString;
-        case 2: return key.valFloat;
-        case 3: return key.valLong;
-        case 4: return key.valShort;
-        case 5: return key.valByte;
-        case 6: return key.valBool;
-        case 7: return key.valUint64;
-        case 8: return key.valLong;
-        case 9: return key.valShort;
-        default: return null;
-    }
+    return player?.name || `slot ${slot}`;
 }
