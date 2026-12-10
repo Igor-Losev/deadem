@@ -24,6 +24,18 @@ const HANDLE_SERIAL_MASK = 0x3FF;
  * }} LegacyGameEventMessageKey
  */
 
+/**
+ * @typedef {{ eventid: number, keys: Array<LegacyGameEventMessageKey>, serverTick: number }} LegacyGameEventMessage
+ */
+
+/**
+ * @typedef {{ descriptors: Array<{
+ *     eventid: number,
+ *     name: string,
+ *     keys: Array<{ name: string, type: number }>
+ * }> }} LegacyGameEventListMessage
+ */
+
 class LegacyGameEvent {
     /**
      * @constructor
@@ -79,7 +91,7 @@ class LegacyGameEvent {
      * @public
      * @static
      * @param {LegacyGameEventDescriptor} descriptor
-     * @param {{ keys: Array<LegacyGameEventMessageKey>, serverTick: number }} message
+     * @param {LegacyGameEventMessage} message
      * @returns {LegacyGameEvent}
      */
     static fromMessage(descriptor, message) {

@@ -1,10 +1,13 @@
+/** @import { LegacyGameEventListMessage, LegacyGameEventMessage } from '../data/LegacyGameEvent.js' */
 /** @import MessagePacket from '../data/MessagePacket.js' */
+/** @import MessagePacketType from '../data/enums/MessagePacketType.js' */
 /** @import StringTableMutationEvent from '../data/tables/string/StringTableMutationEvent.js' */
 
 import Assert from '../core/Assert.js';
 import BitReader from '../core/BitReader.js';
 
 import Demo from '../data/Demo.js';
+import LegacyGameEvent from '../data/LegacyGameEvent.js';
 import LegacyGameEventDescriptor from '../data/LegacyGameEventDescriptor.js';
 import Server from '../data/Server.js';
 import UserCommand from '../data/UserCommand.js';
@@ -406,6 +409,24 @@ class DemoMessageHandler {
 
         this._demo.setLegacyGameEventDescriptors(descriptors);
     }
+
+    /**
+     * Handles a {@link MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT} (ID = 207).
+     *
+     * @public
+     * @param {MessagePacket} messagePacket
+     * @returns {LegacyGameEvent|null}
+     */
+    handleGeSource1LegacyGameEvent(messagePacket) {
+        const message = /** @type {LegacyGameEventMessage} */ (messagePacket.data);
+        const descriptor = this._demo.getLegacyGameEventDescriptor(message.eventid);
+
+        if (descriptor === null) {
+            return null;
+        }
+
+        return LegacyGameEvent.fromMessage(descriptor, message);
+    }
 }
 
 /**
@@ -439,13 +460,5 @@ function createAlternateBaselineIndex(message) {
 
     return new Map(references.map(reference => [ reference.entityIndex, reference.baselineIndex ]));
 }
-
-/**
- * @typedef {{ descriptors: Array<{
- *     eventid: number,
- *     name: string,
- *     keys: Array<{ name: string, type: number }>
- * }> }} LegacyGameEventListMessage
- */
 
 export default DemoMessageHandler;

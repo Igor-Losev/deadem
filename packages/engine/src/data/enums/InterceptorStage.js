@@ -3,7 +3,7 @@ const registry = {
 };
 
 /**
- * @typedef {'DEMO_PACKET'|'ENTITY_PACKET'|'MESSAGE_PACKET'|'STRING_TABLE'|'USER_COMMAND'} InterceptorStageCode
+ * @typedef {'DEMO_PACKET'|'ENTITY_PACKET'|'LEGACY_GAME_EVENT'|'MESSAGE_PACKET'|'STRING_TABLE'|'USER_COMMAND'} InterceptorStageCode
  */
 
 /**
@@ -83,6 +83,15 @@ class InterceptorStage {
     /**
      * @public
      * @static
+     * @returns {InterceptorStage<'LEGACY_GAME_EVENT'>}
+     */
+    static get LEGACY_GAME_EVENT() {
+        return legacyGameEvent;
+    }
+
+    /**
+     * @public
+     * @static
      * @returns {InterceptorStage<'MESSAGE_PACKET'>}
      */
     static get MESSAGE_PACKET() {
@@ -113,5 +122,6 @@ const messagePacket = new InterceptorStage('MESSAGE_PACKET', 1);
 const entityPacket = new InterceptorStage('ENTITY_PACKET', 2);
 const userCommand = new InterceptorStage('USER_COMMAND', 3, true);
 const stringTable = new InterceptorStage('STRING_TABLE', 4);
+const legacyGameEvent = new InterceptorStage('LEGACY_GAME_EVENT', 5, true);
 
 export default InterceptorStage;

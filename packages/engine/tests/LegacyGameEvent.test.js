@@ -11,7 +11,7 @@ import LegacyGameEventKeyType from '../src/data/enums/LegacyGameEventKeyType.js'
 import createDescriptors from './support/createDescriptors.js';
 
 const schema = createDescriptors({
-    TestEvent: [ [ 'keys', 3, 'TestKey', true ], [ 'server_tick', 4, 'int32' ] ],
+    TestEvent: [ [ 'eventid', 2, 'int32' ], [ 'keys', 3, 'TestKey', true ], [ 'server_tick', 4, 'int32' ] ],
     TestKey: [
         [ 'type', 1, 'int32' ],
         [ 'val_string', 2, 'string' ],

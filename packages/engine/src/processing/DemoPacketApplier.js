@@ -182,6 +182,19 @@ class DemoPacketApplier {
 
                     break;
                 }
+                case MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT: {
+                    if (!this._interceptors.getIsRegistered(InterceptorStage.LEGACY_GAME_EVENT)) {
+                        break;
+                    }
+
+                    const event = this._demoMessageHandler.handleGeSource1LegacyGameEvent(messagePacket);
+
+                    if (event !== null) {
+                        this._interceptors.firePost(InterceptorStage.LEGACY_GAME_EVENT, demoPacket, messagePacket, event);
+                    }
+
+                    break;
+                }
                 default:
                     break;
             }
