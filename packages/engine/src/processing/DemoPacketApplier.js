@@ -177,6 +177,11 @@ class DemoPacketApplier {
 
                     break;
                 }
+                case MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT_LIST: {
+                    this._demoMessageHandler.handleGeSource1LegacyGameEventList(messagePacket);
+
+                    break;
+                }
                 default:
                     break;
             }

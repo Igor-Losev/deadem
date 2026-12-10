@@ -5,6 +5,7 @@ import Assert from '../core/Assert.js';
 import BitReader from '../core/BitReader.js';
 
 import Demo from '../data/Demo.js';
+import LegacyGameEventDescriptor from '../data/LegacyGameEventDescriptor.js';
 import Server from '../data/Server.js';
 import UserCommand from '../data/UserCommand.js';
 import UserCommandEvent from '../data/UserCommandEvent.js';
@@ -14,6 +15,7 @@ import EntityMutationBatch from '../data/entity/EntityMutationBatch.js';
 import EntityMutationEvent from '../data/entity/EntityMutationEvent.js';
 
 import EntityOperation from '../data/enums/EntityOperation.js';
+import LegacyGameEventKeyType from '../data/enums/LegacyGameEventKeyType.js';
 
 import EntityMutationExtractor from '../extractors/EntityMutationExtractor.js';
 import EntityPayloadSizeExtractor from '../extractors/EntityPayloadSizeExtractor.js';
@@ -382,6 +384,28 @@ class DemoMessageHandler {
 
         return events;
     }
+
+    /**
+     * Handles a {@link MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT_LIST} (ID = 205).
+     *
+     * @public
+     * @param {MessagePacket} messagePacket
+     */
+    handleGeSource1LegacyGameEventList(messagePacket) {
+        const message = /** @type {LegacyGameEventListMessage} */ (messagePacket.data);
+        const descriptors = [ ];
+
+        for (const descriptor of message.descriptors) {
+            const keys = descriptor.keys.map(key => ({
+                name: key.name,
+                type: LegacyGameEventKeyType.getById(key.type)
+            }));
+
+            descriptors.push(new LegacyGameEventDescriptor(descriptor.eventid, descriptor.name, keys));
+        }
+
+        this._demo.setLegacyGameEventDescriptors(descriptors);
+    }
 }
 
 /**
@@ -415,5 +439,13 @@ function createAlternateBaselineIndex(message) {
 
     return new Map(references.map(reference => [ reference.entityIndex, reference.baselineIndex ]));
 }
+
+/**
+ * @typedef {{ descriptors: Array<{
+ *     eventid: number,
+ *     name: string,
+ *     keys: Array<{ name: string, type: number }>
+ * }> }} LegacyGameEventListMessage
+ */
 
 export default DemoMessageHandler;
