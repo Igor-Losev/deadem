@@ -1,3 +1,4 @@
+/** @import LegacyGameEventDescriptor from './LegacyGameEventDescriptor.js' */
 /** @import StringTable from './tables/string/StringTable.js' */
 /** @import StringTableEntry from './tables/string/StringTableEntry.js' */
 /** @import StringTableMutationEvent from './tables/string/StringTableMutationEvent.js' */
@@ -43,6 +44,9 @@ class Demo {
             byClassName: new Map(),
             count: 0
         };
+
+        /** @private @type {Map<number, LegacyGameEventDescriptor>} */
+        this._legacyGameEventDescriptors = new Map();
 
         /** @private @type {Map<string, Serializer>} */
         this._serializers = new Map();
@@ -289,6 +293,25 @@ class Demo {
     }
 
     /**
+     * @public
+     * @param {number} id
+     * @returns {LegacyGameEventDescriptor|null}
+     */
+    getLegacyGameEventDescriptor(id) {
+        Assert.isTrue(Number.isInteger(id));
+
+        return this._legacyGameEventDescriptors.get(id) || null;
+    }
+
+    /**
+     * @public
+     * @returns {Array<LegacyGameEventDescriptor>}
+     */
+    getLegacyGameEventDescriptors() {
+        return Array.from(this._legacyGameEventDescriptors.values());
+    }
+
+    /**
      * @internal
      * @public
      * @param {SerializerKey} key
@@ -411,11 +434,25 @@ class Demo {
         this._entities.byClassName.clear();
         this._entities.byIndex.length = 0;
         this._entities.count = 0;
+        this._legacyGameEventDescriptors.clear();
         this._serializers.clear();
         this._server = null;
         this._serverTick = null;
         this._stringTableContainer.clear();
         this._userCommands.clear();
+    }
+
+    /**
+     * @internal
+     * @public
+     * @param {Array<LegacyGameEventDescriptor>} descriptors
+     */
+    setLegacyGameEventDescriptors(descriptors) {
+        this._legacyGameEventDescriptors.clear();
+
+        for (const descriptor of descriptors) {
+            this._legacyGameEventDescriptors.set(descriptor.id, descriptor);
+        }
     }
 
     /**
