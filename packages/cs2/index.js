@@ -104,6 +104,7 @@ export {
     EntityMutationEvent,
     EntityOperation,
     InterceptorStage,
+    LegacyGameEventDescriptor,
     LegacyGameEventKeyType,
     Logger,
     ParserConfiguration,
