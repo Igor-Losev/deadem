@@ -14,12 +14,15 @@ class InterceptorStage {
      * @constructor
      * @param {C} code
      * @param {number} id
+     * @param {boolean} [postOnly=false]
      */
-    constructor(code, id) {
+    constructor(code, id, postOnly = false) {
         /** @private */
         this._code = code;
         /** @private */
         this._id = id;
+        /** @private */
+        this._postOnly = postOnly;
 
         registry.byId.set(id, this);
     }
@@ -38,6 +41,16 @@ class InterceptorStage {
      */
     get id() {
         return this._id;
+    }
+
+    /**
+     * Whether the stage has no pre phase.
+     *
+     * @public
+     * @returns {boolean}
+     */
+    get postOnly() {
+        return this._postOnly;
     }
 
     /**
@@ -95,10 +108,10 @@ class InterceptorStage {
     }
 }
 
-const demoPacket = new InterceptorStage('DEMO_PACKET', 0);
-const messagePacket = new InterceptorStage('MESSAGE_PACKET', 1);
-const entityPacket = new InterceptorStage('ENTITY_PACKET', 2);
-const userCommand = new InterceptorStage('USER_COMMAND', 3);
-const stringTable = new InterceptorStage('STRING_TABLE', 4);
+const demoPacket = new InterceptorStage('DEMO_PACKET', 0, false);
+const messagePacket = new InterceptorStage('MESSAGE_PACKET', 1, false);
+const entityPacket = new InterceptorStage('ENTITY_PACKET', 2, false);
+const userCommand = new InterceptorStage('USER_COMMAND', 3, true);
+const stringTable = new InterceptorStage('STRING_TABLE', 4, false);
 
 export default InterceptorStage;

@@ -116,8 +116,8 @@ class InterceptorRegistry {
         Assert.isTrue(stage instanceof InterceptorStage);
         Assert.isTrue(typeof interceptor === 'function');
 
-        if (stage === InterceptorStage.USER_COMMAND) {
-            throw new Error('InterceptorStage.USER_COMMAND has no pre phase: use registerPostInterceptor');
+        if (stage.postOnly) {
+            throw new Error(`InterceptorStage.${stage.code} has no pre phase: use registerPostInterceptor`);
         }
 
         this._pre[stage.id] = [ ...this._pre[stage.id], interceptor ];
