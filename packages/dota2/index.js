@@ -103,6 +103,7 @@ export {
     EntityMutationEvent,
     EntityOperation,
     InterceptorStage,
+    LegacyGameEventKeyType,
     Logger,
     ParserConfiguration,
     PlaybackInterruptedError,

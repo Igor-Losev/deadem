@@ -36,6 +36,7 @@ export { default as FieldDecoderDescriptor } from './src/data/fields/decoding/Fi
 export { default as FieldDecoderType } from './src/data/enums/FieldDecoderType.js';
 export { default as FieldRuleRegistry } from './src/data/fields/FieldRuleRegistry.js';
 export { default as InterceptorStage } from './src/data/enums/InterceptorStage.js';
+export { default as LegacyGameEventKeyType } from './src/data/enums/LegacyGameEventKeyType.js';
 export { default as Logger } from './src/core/Logger.js';
 export { default as MessagePacket } from './src/data/MessagePacket.js';
 export { default as MessagePacketType } from './src/data/enums/MessagePacketType.js';
