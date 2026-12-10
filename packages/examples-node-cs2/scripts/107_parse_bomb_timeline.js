@@ -25,6 +25,9 @@ const BOMB_EVENTS = new Set([ 'bomb_pickup', 'bomb_dropped', 'bomb_planted', 'bo
 
     const counts = new Map();
 
+    /** @type {Array<{ name: string, bomb: BombEventValues }>} */
+    let pending = [ ];
+
     parser.registerPostInterceptor(InterceptorStage.LEGACY_GAME_EVENT, (demoPacket, messagePacket, event) => {
         if (!BOMB_EVENTS.has(event.name)) {
             return;
@@ -32,15 +35,21 @@ const BOMB_EVENTS = new Set([ 'bomb_pickup', 'bomb_dropped', 'bomb_planted', 'bo
 
         counts.set(event.name, (counts.get(event.name) || 0) + 1);
 
-        const bomb = /** @type {BombEventValues} */ (event.values);
+        pending.push({ name: event.name, bomb: /** @type {BombEventValues} */ (event.values) });
+    });
 
-        let line = `${event.name.padEnd(16)} ${getBombPlayerName(parser, bomb)}`;
+    parser.registerPostInterceptor(InterceptorStage.DEMO_PACKET, () => {
+        for (const { name, bomb } of pending) {
+            let line = `${name.padEnd(16)} ${getBombPlayerName(parser, bomb)}`;
 
-        if (bomb.site !== undefined) {
-            line += ` site=${bomb.site}`;
+            if (bomb.site !== undefined) {
+                line += ` site=${bomb.site}`;
+            }
+
+            console.log(line);
         }
 
-        console.log(line);
+        pending = [ ];
     });
 
     await parser.parse(reader);
