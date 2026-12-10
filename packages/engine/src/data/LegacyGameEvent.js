@@ -7,7 +7,6 @@ import Entity from './entity/Entity.js';
 import LegacyGameEventKeyType from './enums/LegacyGameEventKeyType.js';
 
 const EVENT_HANDLE_INDEX_BITS = 15;
-const HANDLE_SERIAL_MASK = 0x3FF;
 
 class LegacyGameEvent {
     /** @private @type {LegacyGameEventDescriptor} */
@@ -115,10 +114,7 @@ function readValue(key) {
  * @returns {number}
  */
 function toEntityHandle(raw) {
-    const index = raw & Entity.INDEX_MASK;
-    const serial = (raw >>> EVENT_HANDLE_INDEX_BITS) & HANDLE_SERIAL_MASK;
-
-    return ((serial << Entity.INDEX_BITS) | index) >>> 0;
+    return Entity.packHandle(raw & Entity.INDEX_MASK, raw >>> EVENT_HANDLE_INDEX_BITS);
 }
 
 /** @typedef {string|number|boolean|bigint|null} LegacyGameEventValue */
