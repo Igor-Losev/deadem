@@ -66,6 +66,15 @@ class Entity {
      * @static
      * @returns {number}
      */
+    static get INDEX_BITS() {
+        return ENTITY_INDEX_BITS;
+    }
+
+    /**
+     * @public
+     * @static
+     * @returns {number}
+     */
     static get INDEX_MASK() {
         return ENTITY_INDEX_MASK;
     }

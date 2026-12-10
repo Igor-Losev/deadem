@@ -108,10 +108,10 @@ class InterceptorStage {
     }
 }
 
-const demoPacket = new InterceptorStage('DEMO_PACKET', 0, false);
-const messagePacket = new InterceptorStage('MESSAGE_PACKET', 1, false);
-const entityPacket = new InterceptorStage('ENTITY_PACKET', 2, false);
+const demoPacket = new InterceptorStage('DEMO_PACKET', 0);
+const messagePacket = new InterceptorStage('MESSAGE_PACKET', 1);
+const entityPacket = new InterceptorStage('ENTITY_PACKET', 2);
 const userCommand = new InterceptorStage('USER_COMMAND', 3, true);
-const stringTable = new InterceptorStage('STRING_TABLE', 4, false);
+const stringTable = new InterceptorStage('STRING_TABLE', 4);
 
 export default InterceptorStage;

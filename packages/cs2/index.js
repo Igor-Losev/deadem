@@ -6,6 +6,8 @@
 /** @typedef {import('@deademx/engine').DemoPacketRaw} DemoPacketRaw */
 /** @typedef {import('@deademx/engine').EntityMutation} EntityMutation */
 /** @typedef {import('@deademx/engine').InterceptorMap<Cs2Proto>} InterceptorMap */
+/** @typedef {import('@deademx/engine').LegacyGameEventKeyDescriptor} LegacyGameEventKeyDescriptor */
+/** @typedef {import('@deademx/engine').LegacyGameEventValue} LegacyGameEventValue */
 /** @typedef {import('@deademx/engine').MemoryTrackerStats} MemoryTrackerStats */
 /**
  * @template {string|null} [N=string|null]
@@ -104,6 +106,7 @@ export {
     EntityMutationEvent,
     EntityOperation,
     InterceptorStage,
+    LegacyGameEvent,
     LegacyGameEventDescriptor,
     LegacyGameEventKeyType,
     Logger,
