@@ -349,7 +349,7 @@ const parser = new Parser(new ParserConfiguration({
 }));
 
 parser.registerPostInterceptor(InterceptorStage.LEGACY_GAME_EVENT, (demoPacket, messagePacket, event) => {
-    if (event.name !== 'player_death') return;
+    if (event.descriptor.name !== 'player_death') return;
 
     const { attacker, userid, weapon, headshot } = event.values;
 
