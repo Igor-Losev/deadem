@@ -150,6 +150,10 @@ function buildMessagePacketFilter(include, exclude) {
             allowed.add(critical.id);
         }
 
+        if (allowed.has(MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT.id)) {
+            allowed.add(MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT_LIST.id);
+        }
+
         return (id) => allowed.has(id);
     }
 
