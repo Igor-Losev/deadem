@@ -2,11 +2,16 @@ import Assert from '../core/Assert.js';
 
 import LegacyGameEventKeyType from './enums/LegacyGameEventKeyType.js';
 
-/**
- * @typedef {{ name: string, type: LegacyGameEventKeyType|null }} LegacyGameEventKeyDescriptor
- */
-
 class LegacyGameEventDescriptor {
+    /** @private @type {number} */
+    _id;
+
+    /** @private @type {Array<LegacyGameEventKeyDescriptor>} */
+    _keys;
+
+    /** @private @type {string} */
+    _name;
+
     /**
      * @constructor
      * @param {number} id
@@ -23,12 +28,9 @@ class LegacyGameEventDescriptor {
             Assert.isTrue(key.type === null || key.type instanceof LegacyGameEventKeyType);
         }
 
-        /** @private */
         this._id = id;
-        /** @private */
-        this._name = name;
-        /** @private */
         this._keys = keys;
+        this._name = name;
     }
 
     /**
@@ -41,19 +43,23 @@ class LegacyGameEventDescriptor {
 
     /**
      * @public
-     * @returns {string}
-     */
-    get name() {
-        return this._name;
-    }
-
-    /**
-     * @public
      * @returns {Array<LegacyGameEventKeyDescriptor>}
      */
     get keys() {
         return this._keys;
     }
+
+    /**
+     * @public
+     * @returns {string}
+     */
+    get name() {
+        return this._name;
+    }
 }
+
+/**
+ * @typedef {{ name: string, type: LegacyGameEventKeyType|null }} LegacyGameEventKeyDescriptor
+ */
 
 export default LegacyGameEventDescriptor;

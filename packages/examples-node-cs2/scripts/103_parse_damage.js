@@ -9,10 +9,6 @@ import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
 const NO_PLAYER_SLOT = 65535;
 const HITGROUP_HEAD = 1;
 
-/**
- * @typedef {{ attacker: number, userid: number, dmg_health: number, hitgroup: number, weapon: string }} PlayerHurtValues
- */
-
 (async () => {
     const reader = await DemoProvider.resolve(DemoFile.CS2_REPLAY_20261006_FALCONS_VS_NATUS_VINCERE_M1_INFERNO);
 
@@ -23,7 +19,7 @@ const HITGROUP_HEAD = 1;
     const stats = new Map();
 
     parser.registerPostInterceptor(InterceptorStage.LEGACY_GAME_EVENT, (demoPacket, messagePacket, event) => {
-        if (event.name !== 'player_hurt') {
+        if (event.descriptor.name !== 'player_hurt') {
             return;
         }
 
@@ -88,3 +84,7 @@ function getPlayerName(parser, slot) {
 
     return player?.name || `slot ${slot}`;
 }
+
+/**
+ * @typedef {{ attacker: number, userid: number, dmg_health: number, hitgroup: number, weapon: string }} PlayerHurtValues
+ */

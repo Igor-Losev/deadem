@@ -9,34 +9,16 @@ import LegacyGameEventKeyType from './enums/LegacyGameEventKeyType.js';
 const EVENT_HANDLE_INDEX_BITS = 15;
 const HANDLE_SERIAL_MASK = 0x3FF;
 
-/** @typedef {string|number|boolean|bigint|null} LegacyGameEventValue */
-
-/**
- * @typedef {{
- *     type: number,
- *     valString: string,
- *     valFloat: number,
- *     valLong: number,
- *     valShort: number,
- *     valByte: number,
- *     valBool: boolean,
- *     valUint64: bigint
- * }} LegacyGameEventMessageKey
- */
-
-/**
- * @typedef {{ eventid: number, keys: Array<LegacyGameEventMessageKey>, serverTick: number }} LegacyGameEventMessage
- */
-
-/**
- * @typedef {{ descriptors: Array<{
- *     eventid: number,
- *     name: string,
- *     keys: Array<{ name: string, type: number }>
- * }> }} LegacyGameEventListMessage
- */
-
 class LegacyGameEvent {
+    /** @private @type {LegacyGameEventDescriptor} */
+    _descriptor;
+
+    /** @private @type {number|null} */
+    _serverTick;
+
+    /** @private @type {Partial<Record<string, LegacyGameEventValue>>} */
+    _values;
+
     /**
      * @constructor
      * @param {LegacyGameEventDescriptor} descriptor
@@ -44,46 +26,9 @@ class LegacyGameEvent {
      * @param {Partial<Record<string, LegacyGameEventValue>>} values
      */
     constructor(descriptor, serverTick, values) {
-        /** @private */
         this._descriptor = descriptor;
-        /** @private */
-        this._name = descriptor.name;
-        /** @private */
         this._serverTick = serverTick;
-        /** @private */
         this._values = values;
-    }
-
-    /**
-     * @public
-     * @returns {LegacyGameEventDescriptor}
-     */
-    get descriptor() {
-        return this._descriptor;
-    }
-
-    /**
-     * @public
-     * @returns {string}
-     */
-    get name() {
-        return this._name;
-    }
-
-    /**
-     * @public
-     * @returns {number|null}
-     */
-    get serverTick() {
-        return this._serverTick;
-    }
-
-    /**
-     * @public
-     * @returns {Partial<Record<string, LegacyGameEventValue>>}
-     */
-    get values() {
-        return this._values;
     }
 
     /**
@@ -100,10 +45,40 @@ class LegacyGameEvent {
             `Legacy game event [ ${descriptor.name} ] has [ ${message.keys.length} ] keys, expected [ ${descriptor.keys.length} ]`
         );
 
-        const values = Object.fromEntries(descriptor.keys.map(({ name }, index) => [ name, readValue(message.keys[index]) ]));
+        /** @type {Partial<Record<string, LegacyGameEventValue>>} */
+        const values = { };
+
+        for (let index = 0; index < descriptor.keys.length; index++) {
+            values[descriptor.keys[index].name] = readValue(message.keys[index]);
+        }
+
         const serverTick = Object.hasOwn(message, 'serverTick') ? message.serverTick : null;
 
         return new LegacyGameEvent(descriptor, serverTick, values);
+    }
+
+    /**
+     * @public
+     * @returns {LegacyGameEventDescriptor}
+     */
+    get descriptor() {
+        return this._descriptor;
+    }
+
+    /**
+     * @public
+     * @returns {number|null}
+     */
+    get serverTick() {
+        return this._serverTick;
+    }
+
+    /**
+     * @public
+     * @returns {Partial<Record<string, LegacyGameEventValue>>}
+     */
+    get values() {
+        return this._values;
     }
 }
 
@@ -145,5 +120,32 @@ function toEntityHandle(raw) {
 
     return ((serial << Entity.INDEX_BITS) | index) >>> 0;
 }
+
+/** @typedef {string|number|boolean|bigint|null} LegacyGameEventValue */
+
+/**
+ * @typedef {{
+ *     type: number,
+ *     valString: string,
+ *     valFloat: number,
+ *     valLong: number,
+ *     valShort: number,
+ *     valByte: number,
+ *     valBool: boolean,
+ *     valUint64: bigint
+ * }} LegacyGameEventMessageKey
+ */
+
+/**
+ * @typedef {{ eventid: number, keys: Array<LegacyGameEventMessageKey>, serverTick: number }} LegacyGameEventMessage
+ */
+
+/**
+ * @typedef {{ descriptors: Array<{
+ *     eventid: number,
+ *     name: string,
+ *     keys: Array<{ name: string, type: number }>
+ * }> }} LegacyGameEventListMessage
+ */
 
 export default LegacyGameEvent;

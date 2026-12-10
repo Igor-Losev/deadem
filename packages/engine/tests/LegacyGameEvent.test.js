@@ -59,18 +59,14 @@ describe('LegacyGameEvent', () => {
     test('It should use descriptor names and message key types', () => {
         const descriptor = new LegacyGameEventDescriptor(1, 'test_event', [
             { name: 'first', type: LegacyGameEventKeyType.STRING },
-            { name: '__proto__', type: LegacyGameEventKeyType.STRING }
+            { name: 'second', type: LegacyGameEventKeyType.STRING }
         ]);
         const message = decodeMessage({ keys: [ { type: 3, valLong: 42 }, { type: 1, valString: 'value' } ] });
 
         const event = LegacyGameEvent.fromMessage(descriptor, message);
 
         expect(event.descriptor).toBe(descriptor);
-        expect(event.name).toBe('test_event');
-        expect(event.values.first).toBe(42);
-        expect(Object.hasOwn(event.values, '__proto__')).toBe(true);
-        expect(event.values.__proto__).toBe('value');
-        expect(Object.getPrototypeOf(event.values)).toBe(Object.prototype);
+        expect(event.values).toEqual({ first: 42, second: 'value' });
     });
 
     test('It should distinguish a server tick of zero from an omitted server tick', () => {

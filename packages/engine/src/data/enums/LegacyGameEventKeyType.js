@@ -1,27 +1,41 @@
-const registry = {
-    byId: new Map()
-};
+import Assert from '../../core/Assert.js';
 
-/**
- * @typedef {'STRING'|'FLOAT'|'LONG'|'SHORT'|'BYTE'|'BOOL'|'UINT64'|'PLAYER_PAWN'|'PLAYER_SLOT'} LegacyGameEventKeyTypeCode
- */
+/** @type {Map<number, LegacyGameEventKeyType>} */
+const registry = new Map();
 
 /**
  * @template {string} [C=string]
  */
 class LegacyGameEventKeyType {
+    /** @private @type {C} */
+    _code;
+
+    /** @private @type {number} */
+    _id;
+
     /**
      * @constructor
      * @param {C} code
      * @param {number} id
      */
     constructor(code, id) {
-        /** @private */
+        Assert.isTrue(typeof code === 'string' && code.length > 0);
+        Assert.isTrue(Number.isInteger(id) && !registry.has(id));
+
         this._code = code;
-        /** @private */
         this._id = id;
 
-        registry.byId.set(id, this);
+        registry.set(id, this);
+    }
+
+    /**
+     * @public
+     * @static
+     * @param {number} id
+     * @returns {LegacyGameEventKeyType|null}
+     */
+    static getById(id) {
+        return registry.get(id) || null;
     }
 
     /**
@@ -43,20 +57,19 @@ class LegacyGameEventKeyType {
     /**
      * @public
      * @static
-     * @param {number} id
-     * @returns {LegacyGameEventKeyType<LegacyGameEventKeyTypeCode>|null}
+     * @returns {LegacyGameEventKeyType<'BOOL'>}
      */
-    static getById(id) {
-        return registry.byId.get(id) || null;
+    static get BOOL() {
+        return bool;
     }
 
     /**
      * @public
      * @static
-     * @returns {LegacyGameEventKeyType<'STRING'>}
+     * @returns {LegacyGameEventKeyType<'BYTE'>}
      */
-    static get STRING() {
-        return string;
+    static get BYTE() {
+        return byte;
     }
 
     /**
@@ -80,42 +93,6 @@ class LegacyGameEventKeyType {
     /**
      * @public
      * @static
-     * @returns {LegacyGameEventKeyType<'SHORT'>}
-     */
-    static get SHORT() {
-        return short;
-    }
-
-    /**
-     * @public
-     * @static
-     * @returns {LegacyGameEventKeyType<'BYTE'>}
-     */
-    static get BYTE() {
-        return byte;
-    }
-
-    /**
-     * @public
-     * @static
-     * @returns {LegacyGameEventKeyType<'BOOL'>}
-     */
-    static get BOOL() {
-        return bool;
-    }
-
-    /**
-     * @public
-     * @static
-     * @returns {LegacyGameEventKeyType<'UINT64'>}
-     */
-    static get UINT64() {
-        return uint64;
-    }
-
-    /**
-     * @public
-     * @static
      * @returns {LegacyGameEventKeyType<'PLAYER_PAWN'>}
      */
     static get PLAYER_PAWN() {
@@ -131,6 +108,33 @@ class LegacyGameEventKeyType {
      */
     static get PLAYER_SLOT() {
         return playerSlot;
+    }
+
+    /**
+     * @public
+     * @static
+     * @returns {LegacyGameEventKeyType<'SHORT'>}
+     */
+    static get SHORT() {
+        return short;
+    }
+
+    /**
+     * @public
+     * @static
+     * @returns {LegacyGameEventKeyType<'STRING'>}
+     */
+    static get STRING() {
+        return string;
+    }
+
+    /**
+     * @public
+     * @static
+     * @returns {LegacyGameEventKeyType<'UINT64'>}
+     */
+    static get UINT64() {
+        return uint64;
     }
 }
 

@@ -8,11 +8,6 @@ import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
 
 const NO_PLAYER_SLOT = 65535;
 
-/**
- * @typedef {{ attacker: number, userid: number, assister: number, headshot: boolean }} PlayerDeathValues
- * @typedef {{ slot: number, name: string, kills: number, deaths: number, assists: number, headshots: number }} PlayerStats
- */
-
 (async () => {
     const reader = await DemoProvider.resolve(DemoFile.CS2_REPLAY_20261006_FALCONS_VS_NATUS_VINCERE_M1_INFERNO);
 
@@ -36,7 +31,7 @@ const NO_PLAYER_SLOT = 65535;
     });
 
     parser.registerPostInterceptor(InterceptorStage.LEGACY_GAME_EVENT, (demoPacket, messagePacket, event) => {
-        if (event.name !== 'player_death') {
+        if (event.descriptor.name !== 'player_death') {
             return;
         }
 
@@ -129,3 +124,8 @@ function getPlayerName(parser, slot) {
 
     return player?.name || `slot ${slot}`;
 }
+
+/**
+ * @typedef {{ attacker: number, userid: number, assister: number, headshot: boolean }} PlayerDeathValues
+ * @typedef {{ slot: number, name: string, kills: number, deaths: number, assists: number, headshots: number }} PlayerStats
+ */

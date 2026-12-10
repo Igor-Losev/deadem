@@ -8,10 +8,6 @@ import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
 
 const BOMB_EVENTS = new Set([ 'bomb_pickup', 'bomb_dropped', 'bomb_planted', 'bomb_defused', 'bomb_exploded' ]);
 
-/**
- * @typedef {{ userid?: number, userid_pawn?: number, site?: number }} BombEventValues
- */
-
 (async () => {
     const reader = await DemoProvider.resolve(DemoFile.CS2_REPLAY_20261006_FALCONS_VS_NATUS_VINCERE_M1_INFERNO);
 
@@ -29,13 +25,15 @@ const BOMB_EVENTS = new Set([ 'bomb_pickup', 'bomb_dropped', 'bomb_planted', 'bo
     let pending = [ ];
 
     parser.registerPostInterceptor(InterceptorStage.LEGACY_GAME_EVENT, (demoPacket, messagePacket, event) => {
-        if (!BOMB_EVENTS.has(event.name)) {
+        const name = event.descriptor.name;
+
+        if (!BOMB_EVENTS.has(name)) {
             return;
         }
 
-        counts.set(event.name, (counts.get(event.name) || 0) + 1);
+        counts.set(name, (counts.get(name) || 0) + 1);
 
-        pending.push({ name: event.name, bomb: /** @type {BombEventValues} */ (event.values) });
+        pending.push({ name, bomb: /** @type {BombEventValues} */ (event.values) });
     });
 
     parser.registerPostInterceptor(InterceptorStage.DEMO_PACKET, () => {
@@ -120,3 +118,7 @@ function getPlayerName(parser, slot) {
 
     return player?.name || `slot ${slot}`;
 }
+
+/**
+ * @typedef {{ userid?: number, userid_pawn?: number, site?: number }} BombEventValues
+ */
