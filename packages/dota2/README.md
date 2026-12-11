@@ -124,14 +124,17 @@ Parser:
 - [`100_parse.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-dota2/scripts/100_parse.js): parse a single replay.
 - [`101_parse_multiple.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-dota2/scripts/101_parse_multiple.js): parse several replays, for example `--matches="8773493455,8777738576"`.
 - [`102_parse_selective.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-dota2/scripts/102_parse_selective.js): parse with filters.
-- [`103_parse_chat.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-dota2/scripts/103_parse_chat.js): chat messages.
-- [`104_parse_entity_field_stats.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-dota2/scripts/104_parse_entity_field_stats.js): the entity classes and fields that change most often.
-- [`105_parse_combat_log.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-dota2/scripts/105_parse_combat_log.js): the combat log with names from `CombatLogNames`.
-- [`106_parse_unit_orders.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-dota2/scripts/106_parse_unit_orders.js): the unit order fields that change most often.
+- [`103_parse_chat.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-dota2/scripts/103_parse_chat.js): chat messages with the game time.
+- [`104_parse_kill_feed.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-dota2/scripts/104_parse_kill_feed.js): the kill feed with the gold for each kill.
+- [`105_parse_hero_damage.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-dota2/scripts/105_parse_hero_damage.js): damage to enemy heroes from the combat log, including summons and illusions.
+- [`106_parse_objectives.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-dota2/scripts/106_parse_objectives.js): towers, barracks, Roshan and Tormentors destroyed, with the last hit.
+- [`107_parse_net_worth.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-dota2/scripts/107_parse_net_worth.js): team net worth every five minutes.
+- [`108_parse_unit_orders.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-dota2/scripts/108_parse_unit_orders.js): unit orders per player: orders per minute, queued and multi-unit orders, latency.
 
 Player:
 
 - [`200_play.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-dota2/scripts/200_play.js): load, seek, play and pause a replay.
+- [`201_play_scoreboard.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-dota2/scripts/201_play_scoreboard.js): the final scoreboard: kills, deaths, assists, last hits, denies, net worth and hero damage.
 
 Cutter:
 

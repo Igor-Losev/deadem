@@ -7,6 +7,8 @@ const CONTROLLER_HANDLE_FIELDS = {
     CCitadelPlayerPawn: 'm_hOwnerEntity'
 };
 
+const PLAYER_RESOURCE_CLASS_NAME = 'CDOTA_PlayerResource';
+
 class PlayerNames {
     /**
      * @param {Demo} demo
@@ -31,6 +33,27 @@ class PlayerNames {
         }
 
         return controller.getField('m_iszPlayerName');
+    }
+
+    /**
+     * @param {Demo} demo
+     * @param {number} playerId
+     * @returns {string}
+     */
+    static getByPlayerId(demo, playerId) {
+        if (playerId < 0) {
+            return 'unknown';
+        }
+
+        const fallback = `player ${playerId}`;
+
+        const resource = demo.getEntitiesByClassName(PLAYER_RESOURCE_CLASS_NAME)[0];
+
+        if (resource === undefined) {
+            return fallback;
+        }
+
+        return resource.getField(`m_vecPlayerData.${String(playerId).padStart(4, '0')}.m_iszPlayerName`) ?? fallback;
     }
 
     /**

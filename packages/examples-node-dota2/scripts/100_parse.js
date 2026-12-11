@@ -4,7 +4,7 @@ import DemoFile from '@deademx/examples-common/demos/DemoFile.js';
 import DemoProvider from '@deademx/examples-common/demos/DemoProvider.js';
 
 (async () => {
-    const reader = await DemoProvider.resolve(DemoFile.DOTA2_REPLAY_9036234584);
+    const reader = await DemoProvider.resolve(DemoFile.DOTA2_REPLAY_9107450956);
 
     const parser = new Parser(ParserConfiguration.DEFAULT);
 

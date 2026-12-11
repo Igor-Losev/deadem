@@ -4,18 +4,18 @@ import DemoFile from '@deademx/examples-common/demos/DemoFile.js';
 import DemoProvider from '@deademx/examples-common/demos/DemoProvider.js';
 import FileSystem from '@deademx/examples-common/core/FileSystem.js';
 
-// BLAST SLAM VIII (Aurora Gaming vs Team Spirit, Map 2): triple kill by Yatoro (Outworld Destroyer, hero index 6) at ticks 94552, 95038, 95058.
+// BLAST SLAM IX (Team Liquid vs PARIVISION, Map 3): double kill by m1CKe (Kez, hero index 4) at ticks 64386 and 64416.
 const TICK_RATE = 30;
-const TARGET_TICK = 94552;
+const TARGET_TICK = 64386;
 
 const WINDOW_BEFORE_TICKS = TICK_RATE * 10;
 const WINDOW_AFTER_TICKS = TICK_RATE * 25;
 
 const SPECTATOR_MODE_PLAYER_PERSPECTIVE = 3;
-const HERO_INDEX = 6;
+const HERO_INDEX = 4;
 
 (async () => {
-    const demoFile = DemoFile.DOTA2_REPLAY_9036234584;
+    const demoFile = DemoFile.DOTA2_REPLAY_9107450956;
     const getReader = () => DemoProvider.resolve(demoFile);
 
     const cutter = new Cutter(CutterConfiguration.DEFAULT, Logger.CONSOLE_INFO);
