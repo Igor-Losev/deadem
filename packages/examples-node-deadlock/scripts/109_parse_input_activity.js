@@ -1,10 +1,10 @@
 import { InterceptorStage, MessagePacketType, Parser, ParserConfiguration, Printer } from '@deademx/deadlock';
 
-import DemoFile from '@deademx/examples-common/data/DemoFile.js';
-import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
-import Formatter from '@deademx/examples-common/data/Formatter.js';
-import PlayerNames from '@deademx/examples-common/data/PlayerNames.js';
-import TablePrinter from '@deademx/examples-common/data/TablePrinter.js';
+import DemoFile from '@deademx/examples-common/demos/DemoFile.js';
+import DemoProvider from '@deademx/examples-common/demos/DemoProvider.js';
+import Formatter from '@deademx/examples-common/output/Formatter.js';
+import PlayerNames from '@deademx/examples-common/game/PlayerNames.js';
+import TablePrinter from '@deademx/examples-common/output/TablePrinter.js';
 
 const GAME_STATE_IN_PROGRESS = 7;
 
@@ -128,7 +128,7 @@ function getTopTarget(demo, targets) {
         return '—';
     }
 
-    return PlayerNames.getPlayerNameByPawn(demo, demo.getEntity(pawnIndex));
+    return PlayerNames.getByPawn(demo, demo.getEntity(pawnIndex));
 }
 
 function wrapDegrees(degrees) {

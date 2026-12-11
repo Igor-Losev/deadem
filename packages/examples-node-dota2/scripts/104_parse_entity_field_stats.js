@@ -1,8 +1,8 @@
 import { EntityOperation, InterceptorStage, MessagePacketType, Parser, ParserConfiguration, Printer } from '@deademx/dota2';
 
-import DemoFile from '@deademx/examples-common/data/DemoFile.js';
+import DemoFile from '@deademx/examples-common/demos/DemoFile.js';
 
-import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
+import DemoProvider from '@deademx/examples-common/demos/DemoProvider.js';
 
 const TOP_CLASSES = 10;
 const TOP_FIELDS_PER_CLASS = 5;

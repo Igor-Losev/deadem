@@ -2,7 +2,7 @@
 
 import { BroadcastAgent, BroadcastGateway, Logger } from '@deademx/deadlock';
 
-import FileSystem from '@deademx/examples-common/data/FileSystem.js';
+import FileSystem from '@deademx/examples-common/core/FileSystem.js';
 
 (async () => {
     const FROM_BEGINNING = true;

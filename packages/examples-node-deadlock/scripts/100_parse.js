@@ -1,7 +1,7 @@
 import { Parser, ParserConfiguration, Printer } from '@deademx/deadlock';
 
-import DemoFile from '@deademx/examples-common/data/DemoFile.js';
-import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
+import DemoFile from '@deademx/examples-common/demos/DemoFile.js';
+import DemoProvider from '@deademx/examples-common/demos/DemoProvider.js';
 
 (async () => {
     const reader = await DemoProvider.resolve(DemoFile.DEADLOCK_REPLAY_147726071);

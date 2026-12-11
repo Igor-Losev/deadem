@@ -1,8 +1,8 @@
 import { InterceptorStage, MessagePacketType, Parser, ParserConfiguration, StringTableType } from '@deademx/dota2';
 import { DOTA_COMBATLOG_TYPES } from '@deademx/dota2/proto';
 
-import DemoFile from '@deademx/examples-common/data/DemoFile.js';
-import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
+import DemoFile from '@deademx/examples-common/demos/DemoFile.js';
+import DemoProvider from '@deademx/examples-common/demos/DemoProvider.js';
 
 /**
  * @param {number} type

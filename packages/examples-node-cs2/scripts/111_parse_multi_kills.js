@@ -1,10 +1,10 @@
 import { InterceptorStage, MessagePacketType, Parser, ParserConfiguration, Printer } from '@deademx/cs2';
 
-import DemoFile from '@deademx/examples-common/data/DemoFile.js';
-import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
-import Formatter from '@deademx/examples-common/data/Formatter.js';
-import PlayerNames from '@deademx/examples-common/data/PlayerNames.js';
-import TablePrinter from '@deademx/examples-common/data/TablePrinter.js';
+import DemoFile from '@deademx/examples-common/demos/DemoFile.js';
+import DemoProvider from '@deademx/examples-common/demos/DemoProvider.js';
+import Formatter from '@deademx/examples-common/output/Formatter.js';
+import PlayerNames from '@deademx/examples-common/game/PlayerNames.js';
+import TablePrinter from '@deademx/examples-common/output/TablePrinter.js';
 
 const NO_PLAYER_SLOT = 65535;
 const MIN_KILLS = 3;
@@ -55,7 +55,7 @@ const LABELS = { 3: '3k', 4: '4k', 5: 'ace' };
         let kills = killsBySlot.get(death.attacker) || null;
 
         if (kills === null) {
-            kills = { name: PlayerNames.getPlayerName(demo, death.attacker), times: [ ] };
+            kills = { name: PlayerNames.getBySlot(demo, death.attacker), times: [ ] };
 
             killsBySlot.set(death.attacker, kills);
         }

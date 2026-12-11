@@ -1,9 +1,9 @@
 import { InterceptorStage, MessagePacketType, Parser, ParserConfiguration, Printer } from '@deademx/cs2';
 
-import DemoFile from '@deademx/examples-common/data/DemoFile.js';
-import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
-import PlayerNames from '@deademx/examples-common/data/PlayerNames.js';
-import TablePrinter from '@deademx/examples-common/data/TablePrinter.js';
+import DemoFile from '@deademx/examples-common/demos/DemoFile.js';
+import DemoProvider from '@deademx/examples-common/demos/DemoProvider.js';
+import PlayerNames from '@deademx/examples-common/game/PlayerNames.js';
+import TablePrinter from '@deademx/examples-common/output/TablePrinter.js';
 
 const NO_PLAYER_SLOT = 65535;
 const MAX_HEALTH = 100;
@@ -46,7 +46,7 @@ const TOP_WEAPONS = 3;
 
         if (stats === null) {
             stats = {
-                name: PlayerNames.getPlayerName(parser.getDemo(), hurt.attacker),
+                name: PlayerNames.getBySlot(parser.getDemo(), hurt.attacker),
                 hits: 0,
                 headHits: 0,
                 damage: 0,

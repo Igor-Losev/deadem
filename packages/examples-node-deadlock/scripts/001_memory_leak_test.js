@@ -1,7 +1,7 @@
 import { ParserConfiguration, Player } from '@deademx/deadlock';
 
-import DemoFile from '@deademx/examples-common/data/DemoFile.js';
-import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
+import DemoFile from '@deademx/examples-common/demos/DemoFile.js';
+import DemoProvider from '@deademx/examples-common/demos/DemoProvider.js';
 
 const formatMB = (bytes) => (bytes / 1024 / 1024).toFixed(1);
 

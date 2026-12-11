@@ -1,8 +1,8 @@
 import { ConsoleCommandType, Cutter, CutterConfiguration, Logger } from '@deademx/deadlock';
 
-import DemoFile from '@deademx/examples-common/data/DemoFile.js';
-import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
-import FileSystem from '@deademx/examples-common/data/FileSystem.js';
+import DemoFile from '@deademx/examples-common/demos/DemoFile.js';
+import DemoProvider from '@deademx/examples-common/demos/DemoProvider.js';
+import FileSystem from '@deademx/examples-common/core/FileSystem.js';
 
 // Final push (22:22-23:02): double kill by empty dreams (slot 7) at ticks 86582 and 86750.
 const TICK_RATE = 64;

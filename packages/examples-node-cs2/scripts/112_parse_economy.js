@@ -1,8 +1,8 @@
 import { EntityOperation, InterceptorStage, MessagePacketType, Parser, ParserConfiguration, Printer } from '@deademx/cs2';
 
-import DemoFile from '@deademx/examples-common/data/DemoFile.js';
-import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
-import TablePrinter from '@deademx/examples-common/data/TablePrinter.js';
+import DemoFile from '@deademx/examples-common/demos/DemoFile.js';
+import DemoProvider from '@deademx/examples-common/demos/DemoProvider.js';
+import TablePrinter from '@deademx/examples-common/output/TablePrinter.js';
 
 const SIDES = { 2: 'T', 3: 'CT' };
 

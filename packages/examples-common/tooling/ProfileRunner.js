@@ -1,5 +1,5 @@
 /** @import { Parser, ParserConfiguration as ParserConfigurationType } from '@deademx/engine' */
-/** @import DemoFile from './DemoFile.js' */
+/** @import DemoFile from '../demos/DemoFile.js' */
 
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -9,8 +9,8 @@ import { fileURLToPath } from 'node:url';
 
 import { ParserConfiguration } from '@deademx/engine';
 
-import DemoProvider from './DemoProvider.js';
-import FileSystem from './FileSystem.js';
+import DemoProvider from '../demos/DemoProvider.js';
+import FileSystem from '../core/FileSystem.js';
 
 const REPO_ROOT = FileSystem.getAbsolutePath(import.meta.url, './../../..');
 const PACKAGES_ROOT = path.join(REPO_ROOT, 'packages');

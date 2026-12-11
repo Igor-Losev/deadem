@@ -1,12 +1,12 @@
 /** @import { Logger as LoggerType, Parser, ParserConfiguration } from '@deademx/engine' */
-/** @import DemoFile from './DemoFile.js' */
+/** @import DemoFile from '../demos/DemoFile.js' */
 
 import { fork } from 'node:child_process';
 
 import { Logger } from '@deademx/engine';
 
 import Benchmark from './Benchmark.js';
-import DemoProvider from './DemoProvider.js';
+import DemoProvider from '../demos/DemoProvider.js';
 import StatsAccumulator from './StatsAccumulator.js';
 
 const CASE_ID = '--bench-case-id=';

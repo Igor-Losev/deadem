@@ -1,11 +1,11 @@
 import { InterceptorStage, MessagePacketType, Parser, ParserConfiguration, Printer } from '@deademx/deadlock';
 
-import DeadlockGameClock from '@deademx/examples-common/data/DeadlockGameClock.js';
-import DemoFile from '@deademx/examples-common/data/DemoFile.js';
-import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
-import Formatter from '@deademx/examples-common/data/Formatter.js';
-import PlayerNames from '@deademx/examples-common/data/PlayerNames.js';
-import TablePrinter from '@deademx/examples-common/data/TablePrinter.js';
+import DeadlockGameClock from '@deademx/examples-common/game/DeadlockGameClock.js';
+import DemoFile from '@deademx/examples-common/demos/DemoFile.js';
+import DemoProvider from '@deademx/examples-common/demos/DemoProvider.js';
+import Formatter from '@deademx/examples-common/output/Formatter.js';
+import PlayerNames from '@deademx/examples-common/game/PlayerNames.js';
+import TablePrinter from '@deademx/examples-common/output/TablePrinter.js';
 
 (async () => {
     const reader = await DemoProvider.resolve(DemoFile.DEADLOCK_REPLAY_147726071);
@@ -26,10 +26,10 @@ import TablePrinter from '@deademx/examples-common/data/TablePrinter.js';
         const kill = messagePacket.data;
 
         const time = Formatter.formatTime(DeadlockGameClock.getSeconds(demo));
-        const assists = kill.entindexAssisters.map(index => PlayerNames.getPlayerNameByPawn(demo, demo.getEntity(index))).join(', ');
+        const assists = kill.entindexAssisters.map(index => PlayerNames.getByPawn(demo, demo.getEntity(index))).join(', ');
 
-        const killer = PlayerNames.getPlayerNameByPawn(demo, demo.getEntity(kill.entindexScorer));
-        const victim = PlayerNames.getPlayerNameByPawn(demo, demo.getEntity(kill.entindexVictim));
+        const killer = PlayerNames.getByPawn(demo, demo.getEntity(kill.entindexScorer));
+        const victim = PlayerNames.getByPawn(demo, demo.getEntity(kill.entindexVictim));
 
         table.addRow([ time, killer, victim, Formatter.formatNumber(kill.killfeedGold), assists ]);
     });

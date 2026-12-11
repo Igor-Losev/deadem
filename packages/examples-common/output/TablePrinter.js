@@ -1,4 +1,4 @@
-import Assert from './Assert.js';
+import Assert from '../core/Assert.js';
 
 const NUMBER_PATTERN = /^-?\d/;
 

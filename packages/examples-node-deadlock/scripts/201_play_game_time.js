@@ -1,9 +1,9 @@
 import { Player } from '@deademx/deadlock';
 
-import DemoFile from '@deademx/examples-common/data/DemoFile.js';
-import DeadlockGameClock from '@deademx/examples-common/data/DeadlockGameClock.js';
-import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
-import Formatter from '@deademx/examples-common/data/Formatter.js';
+import DemoFile from '@deademx/examples-common/demos/DemoFile.js';
+import DeadlockGameClock from '@deademx/examples-common/game/DeadlockGameClock.js';
+import DemoProvider from '@deademx/examples-common/demos/DemoProvider.js';
+import Formatter from '@deademx/examples-common/output/Formatter.js';
 
 (async () => {
     const reader = await DemoProvider.resolve(DemoFile.DEADLOCK_REPLAY_147726071);

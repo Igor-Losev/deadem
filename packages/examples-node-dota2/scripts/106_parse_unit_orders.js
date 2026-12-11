@@ -2,11 +2,11 @@
 
 import { InterceptorStage, MessagePacketType, Parser, ParserConfiguration, Printer } from '@deademx/dota2';
 
-import DemoFile from '@deademx/examples-common/data/DemoFile.js';
+import DemoFile from '@deademx/examples-common/demos/DemoFile.js';
 
-import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
-import Formatter from '@deademx/examples-common/data/Formatter.js';
-import TablePrinter from '@deademx/examples-common/data/TablePrinter.js';
+import DemoProvider from '@deademx/examples-common/demos/DemoProvider.js';
+import Formatter from '@deademx/examples-common/output/Formatter.js';
+import TablePrinter from '@deademx/examples-common/output/TablePrinter.js';
 
 const UINT32_SIGN_BIT = 2 ** 31;
 

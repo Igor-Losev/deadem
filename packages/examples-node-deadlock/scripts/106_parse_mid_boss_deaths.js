@@ -1,10 +1,10 @@
 import { InterceptorStage, MessagePacketType, Parser, ParserConfiguration, Printer } from '@deademx/deadlock';
 
-import DeadlockGameClock from '@deademx/examples-common/data/DeadlockGameClock.js';
-import DemoFile from '@deademx/examples-common/data/DemoFile.js';
-import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
-import Formatter from '@deademx/examples-common/data/Formatter.js';
-import PlayerNames from '@deademx/examples-common/data/PlayerNames.js';
+import DeadlockGameClock from '@deademx/examples-common/game/DeadlockGameClock.js';
+import DemoFile from '@deademx/examples-common/demos/DemoFile.js';
+import DemoProvider from '@deademx/examples-common/demos/DemoProvider.js';
+import Formatter from '@deademx/examples-common/output/Formatter.js';
+import PlayerNames from '@deademx/examples-common/game/PlayerNames.js';
 
 const TEAMS = { 2: 'Amber', 3: 'Sapphire' };
 
@@ -46,12 +46,12 @@ const TEAMS = { 2: 'Amber', 3: 'Sapphire' };
         const killer = demo.getEntityByHandle(messagePacket.data.entityKiller);
 
         if (killer === null || killer.class.name !== 'CCitadelPlayerPawn') {
-            lines.push(`[${time}] Killed by ${PlayerNames.getPlayerNameByPawn(demo, killer)}`);
+            lines.push(`[${time}] Killed by ${PlayerNames.getByPawn(demo, killer)}`);
 
             return;
         }
 
-        lines.push(`[${time}] Killed by ${PlayerNames.getPlayerNameByPawn(demo, killer)} (${TEAMS[killer.getField('m_iTeamNum')]})`);
+        lines.push(`[${time}] Killed by ${PlayerNames.getByPawn(demo, killer)} (${TEAMS[killer.getField('m_iTeamNum')]})`);
     });
 
     await parser.parse(reader);

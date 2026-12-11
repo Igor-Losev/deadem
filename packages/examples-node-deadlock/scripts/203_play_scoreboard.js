@@ -1,9 +1,9 @@
 import { Player } from '@deademx/deadlock';
 
-import DemoFile from '@deademx/examples-common/data/DemoFile.js';
-import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
-import Formatter from '@deademx/examples-common/data/Formatter.js';
-import TablePrinter from '@deademx/examples-common/data/TablePrinter.js';
+import DemoFile from '@deademx/examples-common/demos/DemoFile.js';
+import DemoProvider from '@deademx/examples-common/demos/DemoProvider.js';
+import Formatter from '@deademx/examples-common/output/Formatter.js';
+import TablePrinter from '@deademx/examples-common/output/TablePrinter.js';
 
 const TEAMS = { 2: 'Amber', 3: 'Sapphire' };
 

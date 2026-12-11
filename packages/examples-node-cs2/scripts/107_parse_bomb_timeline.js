@@ -1,9 +1,9 @@
 import { InterceptorStage, MessagePacketType, Parser, ParserConfiguration, Printer } from '@deademx/cs2';
 
-import DemoFile from '@deademx/examples-common/data/DemoFile.js';
-import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
-import Formatter from '@deademx/examples-common/data/Formatter.js';
-import PlayerNames from '@deademx/examples-common/data/PlayerNames.js';
+import DemoFile from '@deademx/examples-common/demos/DemoFile.js';
+import DemoProvider from '@deademx/examples-common/demos/DemoProvider.js';
+import Formatter from '@deademx/examples-common/output/Formatter.js';
+import PlayerNames from '@deademx/examples-common/game/PlayerNames.js';
 
 const BOMB_EVENTS = new Set([ 'bomb_pickup', 'bomb_dropped', 'bomb_planted', 'bomb_defused', 'bomb_exploded' ]);
 
@@ -67,11 +67,11 @@ const BOMB_EVENTS = new Set([ 'bomb_pickup', 'bomb_dropped', 'bomb_planted', 'bo
 
 function getBombPlayerName(demo, bomb) {
     if (bomb.userid !== undefined) {
-        return PlayerNames.getPlayerName(demo, bomb.userid);
+        return PlayerNames.getBySlot(demo, bomb.userid);
     }
 
     if (bomb.userid_pawn !== undefined) {
-        return PlayerNames.getPlayerNameByPawn(demo, demo.getEntityByHandle(bomb.userid_pawn));
+        return PlayerNames.getByPawn(demo, demo.getEntityByHandle(bomb.userid_pawn));
     }
 
     return 'unknown';

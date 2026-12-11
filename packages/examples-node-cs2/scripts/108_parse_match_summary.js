@@ -1,9 +1,9 @@
 import { InterceptorStage, MessagePacketType, Parser, ParserConfiguration, Printer } from '@deademx/cs2';
 
-import DemoFile from '@deademx/examples-common/data/DemoFile.js';
-import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
-import PlayerNames from '@deademx/examples-common/data/PlayerNames.js';
-import TablePrinter from '@deademx/examples-common/data/TablePrinter.js';
+import DemoFile from '@deademx/examples-common/demos/DemoFile.js';
+import DemoProvider from '@deademx/examples-common/demos/DemoProvider.js';
+import PlayerNames from '@deademx/examples-common/game/PlayerNames.js';
+import TablePrinter from '@deademx/examples-common/output/TablePrinter.js';
 
 const NO_PLAYER_SLOT = 65535;
 
@@ -87,7 +87,7 @@ function getStats(statsBySlot, demo, slot) {
     let stats = statsBySlot.get(slot) || null;
 
     if (stats === null) {
-        stats = { slot, name: PlayerNames.getPlayerName(demo, slot), kills: 0, deaths: 0, assists: 0, headshots: 0 };
+        stats = { slot, name: PlayerNames.getBySlot(demo, slot), kills: 0, deaths: 0, assists: 0, headshots: 0 };
 
         statsBySlot.set(slot, stats);
     }

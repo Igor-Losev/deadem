@@ -1,10 +1,10 @@
 import { InterceptorStage, MessagePacketType, Parser, ParserConfiguration, Printer } from '@deademx/deadlock';
 
-import DeadlockGameClock from '@deademx/examples-common/data/DeadlockGameClock.js';
-import DemoFile from '@deademx/examples-common/data/DemoFile.js';
-import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
-import Formatter from '@deademx/examples-common/data/Formatter.js';
-import PlayerNames from '@deademx/examples-common/data/PlayerNames.js';
+import DeadlockGameClock from '@deademx/examples-common/game/DeadlockGameClock.js';
+import DemoFile from '@deademx/examples-common/demos/DemoFile.js';
+import DemoProvider from '@deademx/examples-common/demos/DemoProvider.js';
+import Formatter from '@deademx/examples-common/output/Formatter.js';
+import PlayerNames from '@deademx/examples-common/game/PlayerNames.js';
 
 (async () => {
     const reader = await DemoProvider.resolve(DemoFile.DEADLOCK_REPLAY_147726071);
@@ -27,7 +27,7 @@ import PlayerNames from '@deademx/examples-common/data/PlayerNames.js';
         const time = Formatter.formatTime(DeadlockGameClock.getSeconds(demo));
         const channel = message.allChat ? '[ALL]' : '[TEAM]';
 
-        lines.push(`[${time}] ${channel} ${PlayerNames.getPlayerName(demo, message.playerSlot)}: ${message.text}`);
+        lines.push(`[${time}] ${channel} ${PlayerNames.getBySlot(demo, message.playerSlot)}: ${message.text}`);
     });
 
     await parser.parse(reader);

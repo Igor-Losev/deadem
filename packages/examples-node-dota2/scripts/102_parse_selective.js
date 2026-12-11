@@ -1,7 +1,7 @@
 import { MessagePacketType, Parser, ParserConfiguration, Printer } from '@deademx/dota2';
 
-import DemoFile from '@deademx/examples-common/data/DemoFile.js';
-import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
+import DemoFile from '@deademx/examples-common/demos/DemoFile.js';
+import DemoProvider from '@deademx/examples-common/demos/DemoProvider.js';
 
 (async () => {
     const reader = await DemoProvider.resolve(DemoFile.DOTA2_REPLAY_9036234584);

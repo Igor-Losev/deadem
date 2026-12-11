@@ -1,9 +1,9 @@
 import { InterceptorStage, MessagePacketType, Parser, ParserConfiguration, Printer } from '@deademx/cs2';
 
-import DemoFile from '@deademx/examples-common/data/DemoFile.js';
-import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
-import Formatter from '@deademx/examples-common/data/Formatter.js';
-import PlayerNames from '@deademx/examples-common/data/PlayerNames.js';
+import DemoFile from '@deademx/examples-common/demos/DemoFile.js';
+import DemoProvider from '@deademx/examples-common/demos/DemoProvider.js';
+import Formatter from '@deademx/examples-common/output/Formatter.js';
+import PlayerNames from '@deademx/examples-common/game/PlayerNames.js';
 
 const NO_PLAYER_SLOT = 65535;
 
@@ -29,10 +29,10 @@ const NO_PLAYER_SLOT = 65535;
         let attacker = 'world';
 
         if (death.attacker !== NO_PLAYER_SLOT) {
-            attacker = PlayerNames.getPlayerName(demo, death.attacker);
+            attacker = PlayerNames.getBySlot(demo, death.attacker);
         }
 
-        const victim = PlayerNames.getPlayerName(demo, death.userid);
+        const victim = PlayerNames.getBySlot(demo, death.userid);
 
         lines.push(`[${time}] ${attacker.padEnd(20)} → ${victim.padEnd(20)} ${death.weapon.padEnd(12)} ${death.distance.toFixed(1).padStart(6)}m${getFlags(death)}${getAssist(demo, death)}`);
     });
@@ -86,7 +86,7 @@ function getAssist(demo, death) {
         return '';
     }
 
-    const assist = ` + ${PlayerNames.getPlayerName(demo, death.assister)}`;
+    const assist = ` + ${PlayerNames.getBySlot(demo, death.assister)}`;
 
     if (death.assistedflash) {
         return `${assist} (flash)`;

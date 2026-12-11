@@ -1,8 +1,8 @@
 import { ConsoleCommandType, Cutter, CutterConfiguration, Logger } from '@deademx/dota2';
 
-import DemoFile from '@deademx/examples-common/data/DemoFile.js';
-import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
-import FileSystem from '@deademx/examples-common/data/FileSystem.js';
+import DemoFile from '@deademx/examples-common/demos/DemoFile.js';
+import DemoProvider from '@deademx/examples-common/demos/DemoProvider.js';
+import FileSystem from '@deademx/examples-common/core/FileSystem.js';
 
 // BLAST SLAM VIII (Aurora Gaming vs Team Spirit, Map 2): triple kill by Yatoro (Outworld Destroyer, hero index 6) at ticks 94552, 95038, 95058.
 const TICK_RATE = 30;
