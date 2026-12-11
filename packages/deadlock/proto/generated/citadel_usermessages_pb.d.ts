@@ -2992,6 +2992,21 @@ export enum CitadelMusicMsgType {
    * @generated from enum value: k_EMusicQueue_CorruptedItemShopAnnounce = 4;
    */
   k_EMusicQueue_CorruptedItemShopAnnounce = 4,
+
+  /**
+   * @generated from enum value: k_EMusicQueue_NyeCelebration = 5;
+   */
+  k_EMusicQueue_NyeCelebration = 5,
+
+  /**
+   * @generated from enum value: k_EMusicQueue_RejuvDrop6s = 6;
+   */
+  k_EMusicQueue_RejuvDrop6s = 6,
+
+  /**
+   * @generated from enum value: k_EMusicQueue_RejuvDrop5s = 7;
+   */
+  k_EMusicQueue_RejuvDrop5s = 7,
 }
 
 /**
