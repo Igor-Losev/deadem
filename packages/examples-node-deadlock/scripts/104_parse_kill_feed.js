@@ -3,9 +3,10 @@
 import { InterceptorStage, MessagePacketType, Parser, ParserConfiguration, Printer } from '@deademx/deadlock';
 
 import DemoFile from '@deademx/examples-common/data/DemoFile.js';
-import DeadlockGameObserver from '@deademx/examples-common/data/DeadlockGameObserver.js';
+import DeadlockGameClock from '@deademx/examples-common/data/DeadlockGameClock.js';
 
 import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
+import Formatter from '@deademx/examples-common/data/Formatter.js';
 
 (async () => {
     const reader = await DemoProvider.resolve(DemoFile.DEADLOCK_REPLAY_112633589);
@@ -16,40 +17,16 @@ import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
     }));
     const printer = new Printer(parser);
 
-    const gameObserver = new DeadlockGameObserver(parser, Infinity);
-
     parser.registerPostInterceptor(InterceptorStage.MESSAGE_PACKET, (demoPacket, messagePacket) => {
         if (!messagePacket.is(MessagePacketType.CITADEL_USER_MESSAGE_HERO_KILLED)) {
             return;
         }
 
-        gameObserver.forceUpdate();
-
         const demo = parser.getDemo();
 
-        let entityAttacker;
-
-        if (messagePacket.data.entindexAttacker === -1) {
-            entityAttacker = null;
-        } else {
-            entityAttacker = getEntity(demo, messagePacket.data.entindexAttacker);
-        }
-
-        let entityScorer;
-
-        if (messagePacket.data.entindexScorer === -1) {
-            entityScorer = null;
-        } else {
-            entityScorer = getEntity(demo, messagePacket.data.entindexScorer);
-        }
-
-        let entityVictim;
-
-        if (messagePacket.data.entindexVictim === -1) {
-            entityVictim = null;
-        } else {
-            entityVictim = getEntity(demo, messagePacket.data.entindexVictim);
-        }
+        const entityAttacker = demo.getEntity(messagePacket.data.entindexAttacker);
+        const entityScorer = demo.getEntity(messagePacket.data.entindexScorer);
+        const entityVictim = demo.getEntity(messagePacket.data.entindexVictim);
 
         if (entityAttacker === null && entityScorer === null) {
             console.warn('Unhandled case: entityAttacker is null and entityScorer is null. Skipping');
@@ -65,7 +42,7 @@ import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
 
         const entityKiller = entityScorer || entityAttacker;
 
-        console.log(`${gameObserver.getGameClockFormatted()}: ${getEntityLog(demo, entityKiller)} -> ${getEntityLog(demo, entityVictim)}`);
+        console.log(`${Formatter.formatTime(DeadlockGameClock.getSeconds(demo))}: ${getEntityLog(demo, entityKiller)} -> ${getEntityLog(demo, entityVictim)}`);
 
         messagePacket.data.entindexAssisters.forEach((assistIndex) => {
             const entity = demo.getEntity(assistIndex);
@@ -79,21 +56,6 @@ import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
 
     printer.printStats();
 })();
-
-/**
- * @param {Demo} demo
- * @param {number} entityIndex
- * @returns {Entity|null}
- */
-function getEntity(demo, entityIndex) {
-    const entity = demo.getEntity(entityIndex);
-
-    if (entity === null) {
-        throw new Error(`Unable to get entity with index [ ${entityIndex} ]`);
-    }
-
-    return entity;
-}
 
 /**
  * @param {Demo} demo

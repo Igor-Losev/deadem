@@ -3,8 +3,9 @@
 import { InterceptorStage, Logger, MessagePacketType, Parser, ParserConfiguration, Printer } from '@deademx/deadlock';
 
 import DemoFile from '@deademx/examples-common/data/DemoFile.js';
-import DeadlockGameObserver from '@deademx/examples-common/data/DeadlockGameObserver.js';
+import DeadlockGameClock from '@deademx/examples-common/data/DeadlockGameClock.js';
 import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
+import Formatter from '@deademx/examples-common/data/Formatter.js';
 
 (async () => {
     const reader = await DemoProvider.resolve(DemoFile.DEADLOCK_REPLAY_112633589);
@@ -17,18 +18,15 @@ import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
     }), Logger.CONSOLE_WARN);
 
     const printer = new Printer(parser);
-    const gameObserver = new DeadlockGameObserver(parser, Infinity);
 
     parser.registerPostInterceptor(InterceptorStage.MESSAGE_PACKET, (demoPacket, messagePacket) => {
         if (!messagePacket.is(MessagePacketType.CITADEL_USER_MESSAGE_IMPORTANT_ABILITY_USED)) {
             return;
         }
 
-        gameObserver.forceUpdate();
-
         const caster = getCasterLog(parser.getDemo(), messagePacket.data.caster);
 
-        console.log(`[ ${gameObserver.getGameClockFormatted()} ] ${caster} | ${messagePacket.data.abilityName}`);
+        console.log(`[ ${Formatter.formatTime(DeadlockGameClock.getSeconds(parser.getDemo()))} ] ${caster} | ${messagePacket.data.abilityName}`);
     });
 
     await parser.parse(reader);

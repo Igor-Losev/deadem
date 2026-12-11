@@ -3,9 +3,10 @@
 import { InterceptorStage, MessagePacketType, Parser, ParserConfiguration, Printer } from '@deademx/deadlock';
 
 import DemoFile from '@deademx/examples-common/data/DemoFile.js';
-import DeadlockGameObserver from '@deademx/examples-common/data/DeadlockGameObserver.js';
+import DeadlockGameClock from '@deademx/examples-common/data/DeadlockGameClock.js';
 
 import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
+import Formatter from '@deademx/examples-common/data/Formatter.js';
 
 (async () => {
     const reader = await DemoProvider.resolve(DemoFile.DEADLOCK_REPLAY_112633589);
@@ -29,8 +30,6 @@ import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
 
     const printer = new Printer(parser);
 
-    const gameObserver = new DeadlockGameObserver(parser, Infinity);
-
     parser.registerPostInterceptor(InterceptorStage.MESSAGE_PACKET, (demoPacket, messagePacket) => {
         const isBossMidSpawned = messagePacket.is(MessagePacketType.CITADEL_USER_MESSAGE_MID_BOSS_SPAWNED);
         const isBossKilled = messagePacket.is(MessagePacketType.CITADEL_USER_MESSAGE_BOSS_KILLED);
@@ -39,15 +38,13 @@ import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
             return;
         }
 
-        gameObserver.forceUpdate();
-
         if (isBossMidSpawned) {
-            console.log(`[ ${gameObserver.getGameClockFormatted()} ]: Mid Boss Spawned`);
+            console.log(`[ ${Formatter.formatTime(DeadlockGameClock.getSeconds(parser.getDemo()))} ]: Mid Boss Spawned`);
         } else {
             const entity = getEntity(parser.getDemo(), messagePacket.data.entityKilled);
 
             if (entity.getField('m_iTeamNum') === 4) {
-                console.log(`[ ${gameObserver.getGameClockFormatted()} ]: Mid Boss Killed`);
+                console.log(`[ ${Formatter.formatTime(DeadlockGameClock.getSeconds(parser.getDemo()))} ]: Mid Boss Killed`);
             }
         }
     });
