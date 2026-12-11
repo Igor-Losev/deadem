@@ -100,8 +100,6 @@ class LegacyGameEventKeyType {
     }
 
     /**
-     * Valve's `player_controller` key type. The wire value is a player slot.
-     *
      * @public
      * @static
      * @returns {LegacyGameEventKeyType<'PLAYER_SLOT'>}
