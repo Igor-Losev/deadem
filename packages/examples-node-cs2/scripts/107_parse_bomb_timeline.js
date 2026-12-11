@@ -1,10 +1,9 @@
-/** @import { CMsgPlayerInfo } from '@deademx/cs2/proto' */
-
-import { InterceptorStage, MessagePacketType, Parser, ParserConfiguration, Printer, StringTableType } from '@deademx/cs2';
+import { InterceptorStage, MessagePacketType, Parser, ParserConfiguration, Printer } from '@deademx/cs2';
 
 import DemoFile from '@deademx/examples-common/data/DemoFile.js';
-
 import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
+import Formatter from '@deademx/examples-common/data/Formatter.js';
+import PlayerNames from '@deademx/examples-common/data/PlayerNames.js';
 
 const BOMB_EVENTS = new Set([ 'bomb_pickup', 'bomb_dropped', 'bomb_planted', 'bomb_defused', 'bomb_exploded' ]);
 
@@ -20,9 +19,7 @@ const BOMB_EVENTS = new Set([ 'bomb_pickup', 'bomb_dropped', 'bomb_planted', 'bo
     }));
 
     const counts = new Map();
-
-    /** @type {Array<{ name: string, bomb: BombEventValues }>} */
-    let pending = [ ];
+    const lines = [ ];
 
     parser.registerPostInterceptor(InterceptorStage.LEGACY_GAME_EVENT, (demoPacket, messagePacket, event) => {
         const name = event.descriptor.name;
@@ -33,92 +30,67 @@ const BOMB_EVENTS = new Set([ 'bomb_pickup', 'bomb_dropped', 'bomb_planted', 'bo
 
         counts.set(name, (counts.get(name) || 0) + 1);
 
-        pending.push({ name, bomb: /** @type {BombEventValues} */ (event.values) });
-    });
+        const bomb = event.values;
+        const demo = parser.getDemo();
 
-    parser.registerPostInterceptor(InterceptorStage.DEMO_PACKET, () => {
-        for (const { name, bomb } of pending) {
-            let line = `${name.padEnd(16)} ${getBombPlayerName(parser, bomb)}`;
+        const time = Formatter.formatTime(demoPacket.tick / demo.server.tickRate);
+        const player = getBombPlayerName(demo, bomb);
 
-            if (bomb.site !== undefined) {
-                line += ` site=${bomb.site}`;
-            }
+        let line = `[${time}] ${name.padEnd(16)} ${player}`;
 
-            console.log(line);
+        if (bomb.site !== undefined) {
+            line += ` site=${bomb.site}`;
         }
 
-        pending = [ ];
+        lines.push(line);
     });
 
     await parser.parse(reader);
     await parser.dispose();
+
+    const printer = new Printer(parser);
+
+    printer.printStats();
+
+    console.log('\n=== Bomb timeline ===');
+
+    for (const line of lines) {
+        console.log(line);
+    }
 
     console.log('\n=== Summary ===');
 
     for (const name of BOMB_EVENTS) {
         console.log(`  ${name.padEnd(16)} ${counts.get(name) || 0}`);
     }
-
-    const printer = new Printer(parser);
-
-    printer.printStats();
 })();
 
-/**
- * Bomb events name the player by slot, or only by pawn handle.
- *
- * @param {Parser} parser
- * @param {BombEventValues} bomb
- * @returns {string}
- */
-function getBombPlayerName(parser, bomb) {
+function getBombPlayerName(demo, bomb) {
     if (bomb.userid !== undefined) {
-        return getPlayerName(parser, bomb.userid);
+        return PlayerNames.getPlayerName(demo, bomb.userid);
     }
 
     if (bomb.userid_pawn !== undefined) {
-        return getPawnPlayerName(parser, bomb.userid_pawn);
+        return getPawnPlayerName(demo, bomb.userid_pawn);
     }
 
     return 'unknown';
 }
 
-/**
- * @param {Parser} parser
- * @param {number} pawnHandle
- * @returns {string}
- */
-function getPawnPlayerName(parser, pawnHandle) {
-    const demo = parser.getDemo();
+function getPawnPlayerName(demo, pawnHandle) {
+    const fallback = `pawn ${pawnHandle}`;
+
     const pawn = demo.getEntityByHandle(pawnHandle);
 
     if (pawn === null) {
-        return `pawn ${pawnHandle}`;
+        return fallback;
     }
 
-    const controller = demo.getEntityByHandle(/** @type {number} */ (pawn.getField('m_hController')));
+    const controller = demo.getEntityByHandle(pawn.getField('m_hOriginalController'));
 
     if (controller === null) {
-        return `pawn ${pawnHandle}`;
+        return fallback;
     }
 
     return controller.getField('m_iszPlayerName');
 }
-
-/**
- * Game events identify players by slot: the userinfo string table entry with the same id.
- *
- * @param {Parser} parser
- * @param {number} slot
- * @returns {string}
- */
-function getPlayerName(parser, slot) {
-    const userInfo = parser.getDemo().stringTableContainer.getByType(StringTableType.USER_INFO);
-    const player = /** @type {CMsgPlayerInfo|null} */ (userInfo?.getEntryById(slot)?.value ?? null);
-
-    return player?.name || `slot ${slot}`;
-}
-
-/**
- * @typedef {{ userid?: number, userid_pawn?: number, site?: number }} BombEventValues
- */

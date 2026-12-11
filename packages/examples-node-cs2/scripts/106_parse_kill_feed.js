@@ -1,10 +1,9 @@
-/** @import { CMsgPlayerInfo } from '@deademx/cs2/proto' */
-
-import { InterceptorStage, MessagePacketType, Parser, ParserConfiguration, Printer, StringTableType } from '@deademx/cs2';
+import { InterceptorStage, MessagePacketType, Parser, ParserConfiguration, Printer } from '@deademx/cs2';
 
 import DemoFile from '@deademx/examples-common/data/DemoFile.js';
-
 import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
+import Formatter from '@deademx/examples-common/data/Formatter.js';
+import PlayerNames from '@deademx/examples-common/data/PlayerNames.js';
 
 const NO_PLAYER_SLOT = 65535;
 
@@ -15,58 +14,27 @@ const NO_PLAYER_SLOT = 65535;
         messagePacketTypes: [ MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT ]
     }));
 
+    const lines = [ ];
+
     parser.registerPostInterceptor(InterceptorStage.LEGACY_GAME_EVENT, (demoPacket, messagePacket, event) => {
         if (event.descriptor.name !== 'player_death') {
             return;
         }
 
-        const death = /** @type {PlayerDeathValues} */ (event.values);
+        const death = event.values;
+        const demo = parser.getDemo();
 
-        let attackerName = 'world';
+        const time = Formatter.formatTime(demoPacket.tick / demo.server.tickRate);
+
+        let attacker = 'world';
 
         if (death.attacker !== NO_PLAYER_SLOT) {
-            attackerName = getPlayerName(parser, death.attacker);
+            attacker = PlayerNames.getPlayerName(demo, death.attacker);
         }
 
-        const victimName = getPlayerName(parser, death.userid);
+        const victim = PlayerNames.getPlayerName(demo, death.userid);
 
-        const flags = [ ];
-
-        if (death.headshot) {
-            flags.push('HS');
-        }
-
-        if (death.noscope) {
-            flags.push('NS');
-        }
-
-        if (death.attackerblind) {
-            flags.push('BLIND');
-        }
-
-        if (death.thrusmoke) {
-            flags.push('SMOKE');
-        }
-
-        if (death.penetrated > 0) {
-            flags.push(`WB×${death.penetrated}`);
-        }
-
-        let line = `${attackerName.padEnd(20)} → ${victimName.padEnd(20)} ${death.weapon.padEnd(12)} ${death.distance.toFixed(1).padStart(6)}m`;
-
-        if (flags.length > 0) {
-            line += ` [${flags.join(',')}]`;
-        }
-
-        if (death.assister !== NO_PLAYER_SLOT) {
-            line += ` + ${getPlayerName(parser, death.assister)}`;
-
-            if (death.assistedflash) {
-                line += ' (flash)';
-            }
-        }
-
-        console.log(line);
+        lines.push(`[${time}] ${attacker.padEnd(20)} → ${victim.padEnd(20)} ${death.weapon.padEnd(12)} ${death.distance.toFixed(1).padStart(6)}m${getFlags(death)}${getAssist(demo, death)}`);
     });
 
     await parser.parse(reader);
@@ -75,34 +43,54 @@ const NO_PLAYER_SLOT = 65535;
     const printer = new Printer(parser);
 
     printer.printStats();
+
+    console.log('\n=== Kill feed ===');
+
+    for (const line of lines) {
+        console.log(line);
+    }
 })();
 
-/**
- * Game events identify players by slot: the userinfo string table entry with the same id.
- *
- * @param {Parser} parser
- * @param {number} slot
- * @returns {string}
- */
-function getPlayerName(parser, slot) {
-    const userInfo = parser.getDemo().stringTableContainer.getByType(StringTableType.USER_INFO);
-    const player = /** @type {CMsgPlayerInfo|null} */ (userInfo?.getEntryById(slot)?.value ?? null);
+function getFlags(death) {
+    const flags = [ ];
 
-    return player?.name || `slot ${slot}`;
+    if (death.headshot) {
+        flags.push('HS');
+    }
+
+    if (death.noscope) {
+        flags.push('NS');
+    }
+
+    if (death.attackerblind) {
+        flags.push('BLIND');
+    }
+
+    if (death.thrusmoke) {
+        flags.push('SMOKE');
+    }
+
+    if (death.penetrated > 0) {
+        flags.push(`WB×${death.penetrated}`);
+    }
+
+    if (flags.length === 0) {
+        return '';
+    }
+
+    return ` [${flags.join(',')}]`;
 }
 
-/**
- * @typedef {{
- *     attacker: number,
- *     userid: number,
- *     assister: number,
- *     weapon: string,
- *     distance: number,
- *     penetrated: number,
- *     headshot: boolean,
- *     noscope: boolean,
- *     attackerblind: boolean,
- *     thrusmoke: boolean,
- *     assistedflash: boolean
- * }} PlayerDeathValues
- */
+function getAssist(demo, death) {
+    if (death.assister === NO_PLAYER_SLOT) {
+        return '';
+    }
+
+    const assist = ` + ${PlayerNames.getPlayerName(demo, death.assister)}`;
+
+    if (death.assistedflash) {
+        return `${assist} (flash)`;
+    }
+
+    return assist;
+}

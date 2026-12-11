@@ -1,10 +1,9 @@
-/** @import { CCSUsrMsg_EndOfMatchAllPlayersData, CMsgPlayerInfo } from '@deademx/cs2/proto' */
-
-import { InterceptorStage, MessagePacketType, Parser, ParserConfiguration, Printer, StringTableType } from '@deademx/cs2';
+import { InterceptorStage, MessagePacketType, Parser, ParserConfiguration, Printer } from '@deademx/cs2';
 
 import DemoFile from '@deademx/examples-common/data/DemoFile.js';
-
 import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
+import PlayerNames from '@deademx/examples-common/data/PlayerNames.js';
+import TablePrinter from '@deademx/examples-common/data/TablePrinter.js';
 
 const NO_PLAYER_SLOT = 65535;
 
@@ -12,33 +11,21 @@ const NO_PLAYER_SLOT = 65535;
     const reader = await DemoProvider.resolve(DemoFile.CS2_REPLAY_20261006_FALCONS_VS_NATUS_VINCERE_M1_INFERNO);
 
     const parser = new Parser(new ParserConfiguration({
-        messagePacketTypes: [
-            MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT,
-            MessagePacketType.CS_UM_END_OF_MATCH_ALL_PLAYERS_DATA
-        ]
+        messagePacketTypes: [ MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT ]
     }));
 
-    /** @type {Map<number, PlayerStats>} */
-    const stats = new Map();
-
-    /** @type {CCSUsrMsg_EndOfMatchAllPlayersData|null} */
-    let matchEnd = null;
-
-    parser.registerPostInterceptor(InterceptorStage.MESSAGE_PACKET, (demoPacket, messagePacket) => {
-        if (messagePacket.is(MessagePacketType.CS_UM_END_OF_MATCH_ALL_PLAYERS_DATA)) {
-            matchEnd = messagePacket.data;
-        }
-    });
+    const statsBySlot = new Map();
 
     parser.registerPostInterceptor(InterceptorStage.LEGACY_GAME_EVENT, (demoPacket, messagePacket, event) => {
         if (event.descriptor.name !== 'player_death') {
             return;
         }
 
-        const death = /** @type {PlayerDeathValues} */ (event.values);
+        const death = event.values;
+        const demo = parser.getDemo();
 
         if (death.attacker !== NO_PLAYER_SLOT && death.attacker !== death.userid) {
-            const attacker = getStats(stats, parser, death.attacker);
+            const attacker = getStats(statsBySlot, demo, death.attacker);
 
             attacker.kills += 1;
 
@@ -47,85 +34,63 @@ const NO_PLAYER_SLOT = 65535;
             }
         }
 
-        getStats(stats, parser, death.userid).deaths += 1;
+        getStats(statsBySlot, demo, death.userid).deaths += 1;
 
         if (death.assister !== NO_PLAYER_SLOT) {
-            getStats(stats, parser, death.assister).assists += 1;
+            getStats(statsBySlot, demo, death.assister).assists += 1;
         }
     });
 
     await parser.parse(reader);
     await parser.dispose();
 
-    const ranked = [ ...stats.values() ]
-        .filter(row => row.kills > 0 || row.deaths > 0)
-        .sort((a, b) => b.kills - a.kills || a.slot - b.slot);
-
-    console.log('\n=== Scoreboard ===');
-    console.log(`${'Player'.padEnd(20)} ${'K'.padStart(4)} ${'D'.padStart(4)} ${'A'.padStart(4)} ${'HS%'.padStart(5)} ${'K/D'.padStart(6)}`);
-
-    for (const row of ranked) {
-        let headshotPct = '—';
-
-        if (row.kills > 0) {
-            headshotPct = `${Math.round(100 * row.headshots / row.kills)}%`;
-        }
-
-        let kd;
-
-        if (row.deaths > 0) {
-            kd = (row.kills / row.deaths).toFixed(2);
-        } else {
-            kd = row.kills.toFixed(2);
-        }
-
-        console.log(`${row.name.padEnd(20)} ${String(row.kills).padStart(4)} ${String(row.deaths).padStart(4)} ${String(row.assists).padStart(4)} ${headshotPct.padStart(5)} ${kd.padStart(6)}`);
-    }
-
-    if (matchEnd !== null && Array.isArray(matchEnd.allplayerdata)) {
-        console.log('\n=== Match-end accolades ===');
-
-        for (const player of matchEnd.allplayerdata) {
-            if (player.nomination !== null && player.nomination !== undefined) {
-                console.log(`  ${player.name.padEnd(20)} accolade=${player.nomination.eaccolade} value=${player.nomination.value} position=${player.nomination.position}`);
-            }
-        }
-    }
-
     const printer = new Printer(parser);
 
     printer.printStats();
+
+    printScoreboard(statsBySlot);
 })();
 
-/**
- * @param {Map<number, PlayerStats>} stats
- * @param {Parser} parser
- * @param {number} slot
- * @returns {PlayerStats}
- */
-function getStats(stats, parser, slot) {
-    if (!stats.has(slot)) {
-        stats.set(slot, { slot, name: getPlayerName(parser, slot), kills: 0, deaths: 0, assists: 0, headshots: 0 });
+function printScoreboard(statsBySlot) {
+    const ranked = [ ...statsBySlot.values() ]
+        .filter(stats => stats.kills > 0 || stats.deaths > 0)
+        .sort((a, b) => b.kills - a.kills || a.slot - b.slot);
+
+    const table = new TablePrinter([ 'Player', 'K', 'D', 'A', 'HS%', 'K/D' ]);
+
+    for (const stats of ranked) {
+        table.addRow([ stats.name, stats.kills, stats.deaths, stats.assists, getHeadshotPercent(stats), getKillDeathRatio(stats) ]);
     }
 
-    return /** @type {PlayerStats} */ (stats.get(slot));
+    console.log('\n=== Scoreboard ===');
+
+    table.print();
 }
 
-/**
- * Game events identify players by slot: the userinfo string table entry with the same id.
- *
- * @param {Parser} parser
- * @param {number} slot
- * @returns {string}
- */
-function getPlayerName(parser, slot) {
-    const userInfo = parser.getDemo().stringTableContainer.getByType(StringTableType.USER_INFO);
-    const player = /** @type {CMsgPlayerInfo|null} */ (userInfo?.getEntryById(slot)?.value ?? null);
+function getHeadshotPercent(stats) {
+    if (stats.kills === 0) {
+        return '—';
+    }
 
-    return player?.name || `slot ${slot}`;
+    return `${Math.round(100 * stats.headshots / stats.kills)}%`;
 }
 
-/**
- * @typedef {{ attacker: number, userid: number, assister: number, headshot: boolean }} PlayerDeathValues
- * @typedef {{ slot: number, name: string, kills: number, deaths: number, assists: number, headshots: number }} PlayerStats
- */
+function getKillDeathRatio(stats) {
+    if (stats.deaths === 0) {
+        return stats.kills.toFixed(2);
+    }
+
+    return (stats.kills / stats.deaths).toFixed(2);
+}
+
+function getStats(statsBySlot, demo, slot) {
+    let stats = statsBySlot.get(slot) || null;
+
+    if (stats === null) {
+        stats = { slot, name: PlayerNames.getPlayerName(demo, slot), kills: 0, deaths: 0, assists: 0, headshots: 0 };
+
+        statsBySlot.set(slot, stats);
+    }
+
+    return stats;
+}
