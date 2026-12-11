@@ -1,7 +1,7 @@
 /** @import { Demo } from '@deademx/engine' */
 
 const GAME_RULES_CLASS_NAME = 'CCitadelGameRulesProxy';
-const GAME_STATE_POST_GAME = 6;
+const GAME_STATE_IN_PROGRESS = 7;
 
 class DeadlockGameClock {
     /**
@@ -19,7 +19,7 @@ class DeadlockGameClock {
 
         const clockAtUpdate = /** @type {number} */ (gameRules.getField('m_pGameRules.m_flMatchClockAtLastUpdate'));
 
-        if (gameRules.getField('m_pGameRules.m_bGamePaused') || gameRules.getField('m_pGameRules.m_eGameState') === GAME_STATE_POST_GAME) {
+        if (gameRules.getField('m_pGameRules.m_bGamePaused') || gameRules.getField('m_pGameRules.m_eGameState') !== GAME_STATE_IN_PROGRESS) {
             return Math.max(clockAtUpdate, 0);
         }
 
