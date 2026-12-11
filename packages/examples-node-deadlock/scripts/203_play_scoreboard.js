@@ -3,6 +3,7 @@ import { Player } from '@deademx/deadlock';
 import DemoFile from '@deademx/examples-common/data/DemoFile.js';
 
 import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
+import TablePrinter from '@deademx/examples-common/data/TablePrinter.js';
 
 const TEAM_SPECTATOR = 1;
 
@@ -31,18 +32,13 @@ const TEAM_SPECTATOR = 1;
 
     await player.dispose();
 
-    console.log('\n--- Scoreboard ---\n');
-
-    let currentTeam = null;
+    const table = new TablePrinter([ 'Player', 'Team', 'Hero damage' ]);
 
     for (const entry of scoreboard) {
-        if (entry.team !== currentTeam) {
-            currentTeam = entry.team;
-
-            console.log(`\nTeam ${currentTeam}:`);
-            console.log('-'.repeat(40));
-        }
-
-        console.log(`${entry.name.padEnd(20)} Hero Damage: ${entry.heroDamage}`);
+        table.addRow([ entry.name, entry.team, entry.heroDamage ]);
     }
+
+    console.log('\n=== Scoreboard ===');
+
+    table.print();
 })();

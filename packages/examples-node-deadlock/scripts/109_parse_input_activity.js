@@ -6,6 +6,8 @@ import { InterceptorStage, MessagePacketType, Parser, ParserConfiguration, Print
 import DemoFile from '@deademx/examples-common/data/DemoFile.js';
 
 import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
+import Formatter from '@deademx/examples-common/data/Formatter.js';
+import TablePrinter from '@deademx/examples-common/data/TablePrinter.js';
 
 const CONTROLLER_FIELDS = [ 'm_hController', 'm_hDefaultController' ];
 
@@ -83,16 +85,19 @@ const CONTROLLER_FIELDS = [ 'm_hController', 'm_hDefaultController' ];
 
     await parser.dispose();
 
-    console.log(`\n=== Input sent by each player across ${format(commands)} user commands (server runs at ${format(tickRate)} ticks/s) ===`);
-    console.log(`${'Player'.padEnd(18)} ${'Commands'.padStart(11)} ${'Input time (min)'.padStart(16)} ${'Aim travel (deg)'.padStart(16)} ${'Camera travel'.padStart(14)} ${'Aiming at enemy'.padStart(15)} ${'Most aimed at'.padStart(16)}`);
+    console.log(`\n=== Input sent by each player across ${Formatter.formatNumber(commands)} user commands (server runs at ${Formatter.formatNumber(tickRate)} ticks/s) ===`);
+
+    const table = new TablePrinter([ 'Player', 'Commands', 'Input time (min)', 'Aim travel (deg)', 'Camera travel', 'Aiming at enemy', 'Most aimed at' ]);
 
     for (const row of [ ...rows.values() ].sort((a, b) => b.commands - a.commands)) {
         const name = row.name === null ? `slot ${row.slot}` : row.name;
         const minutes = (row.tickLast - row.tickFirst) / tickRate / 60;
-        const aiming = `${format(100 * row.targeted / row.commands, 1)}%`;
+        const aiming = `${Formatter.formatNumber(100 * row.targeted / row.commands, 1)}%`;
 
-        console.log(`${name.padEnd(18)} ${format(row.commands).padStart(11)} ${format(minutes, 1).padStart(16)} ${format(row.aimPath).padStart(16)} ${format(row.cameraPath).padStart(14)} ${aiming.padStart(15)} ${getTopTarget(row.targets, names).padStart(16)}`);
+        table.addRow([ name, Formatter.formatNumber(row.commands), Formatter.formatNumber(minutes, 1), Formatter.formatNumber(row.aimPath), Formatter.formatNumber(row.cameraPath), aiming, getTopTarget(row.targets, names) ]);
     }
+
+    table.print();
 
     const printer = new Printer(parser);
 
@@ -187,13 +192,4 @@ function getTopTarget(targets, names) {
  */
 function wrapDegrees(degrees) {
     return degrees - 360 * Math.round(degrees / 360);
-}
-
-/**
- * @param {number} value
- * @param {number} [digits=0]
- * @returns {string}
- */
-function format(value, digits = 0) {
-    return value.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
