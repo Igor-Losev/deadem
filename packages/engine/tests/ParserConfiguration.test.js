@@ -38,4 +38,18 @@ describe('ParserConfiguration', () => {
         expect(configuration.getIsMessagePacketTypeAllowed(MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT_LIST.id)).toBe(false);
         expect(configuration.getIsMessagePacketTypeAllowed(MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT.id)).toBe(false);
     });
+
+    test('It should include user command keyframes when user commands are allowlisted', () => {
+        const configuration = new ParserConfiguration({
+            messagePacketTypes: [ MessagePacketType.SVC_USER_COMMANDS ]
+        });
+
+        expect(configuration.getIsMessagePacketTypeAllowed(MessagePacketType.SVC_USER_COMMAND_KEYFRAME.id)).toBe(true);
+    });
+
+    test('It should reject excluding user command keyframes while user commands are allowed', () => {
+        expect(() => new ParserConfiguration({
+            messagePacketTypesExclude: [ MessagePacketType.SVC_USER_COMMAND_KEYFRAME ]
+        })).toThrow('requires MessagePacketType.SVC_USER_COMMAND_KEYFRAME');
+    });
 });

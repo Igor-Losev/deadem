@@ -72,6 +72,11 @@ class ParserConfiguration extends StreamConfiguration {
                 !this._messagePacketFilter(MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT.id) || this._messagePacketFilter(MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT_LIST.id),
                 'MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT requires MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT_LIST to be enabled by options.messagePacketTypes/options.messagePacketTypesExclude'
             );
+
+            Assert.isTrue(
+                !this._messagePacketFilter(MessagePacketType.SVC_USER_COMMANDS.id) || this._messagePacketFilter(MessagePacketType.SVC_USER_COMMAND_KEYFRAME.id),
+                'MessagePacketType.SVC_USER_COMMANDS requires MessagePacketType.SVC_USER_COMMAND_KEYFRAME to be enabled by options.messagePacketTypes/options.messagePacketTypesExclude'
+            );
         }
     }
 
@@ -160,6 +165,10 @@ function buildMessagePacketFilter(include, exclude) {
 
         if (allowed.has(MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT.id)) {
             allowed.add(MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT_LIST.id);
+        }
+
+        if (allowed.has(MessagePacketType.SVC_USER_COMMANDS.id)) {
+            allowed.add(MessagePacketType.SVC_USER_COMMAND_KEYFRAME.id);
         }
 
         return (id) => allowed.has(id);
