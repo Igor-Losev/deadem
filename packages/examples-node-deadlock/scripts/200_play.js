@@ -7,7 +7,7 @@ const PLAYBACK_DURATION_MS = 1000;
 const PLAYBACK_SPEED = 16;
 
 (async () => {
-    const reader = await DemoProvider.resolve(DemoFile.DEADLOCK_REPLAY_112633589);
+    const reader = await DemoProvider.resolve(DemoFile.DEADLOCK_REPLAY_147726071);
     const player = new Player(ParserConfiguration.DEFAULT, Logger.CONSOLE_WARN);
 
     const printTick = () => {

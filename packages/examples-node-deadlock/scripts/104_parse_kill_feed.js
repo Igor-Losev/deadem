@@ -1,21 +1,21 @@
-/** @import { Demo, Entity } from '@deademx/deadlock' */
-
 import { InterceptorStage, MessagePacketType, Parser, ParserConfiguration, Printer } from '@deademx/deadlock';
 
-import DemoFile from '@deademx/examples-common/data/DemoFile.js';
 import DeadlockGameClock from '@deademx/examples-common/data/DeadlockGameClock.js';
-
+import DemoFile from '@deademx/examples-common/data/DemoFile.js';
 import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
 import Formatter from '@deademx/examples-common/data/Formatter.js';
+import PlayerNames from '@deademx/examples-common/data/PlayerNames.js';
+import TablePrinter from '@deademx/examples-common/data/TablePrinter.js';
 
 (async () => {
-    const reader = await DemoProvider.resolve(DemoFile.DEADLOCK_REPLAY_112633589);
+    const reader = await DemoProvider.resolve(DemoFile.DEADLOCK_REPLAY_147726071);
 
     const parser = new Parser(new ParserConfiguration({
         messagePacketTypes: [ MessagePacketType.CITADEL_USER_MESSAGE_HERO_KILLED, MessagePacketType.SVC_PACKET_ENTITIES ],
         entityClasses: [ 'CCitadelGameRulesProxy', 'CCitadelPlayerController', 'CCitadelPlayerPawn' ]
     }));
-    const printer = new Printer(parser);
+
+    const table = new TablePrinter([ 'Time', 'Killer', 'Victim', 'Souls', 'Assists' ]);
 
     parser.registerPostInterceptor(InterceptorStage.MESSAGE_PACKET, (demoPacket, messagePacket) => {
         if (!messagePacket.is(MessagePacketType.CITADEL_USER_MESSAGE_HERO_KILLED)) {
@@ -23,81 +23,25 @@ import Formatter from '@deademx/examples-common/data/Formatter.js';
         }
 
         const demo = parser.getDemo();
+        const kill = messagePacket.data;
 
-        const entityAttacker = demo.getEntity(messagePacket.data.entindexAttacker);
-        const entityScorer = demo.getEntity(messagePacket.data.entindexScorer);
-        const entityVictim = demo.getEntity(messagePacket.data.entindexVictim);
+        const time = Formatter.formatTime(DeadlockGameClock.getSeconds(demo));
+        const assists = kill.entindexAssisters.map(index => PlayerNames.getPlayerNameByPawn(demo, demo.getEntity(index))).join(', ');
 
-        if (entityAttacker === null && entityScorer === null) {
-            console.warn('Unhandled case: entityAttacker is null and entityScorer is null. Skipping');
+        const killer = PlayerNames.getPlayerNameByPawn(demo, demo.getEntity(kill.entindexScorer));
+        const victim = PlayerNames.getPlayerNameByPawn(demo, demo.getEntity(kill.entindexVictim));
 
-            return;
-        }
-
-        if (entityVictim === null) {
-            console.warn('Unhandled case: entityVictim is null. Skipping');
-
-            return;
-        }
-
-        const entityKiller = entityScorer || entityAttacker;
-
-        console.log(`${Formatter.formatTime(DeadlockGameClock.getSeconds(demo))}: ${getEntityLog(demo, entityKiller)} -> ${getEntityLog(demo, entityVictim)}`);
-
-        messagePacket.data.entindexAssisters.forEach((assistIndex) => {
-            const entity = demo.getEntity(assistIndex);
-
-            console.log(`└──── Assist ${getEntityLog(demo, entity)}`);
-        });
+        table.addRow([ time, killer, victim, Formatter.formatNumber(kill.killfeedGold), assists ]);
     });
 
     await parser.parse(reader);
     await parser.dispose();
 
+    const printer = new Printer(parser);
+
     printer.printStats();
+
+    console.log('\n=== Kill feed ===');
+
+    table.print();
 })();
-
-/**
- * @param {Demo} demo
- * @param {Entity} entity
- * @returns {Entity|null}
- */
-function getEntityOwner(demo, entity) {
-    const ownerEntityHandle = /** @type {number} */ (entity.getField('m_hOwnerEntity'));
-    const ownerEntity = demo.getEntityByHandle(ownerEntityHandle);
-
-    if (ownerEntity === null) {
-        throw new Error(`Unable to get owner entity by handle [ ${ownerEntityHandle} ]`);
-    }
-
-    return ownerEntity;
-}
-
-/**
- * @param {Demo} demo
- * @param {Entity} entity
- * @returns {string}
- */
-function getEntityLog(demo, entity) {
-    let log;
-
-    switch (entity.class.name) {
-        case 'CCitadelPlayerPawn': {
-            const ownerEntity = getEntityOwner(demo, entity);
-
-            const team = ownerEntity.getField('m_iTeamNum');
-            const name = ownerEntity.getField('m_iszPlayerName');
-
-            log = `[ Team ${team} ] ${name}`;
-
-            break;
-        }
-        default: {
-            log = `[ Team ${entity.getField('m_iTeamNum')} ] [ ${entity.class.name} ]`;
-
-            break;
-        }
-    }
-
-    return log;
-}

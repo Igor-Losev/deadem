@@ -2,12 +2,11 @@ import { Player } from '@deademx/deadlock';
 
 import DemoFile from '@deademx/examples-common/data/DemoFile.js';
 import DeadlockGameClock from '@deademx/examples-common/data/DeadlockGameClock.js';
-
 import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
 import Formatter from '@deademx/examples-common/data/Formatter.js';
 
 (async () => {
-    const reader = await DemoProvider.resolve(DemoFile.DEADLOCK_REPLAY_112633589);
+    const reader = await DemoProvider.resolve(DemoFile.DEADLOCK_REPLAY_147726071);
 
     const player = new Player();
 

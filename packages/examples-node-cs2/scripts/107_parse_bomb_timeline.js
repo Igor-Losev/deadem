@@ -71,26 +71,8 @@ function getBombPlayerName(demo, bomb) {
     }
 
     if (bomb.userid_pawn !== undefined) {
-        return getPawnPlayerName(demo, bomb.userid_pawn);
+        return PlayerNames.getPlayerNameByPawn(demo, demo.getEntityByHandle(bomb.userid_pawn));
     }
 
     return 'unknown';
-}
-
-function getPawnPlayerName(demo, pawnHandle) {
-    const fallback = `pawn ${pawnHandle}`;
-
-    const pawn = demo.getEntityByHandle(pawnHandle);
-
-    if (pawn === null) {
-        return fallback;
-    }
-
-    const controller = demo.getEntityByHandle(pawn.getField('m_hOriginalController'));
-
-    if (controller === null) {
-        return fallback;
-    }
-
-    return controller.getField('m_iszPlayerName');
 }

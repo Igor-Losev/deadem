@@ -1,7 +1,6 @@
 import { ParserConfiguration, Player } from '@deademx/deadlock';
 
 import DemoFile from '@deademx/examples-common/data/DemoFile.js';
-
 import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
 
 const formatMB = (bytes) => (bytes / 1024 / 1024).toFixed(1);
@@ -15,7 +14,7 @@ const mem = () => {
 };
 
 (async () => {
-    const reader = await DemoProvider.resolve(DemoFile.DEADLOCK_REPLAY_112633589);
+    const reader = await DemoProvider.resolve(DemoFile.DEADLOCK_REPLAY_147726071);
 
     const player = new Player(ParserConfiguration.DEFAULT);
 

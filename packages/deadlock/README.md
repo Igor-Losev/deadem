@@ -119,20 +119,20 @@ Parser:
 - [`100_parse.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-deadlock/scripts/100_parse.js): parse a single replay.
 - [`101_parse_multiple.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-deadlock/scripts/101_parse_multiple.js): parse several replays, for example `--matches="36126255,36127043"`.
 - [`102_parse_selective.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-deadlock/scripts/102_parse_selective.js): parse with filters.
-- [`103_parse_chat.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-deadlock/scripts/103_parse_chat.js): chat messages and chat wheel events.
-- [`104_parse_kill_feed.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-deadlock/scripts/104_parse_kill_feed.js): the kill feed.
-- [`105_parse_ability_feed.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-deadlock/scripts/105_parse_ability_feed.js): ability usage.
-- [`106_parse_mid_boss_deaths.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-deadlock/scripts/106_parse_mid_boss_deaths.js): mid boss spawns and kills.
-- [`107_parse_tower_deaths.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-deadlock/scripts/107_parse_tower_deaths.js): tower destructions.
-- [`108_parse_entity_field_stats.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-deadlock/scripts/108_parse_entity_field_stats.js): the entity classes and fields that change most often.
-- [`109_parse_input_activity.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-deadlock/scripts/109_parse_input_activity.js): the user command fields that change most often.
+- [`103_parse_chat.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-deadlock/scripts/103_parse_chat.js): chat messages with the game time.
+- [`104_parse_kill_feed.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-deadlock/scripts/104_parse_kill_feed.js): the kill feed with souls and assists.
+- [`105_parse_important_abilities.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-deadlock/scripts/105_parse_important_abilities.js): important abilities used, with the game time.
+- [`106_parse_mid_boss_deaths.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-deadlock/scripts/106_parse_mid_boss_deaths.js): mid boss spawns and the player who killed it.
+- [`107_parse_objectives.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-deadlock/scripts/107_parse_objectives.js): guardians, walkers, shrines and the patron destroyed, by team and lane.
+- [`108_parse_net_worth.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-deadlock/scripts/108_parse_net_worth.js): team net worth every five minutes.
+- [`109_parse_input_activity.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-deadlock/scripts/109_parse_input_activity.js): player input while alive: view speed, movement and aiming at enemies.
 
 Player:
 
 - [`200_play.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-deadlock/scripts/200_play.js): load and play a replay.
 - [`201_play_game_time.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-deadlock/scripts/201_play_game_time.js): the game duration.
 - [`202_play_top_damage_dealer.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-deadlock/scripts/202_play_top_damage_dealer.js): the top damage dealer.
-- [`203_play_scoreboard.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-deadlock/scripts/203_play_scoreboard.js): the final scoreboard.
+- [`203_play_scoreboard.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-deadlock/scripts/203_play_scoreboard.js): the final scoreboard: kills, deaths, assists, souls and damage.
 
 HTTP broadcast:
 
