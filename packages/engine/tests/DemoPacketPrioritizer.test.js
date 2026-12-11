@@ -22,7 +22,6 @@ const MESSAGE_TYPES = {
     entities: MessagePacketType.SVC_PACKET_ENTITIES,
     event: MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT,
     eventList: MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT_LIST,
-    keyframe: MessagePacketType.SVC_USER_COMMAND_KEYFRAME,
     serverInfo: MessagePacketType.SVC_SERVER_INFO,
     spawnGroup: MessagePacketType.NET_SPAWN_GROUP_LOAD,
     tick: MessagePacketType.NET_TICK,
@@ -49,10 +48,6 @@ describe('DemoPacketPrioritizer', () => {
     test.each([
         [ 'keep game messages and user commands in record order', [ 'event', 'userCommands', 'entities' ], [ 'event', 'userCommands', 'entities' ] ],
         [ 'put NET_TICK first and keep the rest in record order', [ 'event#1', 'tick', 'entities', 'event#2' ], [ 'tick', 'event#1', 'entities', 'event#2' ] ],
-        [ 'move user commands recorded after entities right before them', [ 'event#1', 'entities', 'event#2', 'userCommands' ], [ 'event#1', 'userCommands', 'entities', 'event#2' ] ],
-        [ 'keep the order of moved user commands', [ 'entities', 'userCommands', 'keyframe' ], [ 'userCommands', 'keyframe', 'entities' ] ],
-        [ 'move user commands before the first entity update', [ 'entities#1', 'event', 'entities#2', 'userCommands' ], [ 'userCommands', 'entities#1', 'event', 'entities#2' ] ],
-        [ 'keep user commands in place without entity updates', [ 'event#1', 'userCommands', 'event#2' ], [ 'event#1', 'userCommands', 'event#2' ] ],
         [
             'put service messages after NET_TICK in record order',
             [ 'userCommands', 'updateTable', 'clearTables', 'createTable', 'tick', 'serverInfo', 'spawnGroup', 'eventList', 'entities' ],
@@ -62,7 +57,7 @@ describe('DemoPacketPrioritizer', () => {
         expect(prioritize(DemoPacketType.DEM_PACKET, names)).toEqual(expected);
     });
 
-    test('It should move user commands in a full packet', () => {
-        expect(prioritize(DemoPacketType.DEM_FULL_PACKET, [ 'tick', 'entities', 'userCommands' ])).toEqual([ 'tick', 'userCommands', 'entities' ]);
+    test('It should keep user commands after entities in a full packet', () => {
+        expect(prioritize(DemoPacketType.DEM_FULL_PACKET, [ 'tick', 'entities', 'userCommands' ])).toEqual([ 'tick', 'entities', 'userCommands' ]);
     });
 });

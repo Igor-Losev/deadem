@@ -55,8 +55,6 @@ class DemoPacketPrioritizer {
             return priorityB - priorityA;
         });
 
-        moveUserCommandsBeforeEntities(messagePackets);
-
         this._performanceTracker.end(PerformanceTrackerCategory.DEMO_PACKET_PRIORITIZER);
     }
 }
@@ -78,36 +76,6 @@ function getPacketPriority(type) {
             return 10;
         default:
             return 0;
-    }
-}
-
-/**
- * Full packets record user commands after the entity snapshot.
- * Without the move, entity updates would miss them after a seek.
- *
- * @param {DemoPacketHeavyData['messagePackets']} messagePackets
- */
-function moveUserCommandsBeforeEntities(messagePackets) {
-    let entitiesIndex = -1;
-
-    for (let i = 0; i < messagePackets.length; i++) {
-        const type = messagePackets[i].type;
-
-        if (entitiesIndex === -1) {
-            if (type === MessagePacketType.SVC_PACKET_ENTITIES) {
-                entitiesIndex = i;
-            }
-
-            continue;
-        }
-
-        if (type === MessagePacketType.SVC_USER_COMMANDS || type === MessagePacketType.SVC_USER_COMMAND_KEYFRAME) {
-            const [ userCommands ] = messagePackets.splice(i, 1);
-
-            messagePackets.splice(entitiesIndex, 0, userCommands);
-
-            entitiesIndex++;
-        }
     }
 }
 
