@@ -1,10 +1,14 @@
+/** @import { LegacyGameEventListMessage, LegacyGameEventMessage } from '../data/LegacyGameEvent.js' */
 /** @import MessagePacket from '../data/MessagePacket.js' */
+/** @import MessagePacketType from '../data/enums/MessagePacketType.js' */
 /** @import StringTableMutationEvent from '../data/tables/string/StringTableMutationEvent.js' */
 
 import Assert from '../core/Assert.js';
 import BitReader from '../core/BitReader.js';
 
 import Demo from '../data/Demo.js';
+import LegacyGameEvent from '../data/LegacyGameEvent.js';
+import LegacyGameEventDescriptor from '../data/LegacyGameEventDescriptor.js';
 import Server from '../data/Server.js';
 import UserCommand from '../data/UserCommand.js';
 import UserCommandEvent from '../data/UserCommandEvent.js';
@@ -14,6 +18,7 @@ import EntityMutationBatch from '../data/entity/EntityMutationBatch.js';
 import EntityMutationEvent from '../data/entity/EntityMutationEvent.js';
 
 import EntityOperation from '../data/enums/EntityOperation.js';
+import LegacyGameEventKeyType from '../data/enums/LegacyGameEventKeyType.js';
 
 import EntityMutationExtractor from '../extractors/EntityMutationExtractor.js';
 import EntityPayloadSizeExtractor from '../extractors/EntityPayloadSizeExtractor.js';
@@ -381,6 +386,46 @@ class DemoMessageHandler {
         }
 
         return events;
+    }
+
+    /**
+     * Handles a {@link MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT_LIST} (ID = 205).
+     *
+     * @public
+     * @param {MessagePacket} messagePacket
+     */
+    handleGeSource1LegacyGameEventList(messagePacket) {
+        const message = /** @type {LegacyGameEventListMessage} */ (messagePacket.data);
+        const descriptors = [ ];
+
+        for (const descriptor of message.descriptors) {
+            const keys = descriptor.keys.map(key => ({
+                name: key.name,
+                type: LegacyGameEventKeyType.getById(key.type)
+            }));
+
+            descriptors.push(new LegacyGameEventDescriptor(descriptor.eventid, descriptor.name, keys));
+        }
+
+        this._demo.setLegacyGameEventDescriptors(descriptors);
+    }
+
+    /**
+     * Handles a {@link MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT} (ID = 207).
+     *
+     * @public
+     * @param {MessagePacket} messagePacket
+     * @returns {LegacyGameEvent|null}
+     */
+    handleGeSource1LegacyGameEvent(messagePacket) {
+        const message = /** @type {LegacyGameEventMessage} */ (messagePacket.data);
+        const descriptor = this._demo.getLegacyGameEventDescriptor(message.eventid);
+
+        if (descriptor === null) {
+            return null;
+        }
+
+        return LegacyGameEvent.fromMessage(descriptor, message);
     }
 }
 

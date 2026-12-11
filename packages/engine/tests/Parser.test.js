@@ -234,5 +234,11 @@ describe('Parser', () => {
 
             expect(() => parser.registerPreInterceptor(InterceptorStage.USER_COMMAND, () => { })).toThrow('no pre phase');
         });
+
+        test('It should reject LEGACY_GAME_EVENT, which has no pre phase', () => {
+            const parser = createParser();
+
+            expect(() => parser.registerPreInterceptor(InterceptorStage.LEGACY_GAME_EVENT, () => { })).toThrow('no pre phase');
+        });
     });
 });

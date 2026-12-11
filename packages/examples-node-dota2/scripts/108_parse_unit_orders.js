@@ -1,19 +1,19 @@
-/** @import { Entity } from '@deademx/dota2' */
-
 import { InterceptorStage, MessagePacketType, Parser, ParserConfiguration, Printer } from '@deademx/dota2';
 
-import DemoFile from '@deademx/examples-common/data/DemoFile.js';
-
-import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
+import DemoFile from '@deademx/examples-common/demos/DemoFile.js';
+import DemoProvider from '@deademx/examples-common/demos/DemoProvider.js';
+import Formatter from '@deademx/examples-common/output/Formatter.js';
+import PlayerNames from '@deademx/examples-common/game/PlayerNames.js';
+import TablePrinter from '@deademx/examples-common/output/TablePrinter.js';
 
 const UINT32_SIGN_BIT = 2 ** 31;
 
 (async () => {
-    const reader = await DemoProvider.resolve(DemoFile.DOTA2_REPLAY_9036234584);
+    const reader = await DemoProvider.resolve(DemoFile.DOTA2_REPLAY_9107450956);
 
     const parser = new Parser(new ParserConfiguration({
         messagePacketTypes: [ MessagePacketType.DOTA_UM_SPECTATOR_PLAYER_UNIT_ORDERS, MessagePacketType.SVC_PACKET_ENTITIES ],
-        entityClasses: [ 'CDOTAPlayerController' ]
+        entityClasses: [ 'CDOTAPlayerController', 'CDOTA_PlayerResource' ]
     }));
 
     const rows = new Map();
@@ -30,7 +30,9 @@ const UINT32_SIGN_BIT = 2 ** 31;
         const row = getRow(rows, data.entindex);
 
         if (row.name === null) {
-            row.name = resolveName(parser.getDemo().getEntity(data.entindex));
+            const demo = parser.getDemo();
+
+            row.name = PlayerNames.getByPlayerId(demo, demo.getEntity(data.entindex).getField('m_nPlayerID'));
         }
 
         if (row.tickFirst === null) {
@@ -62,36 +64,32 @@ const UINT32_SIGN_BIT = 2 ** 31;
 
     await parser.dispose();
 
-    console.log(`\n=== Unit orders issued by each player across ${format(orders)} orders (server runs at ${format(tickRate)} ticks/s) ===`);
-    console.log(`${'Player'.padEnd(20)} ${'Orders'.padStart(9)} ${'Playtime'.padStart(10)} ${'Orders/min'.padStart(12)} ${'Queued'.padStart(8)} ${'Multi-unit'.padStart(12)} ${'Avg latency (ms)'.padStart(18)}`);
-
-    for (const row of [ ...rows.values() ].sort((a, b) => b.orders - a.orders)) {
-        const name = row.name === null ? `entity ${row.index}` : row.name;
-        const minutes = (row.tickLast - row.tickFirst) / tickRate / 60;
-
-        const playtime = `${format(minutes, 1)} min`;
-        const queued = `${format(100 * row.queued / row.orders, 2)}%`;
-        const multiUnit = `${format(100 * row.multiUnit / row.orders, 1)}%`;
-
-        console.log(`${name.padEnd(20)} ${format(row.orders).padStart(9)} ${playtime.padStart(10)} ${format(row.orders / minutes, 1).padStart(12)} ${queued.padStart(8)} ${multiUnit.padStart(12)} ${format(row.latency / row.latencySamples, 1).padStart(18)}`);
-    }
-
     const printer = new Printer(parser);
 
     printer.printStats();
+
+    console.log(`\n=== Unit orders issued by each player across ${Formatter.formatNumber(orders)} orders (server runs at ${Formatter.formatNumber(tickRate)} ticks/s) ===`);
+
+    const table = new TablePrinter([ 'Player', 'Orders', 'Playtime', 'Orders/min', 'Queued', 'Multi-unit', 'Avg latency (ms)' ]);
+
+    for (const row of [ ...rows.values() ].sort((a, b) => b.orders - a.orders)) {
+        const minutes = (row.tickLast - row.tickFirst) / tickRate / 60;
+
+        const playtime = `${Formatter.formatNumber(minutes, 1)} min`;
+        const queued = `${Formatter.formatNumber(100 * row.queued / row.orders, 2)}%`;
+        const multiUnit = `${Formatter.formatNumber(100 * row.multiUnit / row.orders, 1)}%`;
+
+        table.addRow([ row.name, Formatter.formatNumber(row.orders), playtime, Formatter.formatNumber(row.orders / minutes, 1), queued, multiUnit, Formatter.formatNumber(row.latency / row.latencySamples, 1) ]);
+    }
+
+    table.print();
 })();
 
-/**
- * @param {Map<number, Object>} rows
- * @param {number} index
- * @returns {Object}
- */
 function getRow(rows, index) {
     let row = rows.get(index);
 
     if (row === undefined) {
         row = {
-            index,
             name: null,
             orders: 0,
             queued: 0,
@@ -106,25 +104,4 @@ function getRow(rows, index) {
     }
 
     return row;
-}
-
-/**
- * @param {Entity|null} entity
- * @returns {string|null}
- */
-function resolveName(entity) {
-    if (entity === null) {
-        return null;
-    }
-
-    return entity.getField('m_iszPlayerName') ?? null;
-}
-
-/**
- * @param {number} value
- * @param {number} [digits=0]
- * @returns {string}
- */
-function format(value, digits = 0) {
-    return value.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }

@@ -1,10 +1,9 @@
-/** @import { Demo } from '@deademx/cs2' */
+import { InterceptorStage, MessagePacketType, Parser, ParserConfiguration, Printer } from '@deademx/cs2';
 
-import { InterceptorStage, MessagePacketType, Parser, ParserConfiguration, Printer, StringTableType } from '@deademx/cs2';
-
-import DemoFile from '@deademx/examples-common/data/DemoFile.js';
-
-import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
+import DemoFile from '@deademx/examples-common/demos/DemoFile.js';
+import DemoProvider from '@deademx/examples-common/demos/DemoProvider.js';
+import Formatter from '@deademx/examples-common/output/Formatter.js';
+import PlayerNames from '@deademx/examples-common/game/PlayerNames.js';
 
 const BOMB_EVENTS = new Set([ 'bomb_pickup', 'bomb_dropped', 'bomb_planted', 'bomb_defused', 'bomb_exploded' ]);
 
@@ -13,162 +12,67 @@ const BOMB_EVENTS = new Set([ 'bomb_pickup', 'bomb_dropped', 'bomb_planted', 'bo
 
     const parser = new Parser(new ParserConfiguration({
         messagePacketTypes: [
-            MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT_LIST,
             MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT,
             MessagePacketType.SVC_PACKET_ENTITIES
         ],
         entityClasses: [ 'CCSPlayerController', 'CCSPlayerPawn' ]
     }));
 
-    const descriptors = new Map();
-    const players = new Map();
     const counts = new Map();
+    const lines = [ ];
 
-    parser.registerPostInterceptor(InterceptorStage.DEMO_PACKET, (demoPacket) => {
-        if (players.size === 0 && !demoPacket.getIsInitial()) {
-            const userInfo = parser.getDemo().stringTableContainer.getByName(StringTableType.USER_INFO.name);
+    parser.registerPostInterceptor(InterceptorStage.LEGACY_GAME_EVENT, (demoPacket, messagePacket, event) => {
+        const name = event.descriptor.name;
 
-            for (const entry of userInfo.getEntries()) {
-                if (entry.value !== null && Number.isInteger(entry.value.userid)) {
-                    players.set(entry.value.userid, entry.value.name);
-                }
-            }
-        }
-    });
-
-    parser.registerPostInterceptor(InterceptorStage.MESSAGE_PACKET, (demoPacket, messagePacket) => {
-        if (messagePacket.is(MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT_LIST)) {
-            for (const descriptor of messagePacket.data.descriptors) {
-                descriptors.set(descriptor.eventid, descriptor);
-            }
-
+        if (!BOMB_EVENTS.has(name)) {
             return;
         }
 
-        if (!messagePacket.is(MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT)) {
-            return;
+        counts.set(name, (counts.get(name) || 0) + 1);
+
+        const bomb = event.values;
+        const demo = parser.getDemo();
+
+        const time = Formatter.formatTime(demoPacket.tick / demo.server.tickRate);
+        const player = getBombPlayerName(demo, bomb);
+
+        let line = `[${time}] ${name.padEnd(16)} ${player}`;
+
+        if (bomb.site !== undefined) {
+            line += ` site=${bomb.site}`;
         }
 
-        const descriptor = descriptors.get(messagePacket.data.eventid);
-
-        if (descriptor === undefined || !BOMB_EVENTS.has(descriptor.name)) {
-            return;
-        }
-
-        counts.set(descriptor.name, (counts.get(descriptor.name) || 0) + 1);
-
-        const event = zip(descriptor, messagePacket.data.keys);
-
-        let who;
-
-        if (event.userid !== undefined) {
-            who = getName(players, event.userid);
-        } else {
-            who = resolvePawn(parser.getDemo(), event.userid_pawn);
-        }
-
-        let site = '';
-
-        if (event.site !== undefined) {
-            site = ` site=${event.site}`;
-        }
-
-        console.log(`${descriptor.name.padEnd(16)} ${who}${site}`);
+        lines.push(line);
     });
 
     await parser.parse(reader);
     await parser.dispose();
+
+    const printer = new Printer(parser);
+
+    printer.printStats();
+
+    console.log('\n=== Bomb timeline ===');
+
+    for (const line of lines) {
+        console.log(line);
+    }
 
     console.log('\n=== Summary ===');
 
     for (const name of BOMB_EVENTS) {
         console.log(`  ${name.padEnd(16)} ${counts.get(name) || 0}`);
     }
-
-    const printer = new Printer(parser);
-
-    printer.printStats();
 })();
 
-/**
- * @param {object} descriptor
- * @param {Array<object>} keys
- * @returns {object}
- */
-function zip(descriptor, keys) {
-    const out = { };
-
-    for (let i = 0; i < descriptor.keys.length; i++) {
-        out[descriptor.keys[i].name] = valueOf(keys[i]);
+function getBombPlayerName(demo, bomb) {
+    if (bomb.userid !== undefined) {
+        return PlayerNames.getBySlot(demo, bomb.userid);
     }
 
-    return out;
-}
-
-/**
- * @param {object} key
- * @returns {*}
- */
-function valueOf(key) {
-    if (key === null || key === undefined) {
-        return null;
+    if (bomb.userid_pawn !== undefined) {
+        return PlayerNames.getByPawn(demo, demo.getEntityByHandle(bomb.userid_pawn));
     }
 
-    switch (key.type) {
-        case 1: return key.valString;
-        case 2: return key.valFloat;
-        case 3: return key.valLong;
-        case 4: return key.valShort;
-        case 5: return key.valByte;
-        case 6: return key.valBool;
-        case 7: return key.valUint64;
-        case 8: return key.valLong;
-        case 9: return key.valShort;
-        default: return null;
-    }
-}
-
-/**
- * @param {Map<number, string>} players
- * @param {number} userid
- * @returns {string}
- */
-function getName(players, userid) {
-    return players.get(userid) || `userid=${userid}`;
-}
-
-/**
- * @param {Demo} demo
- * @param {number} pawnHandle
- * @returns {string}
- */
-function resolvePawn(demo, pawnHandle) {
-    const pawn = demo.getEntityByHandle(getNetworkHandle(pawnHandle));
-
-    if (pawn === null) {
-        return `pawn=${pawnHandle}`;
-    }
-
-    const controllerHandle = /** @type {number} */ (pawn.getField('m_hController'));
-    const controller = demo.getEntityByHandle(controllerHandle);
-
-    if (controller === null) {
-        return `pawn=${pawnHandle}`;
-    }
-
-    return controller.getField('m_iszPlayerName');
-}
-
-/**
- * Game events carry the in-game handle: 15-bit index, 17-bit serial.
- * Entities are found by the network handle: 14-bit index, 10-bit serial.
- *
- * @param {number} handle
- * @returns {number}
- */
-function getNetworkHandle(handle) {
-    const index = handle & 0x3FFF;
-    const serial = (handle >>> 15) & 0x3FF;
-
-    return (serial << 14) | index;
+    return 'unknown';
 }

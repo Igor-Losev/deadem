@@ -1,13 +1,13 @@
 import { Logger, ParserConfiguration, PlaybackInterruptedError, Player } from '@deademx/deadlock';
 
-import DemoFile from '@deademx/examples-common/data/DemoFile.js';
-import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
+import DemoFile from '@deademx/examples-common/demos/DemoFile.js';
+import DemoProvider from '@deademx/examples-common/demos/DemoProvider.js';
 
 const PLAYBACK_DURATION_MS = 1000;
 const PLAYBACK_SPEED = 16;
 
 (async () => {
-    const reader = await DemoProvider.resolve(DemoFile.DEADLOCK_REPLAY_112633589);
+    const reader = await DemoProvider.resolve(DemoFile.DEADLOCK_REPLAY_147726071);
     const player = new Player(ParserConfiguration.DEFAULT, Logger.CONSOLE_WARN);
 
     const printTick = () => {

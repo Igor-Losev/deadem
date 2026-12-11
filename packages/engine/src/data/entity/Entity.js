@@ -21,6 +21,7 @@ const INITIAL_TYPED_ARRAY_SIZE = 8;
 const ENTITY_INDEX_BITS = 14;
 const ENTITY_INDEX_MAX = 1 << ENTITY_INDEX_BITS;
 const ENTITY_INDEX_MASK = ENTITY_INDEX_MAX - 1;
+const ENTITY_HANDLE_SERIAL_MASK = 0x3FF;
 
 class Entity {
     /**
@@ -42,7 +43,7 @@ class Entity {
         this._class = clazz;
 
         /** @private */
-        this._handle = ((serial << ENTITY_INDEX_BITS) | index) >>> 0;
+        this._handle = Entity.packHandle(index, serial);
 
         /** @private */
         this._active = true;
@@ -68,6 +69,17 @@ class Entity {
      */
     static get INDEX_MASK() {
         return ENTITY_INDEX_MASK;
+    }
+
+    /**
+     * @public
+     * @static
+     * @param {number} index
+     * @param {number} serial
+     * @returns {number}
+     */
+    static packHandle(index, serial) {
+        return (((serial & ENTITY_HANDLE_SERIAL_MASK) << ENTITY_INDEX_BITS) | index) >>> 0;
     }
 
     /**

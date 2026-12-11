@@ -1,103 +1,40 @@
-import { InterceptorStage, MessagePacketType, Parser, ParserConfiguration, Printer, StringTableType } from '@deademx/cs2';
+import { InterceptorStage, MessagePacketType, Parser, ParserConfiguration, Printer } from '@deademx/cs2';
 
-import DemoFile from '@deademx/examples-common/data/DemoFile.js';
+import DemoFile from '@deademx/examples-common/demos/DemoFile.js';
+import DemoProvider from '@deademx/examples-common/demos/DemoProvider.js';
+import Formatter from '@deademx/examples-common/output/Formatter.js';
+import PlayerNames from '@deademx/examples-common/game/PlayerNames.js';
 
-import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
+const NO_PLAYER_SLOT = 65535;
 
 (async () => {
     const reader = await DemoProvider.resolve(DemoFile.CS2_REPLAY_20261006_FALCONS_VS_NATUS_VINCERE_M1_INFERNO);
 
     const parser = new Parser(new ParserConfiguration({
-        messagePacketTypes: [
-            MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT_LIST,
-            MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT
-        ]
+        messagePacketTypes: [ MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT ]
     }));
 
-    const descriptors = new Map();
-    const players = new Map();
+    const lines = [ ];
 
-    parser.registerPostInterceptor(InterceptorStage.DEMO_PACKET, (demoPacket) => {
-        if (players.size === 0 && !demoPacket.getIsInitial()) {
-            const userInfo = parser.getDemo().stringTableContainer.getByName(StringTableType.USER_INFO.name);
-
-            for (const entry of userInfo.getEntries()) {
-                if (entry.value !== null && Number.isInteger(entry.value.userid)) {
-                    players.set(entry.value.userid, entry.value.name);
-                }
-            }
-        }
-    });
-
-    parser.registerPostInterceptor(InterceptorStage.MESSAGE_PACKET, (demoPacket, messagePacket) => {
-        if (messagePacket.is(MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT_LIST)) {
-            for (const descriptor of messagePacket.data.descriptors) {
-                descriptors.set(descriptor.eventid, descriptor);
-            }
-
+    parser.registerPostInterceptor(InterceptorStage.LEGACY_GAME_EVENT, (demoPacket, messagePacket, event) => {
+        if (event.descriptor.name !== 'player_death') {
             return;
         }
 
-        if (!messagePacket.is(MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT)) {
-            return;
+        const death = event.values;
+        const demo = parser.getDemo();
+
+        const time = Formatter.formatTime(demoPacket.tick / demo.server.tickRate);
+
+        let attacker = 'world';
+
+        if (death.attacker !== NO_PLAYER_SLOT) {
+            attacker = PlayerNames.getBySlot(demo, death.attacker);
         }
 
-        const descriptor = descriptors.get(messagePacket.data.eventid);
+        const victim = PlayerNames.getBySlot(demo, death.userid);
 
-        if (descriptor === undefined || descriptor.name !== 'player_death') {
-            return;
-        }
-
-        const event = zip(descriptor, messagePacket.data.keys);
-
-        const attacker = getName(players, event.attacker);
-        const victim = getName(players, event.userid);
-
-        let assister = null;
-
-        if (event.assister !== 65535) {
-            assister = getName(players, event.assister);
-        }
-
-        const flags = [ ];
-
-        if (event.headshot) {
-            flags.push('HS');
-        }
-
-        if (event.noscope) {
-            flags.push('NS');
-        }
-
-        if (event.attackerblind) {
-            flags.push('BLIND');
-        }
-
-        if (event.thrusmoke) {
-            flags.push('SMOKE');
-        }
-
-        if (event.penetrated > 0) {
-            flags.push(`WB×${event.penetrated}`);
-        }
-
-        let tag = '';
-
-        if (flags.length > 0) {
-            tag = ` [${flags.join(',')}]`;
-        }
-
-        let assist = '';
-
-        if (assister !== null) {
-            assist = ` + ${assister}`;
-
-            if (event.assistedflash) {
-                assist += ' (flash)';
-            }
-        }
-
-        console.log(`${attacker.padEnd(20)} → ${victim.padEnd(20)} ${event.weapon.padEnd(12)} ${event.distance.toFixed(1).padStart(6)}m${tag}${assist}`);
+        lines.push(`[${time}] ${attacker.padEnd(20)} → ${victim.padEnd(20)} ${death.weapon.padEnd(12)} ${death.distance.toFixed(1).padStart(6)}m${getFlags(death)}${getAssist(demo, death)}`);
     });
 
     await parser.parse(reader);
@@ -106,51 +43,54 @@ import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
     const printer = new Printer(parser);
 
     printer.printStats();
+
+    console.log('\n=== Kill feed ===');
+
+    for (const line of lines) {
+        console.log(line);
+    }
 })();
 
-/**
- * @param {object} descriptor
- * @param {Array<object>} keys
- * @returns {object}
- */
-function zip(descriptor, keys) {
-    const out = { };
+function getFlags(death) {
+    const flags = [ ];
 
-    for (let i = 0; i < descriptor.keys.length; i++) {
-        out[descriptor.keys[i].name] = valueOf(keys[i]);
+    if (death.headshot) {
+        flags.push('HS');
     }
 
-    return out;
+    if (death.noscope) {
+        flags.push('NS');
+    }
+
+    if (death.attackerblind) {
+        flags.push('BLIND');
+    }
+
+    if (death.thrusmoke) {
+        flags.push('SMOKE');
+    }
+
+    if (death.penetrated > 0) {
+        flags.push(`WB×${death.penetrated}`);
+    }
+
+    if (flags.length === 0) {
+        return '';
+    }
+
+    return ` [${flags.join(',')}]`;
 }
 
-/**
- * @param {object} key
- * @returns {*}
- */
-function valueOf(key) {
-    if (key === null || key === undefined) {
-        return null;
+function getAssist(demo, death) {
+    if (death.assister === NO_PLAYER_SLOT) {
+        return '';
     }
 
-    switch (key.type) {
-        case 1: return key.valString;
-        case 2: return key.valFloat;
-        case 3: return key.valLong;
-        case 4: return key.valShort;
-        case 5: return key.valByte;
-        case 6: return key.valBool;
-        case 7: return key.valUint64;
-        case 8: return key.valLong;
-        case 9: return key.valShort;
-        default: return null;
-    }
-}
+    const assist = ` + ${PlayerNames.getBySlot(demo, death.assister)}`;
 
-/**
- * @param {Map<number, string>} players
- * @param {number} userid
- * @returns {string}
- */
-function getName(players, userid) {
-    return players.get(userid) || `userid=${userid}`;
+    if (death.assistedflash) {
+        return `${assist} (flash)`;
+    }
+
+    return assist;
 }

@@ -1,8 +1,8 @@
 import { ConsoleCommandType, Cutter, CutterConfiguration, Logger } from '@deademx/cs2';
 
-import DemoFile from '@deademx/examples-common/data/DemoFile.js';
-import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
-import FileSystem from '@deademx/examples-common/data/FileSystem.js';
+import DemoFile from '@deademx/examples-common/demos/DemoFile.js';
+import DemoProvider from '@deademx/examples-common/demos/DemoProvider.js';
+import FileSystem from '@deademx/examples-common/core/FileSystem.js';
 
 // ESL Pro League Season 24 (Falcons vs Natus Vincere, Inferno): AWP collateral + triple kill by m0NESY (slot 13) at ticks 54059 and 54256.
 const TICK_RATE = 64;

@@ -1,6 +1,6 @@
 import { DemoSource } from '@deademx/engine';
 
-import Assert from './Assert.js';
+import Assert from '../core/Assert.js';
 
 import Game from './Game.js';
 

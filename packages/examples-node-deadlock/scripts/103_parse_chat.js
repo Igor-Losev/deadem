@@ -1,36 +1,33 @@
-import { InterceptorStage, MessagePacketType, Parser, ParserConfiguration, Printer, StringTableType } from '@deademx/deadlock';
+import { InterceptorStage, MessagePacketType, Parser, ParserConfiguration, Printer } from '@deademx/deadlock';
 
-import DemoFile from '@deademx/examples-common/data/DemoFile.js';
-
-import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
+import DeadlockGameClock from '@deademx/examples-common/game/DeadlockGameClock.js';
+import DemoFile from '@deademx/examples-common/demos/DemoFile.js';
+import DemoProvider from '@deademx/examples-common/demos/DemoProvider.js';
+import Formatter from '@deademx/examples-common/output/Formatter.js';
+import PlayerNames from '@deademx/examples-common/game/PlayerNames.js';
 
 (async () => {
-    const reader = await DemoProvider.resolve(DemoFile.DEADLOCK_REPLAY_112633589);
+    const reader = await DemoProvider.resolve(DemoFile.DEADLOCK_REPLAY_147726071);
 
     const parser = new Parser(new ParserConfiguration({
-        messagePacketTypes: [ MessagePacketType.CITADEL_USER_MESSAGE_CHAT_MESSAGE ]
+        messagePacketTypes: [ MessagePacketType.CITADEL_USER_MESSAGE_CHAT_MESSAGE, MessagePacketType.SVC_PACKET_ENTITIES ],
+        entityClasses: [ 'CCitadelGameRulesProxy' ]
     }));
 
-    const players = new Map();
-
-    parser.registerPostInterceptor(InterceptorStage.DEMO_PACKET, (demoPacket) => {
-        if (players.size === 0 && !demoPacket.getIsInitial()) {
-            const userInfo = parser.getDemo().stringTableContainer.getByName(StringTableType.USER_INFO.name);
-
-            for (const entry of userInfo.getEntries()) {
-                if (entry.value !== null && Number.isInteger(entry.value.userid)) {
-                    players.set(entry.value.userid, entry.value.name);
-                }
-            }
-        }
-    });
+    const lines = [ ];
 
     parser.registerPostInterceptor(InterceptorStage.MESSAGE_PACKET, (demoPacket, messagePacket) => {
         if (!messagePacket.is(MessagePacketType.CITADEL_USER_MESSAGE_CHAT_MESSAGE)) {
             return;
         }
 
-        console.log(`${players.get(messagePacket.data.playerSlot)}: ${messagePacket.data.text}`);
+        const demo = parser.getDemo();
+        const message = messagePacket.data;
+
+        const time = Formatter.formatTime(DeadlockGameClock.getSeconds(demo));
+        const channel = message.allChat ? '[ALL]' : '[TEAM]';
+
+        lines.push(`[${time}] ${channel} ${PlayerNames.getBySlot(demo, message.playerSlot)}: ${message.text}`);
     });
 
     await parser.parse(reader);
@@ -39,4 +36,10 @@ import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
     const printer = new Printer(parser);
 
     printer.printStats();
+
+    console.log('\n=== Chat ===');
+
+    for (const line of lines) {
+        console.log(line);
+    }
 })();

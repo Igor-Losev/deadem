@@ -4,8 +4,8 @@
 
 import { MessagePacketType, Parser, ParserConfiguration } from '@deademx/dota2';
 
-import BenchmarkRunner from '@deademx/examples-common/data/BenchmarkRunner.js';
-import DemoFile from '@deademx/examples-common/data/DemoFile.js';
+import BenchmarkRunner from '@deademx/examples-common/tooling/BenchmarkRunner.js';
+import DemoFile from '@deademx/examples-common/demos/DemoFile.js';
 
 const CASES = [
     {

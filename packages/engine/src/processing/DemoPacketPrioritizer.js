@@ -46,7 +46,9 @@ class DemoPacketPrioritizer {
 
         this._performanceTracker.start(PerformanceTrackerCategory.DEMO_PACKET_PRIORITIZER);
 
-        /** @type {DemoPacketHeavyData} */ (demoPacket.data).messagePackets.sort((/** @type {*} */ a, /** @type {*} */ b) => {
+        const messagePackets = /** @type {DemoPacketHeavyData} */ (demoPacket.data).messagePackets;
+
+        messagePackets.sort((/** @type {*} */ a, /** @type {*} */ b) => {
             const priorityA = getPacketPriority(a.type);
             const priorityB = getPacketPriority(b.type);
 
@@ -65,14 +67,13 @@ function getPacketPriority(type) {
     switch (type) {
         case MessagePacketType.NET_TICK:
             return 100;
+        case MessagePacketType.SVC_SERVER_INFO:
         case MessagePacketType.SVC_CREATE_STRING_TABLE:
         case MessagePacketType.SVC_UPDATE_STRING_TABLE:
+        case MessagePacketType.SVC_CLEAR_ALL_STRING_TABLES:
         case MessagePacketType.NET_SPAWN_GROUP_LOAD:
+        case MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT_LIST:
             return 10;
-        case MessagePacketType.SVC_PACKET_ENTITIES:
-            return -10;
-        case MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT:
-            return -100;
         default:
             return 0;
     }

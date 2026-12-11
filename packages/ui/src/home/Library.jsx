@@ -2,7 +2,7 @@ import DownloadIcon from '@mui/icons-material/Download';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import { IconButton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from '@mui/material';
 import { useState } from 'react';
-import DemoFile from '@deademx/examples-common/data/DemoFile.js';
+import DemoFile from '@deademx/examples-common/demos/DemoFile.js';
 
 import HeaderCells from '../components/HeaderCells';
 import Navigation from '../components/Navigation';

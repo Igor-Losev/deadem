@@ -6,7 +6,7 @@ import nodePath from 'node:path';
 
 import { Logger } from '@deademx/engine';
 
-import FileSystem from './FileSystem.js';
+import FileSystem from '../core/FileSystem.js';
 
 const logger = Logger.CONSOLE_DEBUG;
 

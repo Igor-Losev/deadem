@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 
 import Logger from '../src/core/Logger.js';
 
@@ -211,6 +211,35 @@ describe('Demo', () => {
         session.reset();
 
         expect(session.demo.serverTick).toBe(null);
+    });
+
+    test('It should deliver the raw message when a legacy game event has no descriptor', () => {
+        const registry = new SchemaRegistry(createDescriptors({
+            CDemoPacket: [ [ 'data', 3, 'bytes' ] ],
+            CMsgSource1LegacyGameEvent: [ [ 'eventid', 2, 'int32' ] ]
+        }));
+
+        registry.registerDemoType(DemoPacketType.DEM_PACKET);
+        registry.registerMessageType(MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT);
+
+        const codec = new PacketCodec(registry);
+        const interceptors = new InterceptorRegistry(false);
+        const diagnostics = new ParserDiagnostics(registry, Logger.NOOP);
+        const session = new DemoSession(registry, ParserConfiguration.DEFAULT, diagnostics, interceptors);
+        const raw = codec.encodeDemoPacket(new DemoPacket(0, DemoPacketType.DEM_PACKET, 1, {
+            messagePackets: [ new MessagePacket(MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT, { eventid: 42 }) ],
+            stringTables: null
+        }));
+
+        const onMessagePacket = vi.fn();
+        const onLegacyGameEvent = vi.fn();
+
+        interceptors.registerPost(InterceptorStage.MESSAGE_PACKET, onMessagePacket);
+        interceptors.registerPost(InterceptorStage.LEGACY_GAME_EVENT, onLegacyGameEvent);
+        session.process(raw);
+
+        expect(onLegacyGameEvent).not.toHaveBeenCalled();
+        expect(onMessagePacket).toHaveBeenCalledTimes(1);
     });
 
     test('It should reject invalid Server dimensions and truncated entity packets', () => {

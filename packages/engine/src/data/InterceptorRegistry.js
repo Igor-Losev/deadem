@@ -1,4 +1,5 @@
 /** @import DemoPacket from './DemoPacket.js' */
+/** @import LegacyGameEvent from './LegacyGameEvent.js' */
 /** @import MessagePacket from './MessagePacket.js' */
 /** @import EntityMutationEvent from './entity/EntityMutationEvent.js' */
 /** @import UserCommandEvent from './UserCommandEvent.js' */
@@ -22,6 +23,7 @@ import InterceptorStage from './enums/InterceptorStage.js';
  * @typedef {{
  *     DEMO_PACKET: (demoPacket: DemoPacket<M>) => void,
  *     ENTITY_PACKET: (demoPacket: DemoPacket<M>, messagePacket: MessagePacket<M, 'CSVCMsg_PacketEntities'>, events: Array<EntityMutationEvent>) => void,
+ *     LEGACY_GAME_EVENT: (demoPacket: DemoPacket<M>, messagePacket: MessagePacket<M, 'CMsgSource1LegacyGameEvent'>, event: LegacyGameEvent) => void,
  *     MESSAGE_PACKET: (demoPacket: DemoPacket<M>, messagePacket: MessagePacket<M>) => void,
  *     STRING_TABLE: (demoPacket: DemoPacket<M>, messagePacket: MessagePacket<M, 'CSVCMsg_CreateStringTable'|'CSVCMsg_UpdateStringTable'|'CSVCMsg_ClearAllStringTables'>|null, events: Array<StringTableMutationEvent>) => void,
  *     USER_COMMAND: (demoPacket: DemoPacket<M>, messagePacket: MessagePacket<M, 'CSVCMsg_UserCommands'>, events: Array<UserCommandEvent>) => void
@@ -29,9 +31,9 @@ import InterceptorStage from './enums/InterceptorStage.js';
  */
 
 /**
- * Stages that have a pre phase. `USER_COMMAND` is post-only.
+ * Stages that have a pre phase.
  *
- * @typedef {Exclude<keyof InterceptorMap, 'USER_COMMAND'>} InterceptorPreStage
+ * @typedef {Exclude<keyof InterceptorMap, 'LEGACY_GAME_EVENT'|'USER_COMMAND'>} InterceptorPreStage
  */
 
 /**
@@ -116,8 +118,8 @@ class InterceptorRegistry {
         Assert.isTrue(stage instanceof InterceptorStage);
         Assert.isTrue(typeof interceptor === 'function');
 
-        if (stage === InterceptorStage.USER_COMMAND) {
-            throw new Error('InterceptorStage.USER_COMMAND has no pre phase: use registerPostInterceptor');
+        if (stage.postOnly) {
+            throw new Error(`InterceptorStage.${stage.code} has no pre phase: use registerPostInterceptor`);
         }
 
         this._pre[stage.id] = [ ...this._pre[stage.id], interceptor ];

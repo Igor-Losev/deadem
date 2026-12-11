@@ -6,9 +6,9 @@ import { inspect } from 'node:util';
 
 import { InterceptorStage, Logger, ParserConfiguration } from '@deademx/engine';
 
-import Assert from './Assert.js';
-import DemoFile from './DemoFile.js';
-import DemoProvider from './DemoProvider.js';
+import Assert from '../core/Assert.js';
+import DemoFile from '../demos/DemoFile.js';
+import DemoProvider from '../demos/DemoProvider.js';
 import FingerprintComparator from './FingerprintComparator.js';
 import FingerprintHasher from './FingerprintHasher.js';
 

@@ -99,8 +99,9 @@ The table lists the most common data. [Deadem Explorer](https://deadem.com) show
 | Active weapon | Entity | `m_pWeaponServices.m_hActiveWeapon` on the pawn, for example `CAK47` or `CWeaponAWP` |
 | Rounds, warmup and bomb | Entity | `CCSGameRulesProxy`, under `m_pGameRules`: `m_totalRoundsPlayed`, `m_bWarmupPeriod`, `m_bFreezePeriod`, `m_bBombPlanted` |
 | Team names and score | Entity | `CCSTeam`: `m_iTeamNum`, `m_szClanTeamname`, `m_iScore` |
-| Kills, damage, bomb and other game events | Message | `GE_SOURCE1_LEGACY_GAME_EVENT`, for example `player_death` with `userid`, `attacker`, `weapon`, `headshot` |
-| Chat | Message | `USER_MESSAGE_SAY_TEXT_2`, as in [`105_parse_chat.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-cs2/scripts/105_parse_chat.js) |
+| Kill feed | Legacy game event | `player_death`: `userid` and `attacker` (player slots), `weapon`, `headshot` |
+| Damage per hit | Legacy game event | `player_hurt`: `userid` and `attacker` (player slots), `dmg_health`, `hitgroup` |
+| Chat | Message | `USER_MESSAGE_SAY_TEXT_2`: `param1` (player name), `param2` (text) |
 | Player info | String table | `StringTableType.USER_INFO`: `name`, `steamid` |
 | Player input | User command | `command.state`: `base.viewangles`, `inputHistory` |
 
@@ -118,12 +119,15 @@ Parser:
 - [`101_parse_multiple.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-cs2/scripts/101_parse_multiple.js): parse several replays, for example `--matches="2026-05-15-natus-vincere-vs-vitality-m1-dust2,2026-05-15-natus-vincere-vs-vitality-m2-anubis"`.
 - [`102_parse_selective.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-cs2/scripts/102_parse_selective.js): parse with filters.
 - [`103_parse_damage.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-cs2/scripts/103_parse_damage.js): damage by attacker from `player_hurt` events.
-- [`104_parse_entity_field_stats.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-cs2/scripts/104_parse_entity_field_stats.js): the entity classes and fields that change most often.
+- [`104_parse_rounds.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-cs2/scripts/104_parse_rounds.js): the winner, the reason and the score of every round.
 - [`105_parse_chat.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-cs2/scripts/105_parse_chat.js): chat messages by channel.
 - [`106_parse_kill_feed.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-cs2/scripts/106_parse_kill_feed.js): the kill feed with weapons, headshots and distance.
 - [`107_parse_bomb_timeline.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-cs2/scripts/107_parse_bomb_timeline.js): bomb pickups, drops, plants, defuses and explosions.
-- [`108_parse_match_summary.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-cs2/scripts/108_parse_match_summary.js): the match scoreboard and end-of-match awards.
-- [`109_parse_input_activity.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-cs2/scripts/109_parse_input_activity.js): the user command fields that change most often.
+- [`108_parse_match_summary.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-cs2/scripts/108_parse_match_summary.js): the match scoreboard from `player_death` events.
+- [`109_parse_input_activity.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-cs2/scripts/109_parse_input_activity.js): player input while alive: view speed, movement and mouse use.
+- [`110_parse_opening_kills.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-cs2/scripts/110_parse_opening_kills.js): the first kill of every round and opening kills by player.
+- [`111_parse_multi_kills.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-cs2/scripts/111_parse_multi_kills.js): 3k, 4k and ace rounds with the time of the first and the last kill.
+- [`112_parse_economy.js`](https://github.com/Igor-Losev/deadem/blob/main/packages/examples-node-cs2/scripts/112_parse_economy.js): team equipment value and buy type of every round.
 
 Player:
 

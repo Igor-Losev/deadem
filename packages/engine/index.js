@@ -5,6 +5,8 @@
  * @template [M=unknown]
  * @typedef {import('./src/data/InterceptorRegistry.js').InterceptorMap<M>} InterceptorMap
  */
+/** @typedef {import('./src/data/LegacyGameEventDescriptor.js').LegacyGameEventKeyDescriptor} LegacyGameEventKeyDescriptor */
+/** @typedef {import('./src/data/LegacyGameEvent.js').LegacyGameEventValue} LegacyGameEventValue */
 /** @typedef {import('./src/diagnostics/trackers/MemoryTracker.base.js').MemoryTrackerStats} MemoryTrackerStats */
 /** @typedef {import('./src/data/MessagePacket.js').MessagePacketObject} MessagePacketObject */
 /** @typedef {import('./src/diagnostics/trackers/PacketTracker.js').PacketTrackerStats} PacketTrackerStats */
@@ -36,6 +38,9 @@ export { default as FieldDecoderDescriptor } from './src/data/fields/decoding/Fi
 export { default as FieldDecoderType } from './src/data/enums/FieldDecoderType.js';
 export { default as FieldRuleRegistry } from './src/data/fields/FieldRuleRegistry.js';
 export { default as InterceptorStage } from './src/data/enums/InterceptorStage.js';
+export { default as LegacyGameEvent } from './src/data/LegacyGameEvent.js';
+export { default as LegacyGameEventDescriptor } from './src/data/LegacyGameEventDescriptor.js';
+export { default as LegacyGameEventKeyType } from './src/data/enums/LegacyGameEventKeyType.js';
 export { default as Logger } from './src/core/Logger.js';
 export { default as MessagePacket } from './src/data/MessagePacket.js';
 export { default as MessagePacketType } from './src/data/enums/MessagePacketType.js';

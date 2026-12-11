@@ -1,150 +1,102 @@
-import { InterceptorStage, MessagePacketType, Parser, ParserConfiguration, Printer, StringTableType } from '@deademx/cs2';
+import { InterceptorStage, MessagePacketType, Parser, ParserConfiguration, Printer } from '@deademx/cs2';
 
-import DemoFile from '@deademx/examples-common/data/DemoFile.js';
+import DemoFile from '@deademx/examples-common/demos/DemoFile.js';
+import DemoProvider from '@deademx/examples-common/demos/DemoProvider.js';
+import PlayerNames from '@deademx/examples-common/game/PlayerNames.js';
+import TablePrinter from '@deademx/examples-common/output/TablePrinter.js';
 
-import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
+const NO_PLAYER_SLOT = 65535;
+const MAX_HEALTH = 100;
+const HITGROUP_HEAD = 1;
+const TOP_WEAPONS = 3;
 
 (async () => {
     const reader = await DemoProvider.resolve(DemoFile.CS2_REPLAY_20261006_FALCONS_VS_NATUS_VINCERE_M1_INFERNO);
 
     const parser = new Parser(new ParserConfiguration({
-        messagePacketTypes: [
-            MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT_LIST,
-            MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT
-        ]
+        messagePacketTypes: [ MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT ]
     }));
 
-    const descriptors = new Map();
-    const players = new Map();
-    const stats = new Map();
+    const statsBySlot = new Map();
 
-    parser.registerPostInterceptor(InterceptorStage.DEMO_PACKET, (demoPacket) => {
-        if (players.size > 0 || demoPacket.getIsInitial()) {
+    let healthBySlot = new Map();
+
+    parser.registerPostInterceptor(InterceptorStage.LEGACY_GAME_EVENT, (demoPacket, messagePacket, event) => {
+        if (event.descriptor.name === 'round_freeze_end') {
+            healthBySlot = new Map();
+
             return;
         }
 
-        const userInfo = parser.getDemo().stringTableContainer.getByName(StringTableType.USER_INFO.name);
+        if (event.descriptor.name !== 'player_hurt') {
+            return;
+        }
 
-        for (const entry of userInfo.getEntries()) {
-            if (entry.value === null || !Number.isInteger(entry.value.userid)) {
-                continue;
-            }
+        const hurt = event.values;
 
-            players.set(entry.value.userid, entry.value.name);
+        const damage = Math.min(hurt.dmg_health, healthBySlot.get(hurt.userid) ?? MAX_HEALTH);
 
-            stats.set(entry.value.userid, {
-                name: entry.value.name,
+        healthBySlot.set(hurt.userid, hurt.health);
+
+        if (hurt.attacker === NO_PLAYER_SLOT || hurt.attacker === hurt.userid) {
+            return;
+        }
+
+        let stats = statsBySlot.get(hurt.attacker) || null;
+
+        if (stats === null) {
+            stats = {
+                name: PlayerNames.getBySlot(parser.getDemo(), hurt.attacker),
                 hits: 0,
-                damage: 0,
                 headHits: 0,
-                byWeapon: new Map()
-            });
-        }
-    });
+                damage: 0,
+                damageByWeapon: new Map()
+            };
 
-    parser.registerPostInterceptor(InterceptorStage.MESSAGE_PACKET, (demoPacket, messagePacket) => {
-        if (messagePacket.is(MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT_LIST)) {
-            for (const descriptor of messagePacket.data.descriptors) {
-                descriptors.set(descriptor.eventid, descriptor);
-            }
-
-            return;
+            statsBySlot.set(hurt.attacker, stats);
         }
 
-        if (!messagePacket.is(MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT)) {
-            return;
+        stats.hits += 1;
+        stats.damage += damage;
+
+        if (hurt.hitgroup === HITGROUP_HEAD) {
+            stats.headHits += 1;
         }
 
-        const descriptor = descriptors.get(messagePacket.data.eventid);
-
-        if (descriptor === undefined || descriptor.name !== 'player_hurt') {
-            return;
-        }
-
-        const event = zip(descriptor, messagePacket.data.keys);
-
-        if (event.attacker === event.userid) {
-            return;
-        }
-
-        const row = stats.get(event.attacker);
-
-        if (row === undefined) {
-            return;
-        }
-
-        row.hits += 1;
-        row.damage += event.dmg_health;
-
-        if (event.hitgroup === 1) {
-            row.headHits += 1;
-        }
-
-        row.byWeapon.set(event.weapon, (row.byWeapon.get(event.weapon) || 0) + event.dmg_health);
+        stats.damageByWeapon.set(hurt.weapon, (stats.damageByWeapon.get(hurt.weapon) || 0) + damage);
     });
 
     await parser.parse(reader);
     await parser.dispose();
 
-    const ranked = [ ...stats.values() ]
-        .filter(row => row.hits > 0)
-        .sort((a, b) => b.damage - a.damage);
-
-    console.log('\n=== Damage dealt ===');
-    console.log(`${'Player'.padEnd(20)} ${'Hits'.padStart(5)} ${'Dmg'.padStart(6)} ${'HS%'.padStart(5)} ${'Avg/Hit'.padStart(8)}  Top weapons`);
-
-    for (const row of ranked) {
-        const headshotPct = `${Math.round(100 * row.headHits / row.hits)}%`;
-        const avgPerHit = (row.damage / row.hits).toFixed(1);
-
-        const topWeapons = [ ...row.byWeapon.entries() ]
-            .sort((a, b) => b[1] - a[1])
-            .slice(0, 3)
-            .map(([ weapon, damage ]) => `${weapon}:${damage}`)
-            .join(', ');
-
-        console.log(`${row.name.padEnd(20)} ${String(row.hits).padStart(5)} ${String(row.damage).padStart(6)} ${headshotPct.padStart(5)} ${avgPerHit.padStart(8)}  ${topWeapons}`);
-    }
-
     const printer = new Printer(parser);
 
     printer.printStats();
+
+    printDamage(statsBySlot);
 })();
 
-/**
- * @param {object} descriptor
- * @param {Array<object>} keys
- * @returns {object}
- */
-function zip(descriptor, keys) {
-    const out = { };
+function printDamage(statsBySlot) {
+    const ranked = [ ...statsBySlot.values() ].sort((a, b) => b.damage - a.damage);
 
-    for (let i = 0; i < descriptor.keys.length; i++) {
-        out[descriptor.keys[i].name] = valueOf(keys[i]);
+    const table = new TablePrinter([ 'Player', 'Hits', 'Dmg', 'HS%', 'Avg/Hit', 'Top weapons' ]);
+
+    for (const stats of ranked) {
+        const headHits = `${Math.round(100 * stats.headHits / stats.hits)}%`;
+        const averageDamage = (stats.damage / stats.hits).toFixed(1);
+
+        table.addRow([ stats.name, stats.hits, stats.damage, headHits, averageDamage, getTopWeapons(stats) ]);
     }
 
-    return out;
+    console.log('\n=== Damage dealt, team damage included ===');
+
+    table.print();
 }
 
-/**
- * @param {object} key
- * @returns {*}
- */
-function valueOf(key) {
-    if (key === null || key === undefined) {
-        return null;
-    }
-
-    switch (key.type) {
-        case 1: return key.valString;
-        case 2: return key.valFloat;
-        case 3: return key.valLong;
-        case 4: return key.valShort;
-        case 5: return key.valByte;
-        case 6: return key.valBool;
-        case 7: return key.valUint64;
-        case 8: return key.valLong;
-        case 9: return key.valShort;
-        default: return null;
-    }
+function getTopWeapons(stats) {
+    return [ ...stats.damageByWeapon.entries() ]
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, TOP_WEAPONS)
+        .map(([ weapon, damage ]) => `${weapon}:${damage}`)
+        .join(', ');
 }

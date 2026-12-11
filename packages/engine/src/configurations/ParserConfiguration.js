@@ -62,8 +62,21 @@ class ParserConfiguration extends StreamConfiguration {
         this._entityClassFilter = buildEntityClassFilter(entityClasses);
         this._messagePacketFilter = buildMessagePacketFilter(messagePacketTypes, messagePacketTypesExclude);
 
-        if (entityClasses !== null && this._messagePacketFilter !== null) {
-            Assert.isTrue(this._messagePacketFilter(MessagePacketType.SVC_PACKET_ENTITIES.id), 'options.entityClasses requires MessagePacketType.SVC_PACKET_ENTITIES to be enabled by options.messagePacketTypes/options.messagePacketTypesExclude');
+        if (this._messagePacketFilter !== null) {
+            Assert.isTrue(
+                entityClasses === null || this._messagePacketFilter(MessagePacketType.SVC_PACKET_ENTITIES.id),
+                'options.entityClasses requires MessagePacketType.SVC_PACKET_ENTITIES to be enabled by options.messagePacketTypes/options.messagePacketTypesExclude'
+            );
+
+            Assert.isTrue(
+                !this._messagePacketFilter(MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT.id) || this._messagePacketFilter(MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT_LIST.id),
+                'MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT requires MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT_LIST to be enabled by options.messagePacketTypes/options.messagePacketTypesExclude'
+            );
+
+            Assert.isTrue(
+                !this._messagePacketFilter(MessagePacketType.SVC_USER_COMMANDS.id) || this._messagePacketFilter(MessagePacketType.SVC_USER_COMMAND_KEYFRAME.id),
+                'MessagePacketType.SVC_USER_COMMANDS requires MessagePacketType.SVC_USER_COMMAND_KEYFRAME to be enabled by options.messagePacketTypes/options.messagePacketTypesExclude'
+            );
         }
     }
 
@@ -148,6 +161,14 @@ function buildMessagePacketFilter(include, exclude) {
 
         for (const critical of CRITICAL_MESSAGE_PACKET_TYPES) {
             allowed.add(critical.id);
+        }
+
+        if (allowed.has(MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT.id)) {
+            allowed.add(MessagePacketType.GE_SOURCE1_LEGACY_GAME_EVENT_LIST.id);
+        }
+
+        if (allowed.has(MessagePacketType.SVC_USER_COMMANDS.id)) {
+            allowed.add(MessagePacketType.SVC_USER_COMMAND_KEYFRAME.id);
         }
 
         return (id) => allowed.has(id);

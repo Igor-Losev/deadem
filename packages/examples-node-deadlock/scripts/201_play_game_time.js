@@ -1,20 +1,24 @@
 import { Player } from '@deademx/deadlock';
 
-import DemoFile from '@deademx/examples-common/data/DemoFile.js';
-import DeadlockGameObserver from '@deademx/examples-common/data/DeadlockGameObserver.js';
-
-import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
+import DemoFile from '@deademx/examples-common/demos/DemoFile.js';
+import DeadlockGameClock from '@deademx/examples-common/game/DeadlockGameClock.js';
+import DemoProvider from '@deademx/examples-common/demos/DemoProvider.js';
+import Formatter from '@deademx/examples-common/output/Formatter.js';
 
 (async () => {
-    const reader = await DemoProvider.resolve(DemoFile.DEADLOCK_REPLAY_112633589);
+    const reader = await DemoProvider.resolve(DemoFile.DEADLOCK_REPLAY_147726071);
 
     const player = new Player();
-    const gameObserver = new DeadlockGameObserver(player);
 
     await player.load(reader);
     await player.seekToTick(player.getLastTick());
 
+    const demo = player.getDemo();
+
+    const gameClock = Formatter.formatTime(DeadlockGameClock.getSeconds(demo));
+    const demoClock = Formatter.formatTime(player.getLastTick() * demo.server.tickInterval);
+
     await player.dispose();
 
-    console.log(`Game finished in: [ ${gameObserver.getGameClockFormatted()} ]. Demo duration [ ${gameObserver.getTotalClockFormatted()} ]`);
+    console.log(`Game finished in: [ ${gameClock} ]. Demo duration [ ${demoClock} ]`);
 })();

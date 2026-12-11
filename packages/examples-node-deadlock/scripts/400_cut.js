@@ -1,20 +1,20 @@
 import { ConsoleCommandType, Cutter, CutterConfiguration, Logger } from '@deademx/deadlock';
 
-import DemoFile from '@deademx/examples-common/data/DemoFile.js';
-import DemoProvider from '@deademx/examples-common/data/DemoProvider.js';
-import FileSystem from '@deademx/examples-common/data/FileSystem.js';
+import DemoFile from '@deademx/examples-common/demos/DemoFile.js';
+import DemoProvider from '@deademx/examples-common/demos/DemoProvider.js';
+import FileSystem from '@deademx/examples-common/core/FileSystem.js';
 
-// Final teamfight (35:35-36:07): double kill by Zerggy (slot 4) at ticks 155134 and 156176.
+// Final push (22:22-23:02): double kill by empty dreams (slot 7) at ticks 86582 and 86750.
 const TICK_RATE = 64;
-const TARGET_TICK = 155134;
+const TARGET_TICK = 86582;
 
 const WINDOW_BEFORE_TICKS = TICK_RATE * 10;
 const WINDOW_AFTER_TICKS = TICK_RATE * 30;
 
-const PLAYER_SLOT = 4;
+const PLAYER_SLOT = 7;
 
 (async () => {
-    const demoFile = DemoFile.DEADLOCK_REPLAY_112633589;
+    const demoFile = DemoFile.DEADLOCK_REPLAY_147726071;
     const getReader = () => DemoProvider.resolve(demoFile);
 
     const cutter = new Cutter(CutterConfiguration.DEFAULT, Logger.CONSOLE_INFO);
