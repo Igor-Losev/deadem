@@ -1,12 +1,9 @@
 import { Box } from '@mui/material';
 
 import ListRow from '../../components/ListRow';
-import * as shared from '../../shared.styles';
-import getValueKind from '../getValueKind';
-import toHex from '../toHex';
-
-import * as styles from './StatePanel.styles';
-import toPlainObject from './toPlainObject';
+import * as shared from '../../theme/shared.styles';
+import { BORDER_COLORS, COLORS, FONT_MONO, FONT_SIZE, TEXT_COLORS } from '../../theme/tokens';
+import { getValueKind, toHex, toPlainObject } from '../values';
 
 const BUTTON_COUNT = 64;
 
@@ -80,3 +77,18 @@ export default function StatePanel({ state }) {
     </Box>
   );
 }
+
+const KEY_WIDTH = 200;
+const KEY_WIDTH_MIN = 90;
+const INDENT = 16;
+
+const styles = {
+  panel: { flex: 1, fontFamily: FONT_MONO, fontSize: FONT_SIZE.sm, lineHeight: 1.6, overflow: 'auto', padding: '4px 14px 14px' },
+  group: { borderLeft: `1px solid ${BORDER_COLORS.subtle}`, marginLeft: 6, paddingLeft: 10 },
+  groupName: { color: COLORS.jsonKey, fontWeight: 600 },
+  groupSize: { color: TEXT_COLORS.tertiary, fontWeight: 400 },
+  row: { display: 'flex', gap: 8, padding: '1px 0' },
+  getKey: (depth) => ({ color: TEXT_COLORS.secondary, flexShrink: 0, width: Math.max(KEY_WIDTH - depth * INDENT, KEY_WIDTH_MIN) }),
+  value: { minWidth: 0, overflowWrap: 'anywhere' },
+  bits: { color: TEXT_COLORS.tertiary, flexShrink: 0 }
+};

@@ -1,18 +1,17 @@
 import InboxOutlinedIcon from '@mui/icons-material/InboxOutlined';
 import SearchIcon from '@mui/icons-material/Search';
 import { Box, LinearProgress } from '@mui/material';
+import { alpha } from '@mui/material/styles';
 
 import EmptyState from '../../components/EmptyState';
 import ListRow from '../../components/ListRow';
 import PanelToolbar from '../../components/PanelToolbar';
 import VirtualList from '../../components/VirtualList';
-import { formatTime } from '../../player/formatTime';
-import * as shared from '../../shared.styles';
-import Change from '../diff/Change';
-import * as diff from '../diff/diff.styles';
-import formatValue from '../formatValue';
-
-import * as styles from './ChangeList.styles';
+import { formatTime } from '../../player/player';
+import * as shared from '../../theme/shared.styles';
+import { COLORS, FONT_SIZE, ICON_SIZE, TEXT_COLORS } from '../../theme/tokens';
+import Change from '../Change';
+import { formatValue } from '../values';
 
 function SearchProgress({ percent }) {
   return (
@@ -31,8 +30,8 @@ export default function ChangeList({ changes: { complete, progress, ticks, value
   return (
     <>
       <PanelToolbar>
-        <span style={diff.className}>{field.className}</span>
-        <span style={diff.index}>
+        <span style={shared.entityClassName}>{field.className}</span>
+        <span style={shared.entityIndex}>
           index=<span onClick={() => onEntityOpen(field.handle)} style={shared.entityLink} title='Open entity'>{field.index}</span>
         </span>
         <span style={shared.badge}>{ticks.length.toLocaleString('en-US')}</span>
@@ -66,3 +65,43 @@ export default function ChangeList({ changes: { complete, progress, ticks, value
     </>
   );
 }
+
+const baseTick = { flexShrink: 0, width: 64 };
+const baseTime = { flexShrink: 0, width: 48 };
+
+const styles = {
+  tick: baseTick,
+  time: baseTime,
+  tickValue: { ...baseTick, color: TEXT_COLORS.secondary },
+  timeValue: { ...baseTime, color: TEXT_COLORS.tertiary },
+  change: { ...shared.ellipsis, flex: 1 },
+
+  search: {
+    alignItems: 'center',
+    color: 'text.primary',
+    display: 'flex',
+    fontSize: FONT_SIZE.md,
+    fontVariantNumeric: 'tabular-nums',
+    fontWeight: 500,
+    gap: 0.75,
+    height: 28,
+    isolation: 'isolate',
+    lineHeight: '20px',
+    ml: 'auto',
+    position: 'relative',
+    px: 1,
+    width: 220
+  },
+
+  searchBar: {
+    backgroundColor: COLORS.accentBackground,
+    borderRadius: 1,
+    height: '100%',
+    inset: 0,
+    position: 'absolute',
+    zIndex: -1,
+    '& .MuiLinearProgress-bar': { background: `linear-gradient(90deg, ${alpha(COLORS.accentStrong, 0.2)}, ${alpha(COLORS.accentStrong, 0.75)})` }
+  },
+
+  searchIcon: { color: 'primary.main', fontSize: ICON_SIZE.sm }
+};

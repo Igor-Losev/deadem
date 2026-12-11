@@ -1,8 +1,8 @@
 import ListRow from '../../components/ListRow';
-import * as shared from '../../shared.styles';
-import formatValue from '../formatValue';
+import * as shared from '../../theme/shared.styles';
+import Change from '../Change';
+import { formatValue } from '../values';
 
-import Change from './Change';
 import * as styles from './diff.styles';
 
 export default function FieldChange({ change: { name, next, previous, type } }) {

@@ -1,8 +1,9 @@
 import UploadFileIcon from '@mui/icons-material/UploadFile';
 import { Box } from '@mui/material';
+import { alpha } from '@mui/material/styles';
 import { useEffect, useState } from 'react';
 
-import * as styles from './DropOverlay.styles';
+import { COLORS, ICON_SIZE, SURFACE_COLORS } from '../theme/tokens';
 
 function getHasFiles(event) {
   return event.dataTransfer.types.includes('Files');
@@ -58,3 +59,30 @@ export default function DropOverlay({ onFileDrop }) {
     </Box>
   );
 }
+
+const styles = {
+  overlay: {
+    backgroundColor: alpha(SURFACE_COLORS.page, 0.85),
+    display: 'flex',
+    inset: 0,
+    position: 'fixed',
+    zIndex: 'drawer'
+  },
+
+  frame: {
+    alignItems: 'center',
+    backgroundColor: COLORS.accentBackground,
+    border: `2px dashed ${COLORS.accent}`,
+    color: 'text.primary',
+    display: 'flex',
+    flex: 1,
+    flexDirection: 'column',
+    fontSize: '1.125rem',
+    fontWeight: 600,
+    gap: 1.5,
+    justifyContent: 'center',
+    pointerEvents: 'none'
+  },
+
+  icon: { color: COLORS.accent, fontSize: ICON_SIZE.xl }
+};

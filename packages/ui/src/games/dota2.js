@@ -1,3 +1,6 @@
+import { amber, blue, cyan, deepOrange, orange, purple } from '@mui/material/colors';
+
+import { createStatColumn, NAME_COLUMN, SCORE_COLUMNS } from './columns';
 import createCounters from './createCounters';
 import followHandles from './followHandles';
 
@@ -19,6 +22,18 @@ const STAT_FIELDS = {
   teamfightParticipation: 'm_flTeamFightParticipation',
   waterRunes: 'm_iWaterRunes'
 };
+
+const SUMMARY_COLUMNS = [
+  NAME_COLUMN,
+  createStatColumn('Team', 'team'),
+  createStatColumn('Hero', 'heroId', amber[300]),
+  createStatColumn('Lvl', 'level', blue[200]),
+  ...SCORE_COLUMNS,
+  createStatColumn('Teamfight', 'teamfightParticipation', deepOrange[300], (share) => `${Math.round(share * 100)}%`),
+  createStatColumn('Bounty', 'bountyRunes', orange[200]),
+  createStatColumn('Power', 'powerRunes', purple[200]),
+  createStatColumn('Water', 'waterRunes', cyan[300])
+];
 
 /**
  * Elements are read one by one, because reading a whole array is slow.
@@ -79,5 +94,6 @@ export default {
   getPlayers: (demo) => demo.getEntitiesByClassName(PLAYERS_CLASS).flatMap((entity) => readPlayers(demo, entity)),
   hasUserCommands: false,
   hiddenEvents: [ ],
-  name: 'Dota 2'
+  name: 'Dota 2',
+  summaryColumns: SUMMARY_COLUMNS
 };

@@ -1,7 +1,7 @@
 import { Box } from '@mui/material';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-import * as styles from './VirtualList.styles';
+import { FONT_MONO, FONT_SIZE } from '../theme/tokens';
 
 const OVERSCAN = 10;
 
@@ -62,3 +62,23 @@ export default function VirtualList({ activeIndex = -1, count, playing = false, 
     </Box>
   );
 }
+
+const ROW_HEIGHT = 26;
+
+const styles = {
+  ROW_HEIGHT,
+
+  row: {
+    alignItems: 'center',
+    display: 'flex',
+    fontFamily: FONT_MONO,
+    fontSize: FONT_SIZE.sm,
+    gap: 10,
+    height: ROW_HEIGHT,
+    left: 0,
+    padding: '0 12px',
+    position: 'absolute',
+    right: 0,
+    whiteSpace: 'nowrap'
+  }
+};

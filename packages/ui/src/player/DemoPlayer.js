@@ -1,7 +1,6 @@
-import { PACKET_HISTORY_SIZE } from './config';
+import { PACKET_HISTORY_SIZE, waitForPaint } from './player';
 import recordDiff from './recordDiff';
 import { createStore } from './store';
-import waitForPaint from './waitForPaint';
 
 /**
  * Plays a demo and shares with the components its current tick and the content of that tick.
@@ -109,15 +108,14 @@ class DemoPlayer {
   }
 
   async prevTick() {
-    if (!this._getIsIdle()) {
+    if (!this._getIsIdle() || this._getIsAtFirstTick()) {
       return;
     }
 
-    this._history = [ ];
     this._update({ seeking: true });
 
     try {
-      await this._player.prevTick();
+      await this._runSeek(() => this._player.prevTick());
     } catch (error) {
       this._onError(`Previous tick failed: ${error.message}`);
     }
@@ -197,10 +195,35 @@ class DemoPlayer {
   }
 
   /** @private */
+  _getIsAtFirstTick() {
+    return this._player.getCurrentTick() <= this._ticks.first;
+  }
+
+  /** @private */
   _getIsIdle() {
     const { playing, seeking } = this._stateStore.getCurrent();
 
     return !playing && !seeking;
+  }
+
+  /**
+   * Runs a seek of the engine player, which replays packets. The history restarts only if the tick changes.
+   *
+   * @private
+   */
+  async _runSeek(seek) {
+    const history = this._history;
+    const tick = this._player.getCurrentTick();
+
+    this._history = [ ];
+
+    try {
+      await seek();
+    } finally {
+      if (this._player.getCurrentTick() === tick) {
+        this._history = history;
+      }
+    }
   }
 
   /**
@@ -209,8 +232,7 @@ class DemoPlayer {
    * @private
    */
   async _seekToRecordedTick(tick) {
-    this._history = [ ];
-    await this._player.seekToTick(tick);
+    await this._runSeek(() => this._player.seekToTick(tick));
 
     this._advanceTo(tick);
   }

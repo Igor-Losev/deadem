@@ -1,7 +1,7 @@
 import { deepPurple, green, orange, red } from '@mui/material/colors';
 
-import * as shared from '../../shared.styles';
-import { BORDER_COLORS, BORDER_RADIUS_PX, COLORS, FONT_MONO, FONT_SIZE, TEXT_COLORS } from '../../theme';
+import * as shared from '../../theme/shared.styles';
+import { BORDER_COLORS, BORDER_RADIUS_PX, COLORS, FONT_MONO, FONT_SIZE, TEXT_COLORS } from '../../theme/tokens';
 
 export const OPERATION_COLORS = {
   CREATE: green.A200,
@@ -36,6 +36,3 @@ export const getChip = (operation) => ({
   padding: '0 6px',
   textAlign: 'center'
 });
-
-export const className = { color: COLORS.entityClass, fontSize: FONT_SIZE.sm };
-export const index = { color: TEXT_COLORS.tertiary, fontSize: FONT_SIZE.sm };

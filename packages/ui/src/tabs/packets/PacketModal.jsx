@@ -1,10 +1,9 @@
 import { useMemo } from 'react';
 
 import DetailModal from '../../components/DetailModal';
-import HighlightedJson from '../HighlightedJson';
-import jsonReplacer from '../jsonReplacer';
+import HighlightedJson from '../../components/HighlightedJson';
+import { jsonReplacer } from '../values';
 
-import * as styles from './PacketModal.styles';
 import { stringifyPacket } from './packets';
 
 const BYTES_PREVIEW_LENGTH = 256;
@@ -31,3 +30,7 @@ export default function PacketModal({ onClose, packet }) {
     </DetailModal>
   );
 }
+
+const styles = {
+  json: { overflowWrap: 'anywhere', whiteSpace: 'pre-wrap' }
+};

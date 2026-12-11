@@ -1,13 +1,12 @@
 import { mdiEye } from '@mdi/js';
 import { Box } from '@mui/material';
+import { alpha } from '@mui/material/styles';
 
 import ListRow from '../../components/ListRow';
 import VirtualList from '../../components/VirtualList';
-import * as shared from '../../shared.styles';
-import formatValue from '../formatValue';
-import getValueKind from '../getValueKind';
-
-import * as styles from './FieldList.styles';
+import * as shared from '../../theme/shared.styles';
+import { COLORS, FONT_MONO, FONT_SIZE, TEXT_COLORS } from '../../theme/tokens';
+import { formatValue, getValueKind } from '../values';
 
 function WatchButton({ onClick, watched }) {
   return (
@@ -55,3 +54,44 @@ export default function FieldList({ changedKeys, entity, fields, onEntityOpen, o
     </Box>
   );
 }
+
+const WATCH_BUTTON_WIDTH = 28;
+
+const baseRow = { alignItems: 'baseline', fontFamily: 'inherit', gap: 6, lineHeight: '22px', padding: `2px 12px 2px ${WATCH_BUTTON_WIDTH}px` };
+
+const baseWatchButton = {
+  alignItems: 'center',
+  background: 'none',
+  border: 0,
+  color: TEXT_COLORS.tertiary,
+  cursor: 'pointer',
+  display: 'flex',
+  height: '100%',
+  left: 0,
+  padding: '0 0 0 8px',
+  position: 'absolute',
+  top: 0,
+  width: WATCH_BUTTON_WIDTH
+};
+
+const baseKey = { color: TEXT_COLORS.secondary, flexShrink: 0, fontFamily: FONT_MONO, fontSize: FONT_SIZE.sm };
+
+const styles = {
+  list: {
+    display: 'flex',
+    flex: 1,
+    minHeight: 0,
+    '& .list-row:not(:hover, .list-row-selected) > button': { visibility: 'hidden' }
+  },
+
+  row: baseRow,
+  changedRow: { ...baseRow, backgroundColor: alpha(COLORS.changed, 0.08), boxShadow: `inset 2px 0 0 ${COLORS.changed}` },
+
+  watchButton: baseWatchButton,
+
+  watchedButton: { ...baseWatchButton, color: COLORS.accent },
+
+  key: baseKey,
+  changedKey: { ...baseKey, color: COLORS.changed },
+  value: { flex: 1, fontFamily: FONT_MONO, fontSize: FONT_SIZE.sm, minWidth: 0 }
+};

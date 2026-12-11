@@ -3,10 +3,10 @@ import { IconButton, TableCell, TableRow } from '@mui/material';
 import { useState } from 'react';
 
 import RowCells from '../../components/RowCells';
+import { SURFACE_COLORS } from '../../theme/tokens';
 
 import MessageGrid from './MessageGrid';
 import MessageSummary from './MessageSummary';
-import * as styles from './PacketRow.styles';
 import { countMessages } from './packets';
 
 export default function PacketRow({ columns, hasDiff, onDiffOpen, onPacketOpen, onTabOpen, packet, query }) {
@@ -45,3 +45,10 @@ export default function PacketRow({ columns, hasDiff, onDiffOpen, onPacketOpen, 
     </>
   );
 }
+
+const styles = {
+  row: { cursor: 'pointer', '&.expanded > td': { borderBottom: 'unset' } },
+  messages: { maxWidth: 0, width: '100%' },
+  inspectButton: { padding: '3px' },
+  details: { backgroundColor: SURFACE_COLORS.sunken, px: 2, py: 1.25 }
+};

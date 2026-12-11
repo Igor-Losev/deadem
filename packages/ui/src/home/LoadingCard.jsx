@@ -3,7 +3,6 @@ import { Box, LinearProgress } from '@mui/material';
 import PopupCard from '../components/PopupCard';
 
 import formatMegabytes from './formatMegabytes';
-import * as styles from './LoadingCard.styles';
 
 const STAGES = {
   download: { status: 'Starting the download', title: 'Downloading demo' },
@@ -29,3 +28,8 @@ export default function LoadingCard({ loading, name, onCancel }) {
     </PopupCard>
   );
 }
+
+const styles = {
+  bar: { borderRadius: '2px', height: 4, mb: 1 },
+  status: { display: 'flex', fontVariantNumeric: 'tabular-nums', justifyContent: 'space-between' }
+};

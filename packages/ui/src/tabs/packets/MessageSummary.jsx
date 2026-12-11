@@ -2,9 +2,8 @@ import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
 import { Box, IconButton } from '@mui/material';
 import { Fragment } from 'react';
 
-import * as shared from '../../shared.styles';
-
-import * as styles from './MessageSummary.styles';
+import * as shared from '../../theme/shared.styles';
+import { COLORS, FONT_MONO, FONT_SIZE } from '../../theme/tokens';
 
 const VISIBLE_COUNT = 3;
 
@@ -38,3 +37,16 @@ export default function MessageSummary({ expanded, messages, query }) {
     </Box>
   );
 }
+
+const styles = {
+  summary: { alignItems: 'center', display: 'flex', fontFamily: FONT_MONO, fontSize: FONT_SIZE.sm, gap: 0.75 },
+  match: { color: COLORS.accent },
+
+  expandButton: {
+    flexShrink: 0,
+    ml: -0.5,
+    padding: '2px',
+    transition: 'transform 150ms',
+    '&[aria-expanded="true"]': { transform: 'rotate(90deg)' }
+  }
+};

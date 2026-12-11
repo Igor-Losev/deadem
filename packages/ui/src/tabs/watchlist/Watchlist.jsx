@@ -2,9 +2,9 @@ import VisibilityIcon from '@mui/icons-material/Visibility';
 import { useMemo, useState } from 'react';
 
 import EmptyState from '../../components/EmptyState';
+import ListTitle from '../../components/ListTitle';
+import SplitPanel from '../../components/SplitPanel';
 import { useStore } from '../../player/store';
-import ListTitle from '../ListTitle';
-import SplitPanel from '../SplitPanel';
 
 import ChangeList from './ChangeList';
 import FieldList from './FieldList';

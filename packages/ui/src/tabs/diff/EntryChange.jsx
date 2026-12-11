@@ -1,10 +1,9 @@
 import ListRow from '../../components/ListRow';
-import formatValue from '../formatValue';
-import getValuePreview from '../stringTables/getValuePreview';
+import { TEXT_COLORS } from '../../theme/tokens';
+import Change from '../Change';
+import { formatValue, getValuePreview } from '../values';
 
-import Change from './Change';
 import * as diff from './diff.styles';
-import * as styles from './EntryChange.styles';
 
 function getOperation(previous, next) {
   if (previous === null) {
@@ -51,3 +50,9 @@ export default function EntryChange({ change: { id, key, next, previous }, onCli
     </ListRow>
   );
 }
+
+const styles = {
+  getEntryChip: (operation) => ({ ...diff.getChip(operation), alignSelf: 'center', lineHeight: '16px', minWidth: 0, padding: '0 5px' }),
+  fieldRow: { ...diff.row, paddingLeft: 30 },
+  slot: { color: TEXT_COLORS.tertiary, flexShrink: 0 }
+};

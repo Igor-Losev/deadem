@@ -1,7 +1,7 @@
 import { Box, Button, Modal } from '@mui/material';
 
 import PopupCard from '../components/PopupCard';
-import * as shared from '../shared.styles';
+import * as shared from '../theme/shared.styles';
 
 export default function OpenDemoModal({ name, onClose, onConfirm, size }) {
   return (

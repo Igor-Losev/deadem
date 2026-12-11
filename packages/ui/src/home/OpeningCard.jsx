@@ -1,6 +1,6 @@
 import { Box } from '@mui/material';
 
-import * as shared from '../shared.styles';
+import * as shared from '../theme/shared.styles';
 
 import LoadingCard from './LoadingCard';
 import SelectGameCard from './SelectGameCard';

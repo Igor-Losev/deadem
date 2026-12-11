@@ -1,3 +1,6 @@
+import { amber, deepOrange, orange, purple } from '@mui/material/colors';
+
+import { createStatColumn, NAME_COLUMN, SCORE_COLUMNS } from './columns';
 import { readCounters, readPlayer } from './controllers';
 import followHandles from './followHandles';
 
@@ -17,7 +20,18 @@ const PLAYER_FIELDS = {
   utilityDamage: 'm_pActionTrackingServices.m_matchStats.m_iUtilityDamage'
 };
 
-export const TEAM_NAMES = { 2: 'T', 3: 'CT' };
+const TEAM_NAMES = { 2: 'T', 3: 'CT' };
+
+const SUMMARY_COLUMNS = [
+  NAME_COLUMN,
+  createStatColumn('Team', 'team', undefined, (team) => TEAM_NAMES[team]),
+  { align: 'right', getValue: ({ weapon }) => weapon ?? '', header: 'Weapon', render: ({ weapon }) => weapon ?? '—', sx: { width: 110 } },
+  ...SCORE_COLUMNS,
+  createStatColumn('HS', 'headshotKills', amber[300]),
+  createStatColumn('Damage', 'damage', deepOrange[300]),
+  createStatColumn('Utility Dmg', 'utilityDamage', orange.A200),
+  createStatColumn('MVPs', 'mvps', purple[200])
+];
 
 /**
  * Spectators and coaches have controllers too.
@@ -76,5 +90,6 @@ export default {
   getScore,
   hasUserCommands: true,
   hiddenEvents: [ 'kill', 'death' ],
-  name: 'Counter-Strike 2'
+  name: 'Counter-Strike 2',
+  summaryColumns: SUMMARY_COLUMNS
 };

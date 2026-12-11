@@ -1,3 +1,6 @@
+import { amber, cyan, deepOrange, orange } from '@mui/material/colors';
+
+import { createStatColumn, NAME_COLUMN, SCORE_COLUMNS } from './columns';
 import { readCounters, readPlayer } from './controllers';
 
 const CONTROLLER_CLASS = 'CCitadelPlayerController';
@@ -14,6 +17,16 @@ const PLAYER_FIELDS = {
   team: 'm_iTeamNum'
 };
 
+const SUMMARY_COLUMNS = [
+  NAME_COLUMN,
+  createStatColumn('Team', 'team'),
+  createStatColumn('Net Worth', 'netWorth', amber[300]),
+  ...SCORE_COLUMNS,
+  createStatColumn('Damage', 'heroDamage', deepOrange[300]),
+  createStatColumn('Obj Damage', 'objectiveDamage', orange.A200),
+  createStatColumn('Healing', 'healing', cyan[300])
+];
+
 export default {
   code: 'deadlock',
   directory: 'citadel',
@@ -24,5 +37,6 @@ export default {
   getPlayers: (demo) => demo.getEntitiesByClassName(CONTROLLER_CLASS).map((controller) => readPlayer(controller, PLAYER_FIELDS)),
   hasUserCommands: true,
   hiddenEvents: [ ],
-  name: 'Deadlock'
+  name: 'Deadlock',
+  summaryColumns: SUMMARY_COLUMNS
 };

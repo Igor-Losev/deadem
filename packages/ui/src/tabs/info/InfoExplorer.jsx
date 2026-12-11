@@ -4,9 +4,8 @@ import MemoryOutlinedIcon from '@mui/icons-material/MemoryOutlined';
 import VideocamOutlinedIcon from '@mui/icons-material/VideocamOutlined';
 import { Box } from '@mui/material';
 
+import * as labels from './info';
 import InfoCard from './InfoCard';
-import * as styles from './InfoExplorer.styles';
-import * as labels from './labels';
 import Overview from './Overview';
 
 function getParserState(demo) {
@@ -32,3 +31,8 @@ export default function InfoExplorer({ demoFile }) {
     </Box>
   );
 }
+
+const styles = {
+  layout: { p: 2 },
+  cards: { columnGap: 2, columnWidth: 340, '& > *': { breakInside: 'avoid', mb: 2 } }
+};
