@@ -1608,6 +1608,11 @@ export declare type CDOTAUserMsg_UnitEvent_Speech = Message<"CDOTAUserMsg_UnitEv
    * @generated from field: optional int32 speech_target_entity_index = 9;
    */
   speechTargetEntityIndex: number;
+
+  /**
+   * @generated from field: optional int32 second_speech_target_entity_index = 10;
+   */
+  secondSpeechTargetEntityIndex: number;
 };
 
 /**

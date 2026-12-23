@@ -4,7 +4,7 @@
 
 import type { GenEnum, GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import type { Message } from "@bufbuild/protobuf";
-import type { CMsgQAngle, CMsgQuaternion, CMsgVector } from "./networkbasetypes_pb.js";
+import type { CMsgQAngle, CMsgQuaternion, CMsgTransform, CMsgVector } from "./networkbasetypes_pb.js";
 
 /**
  * Describes the file usermessages.proto.
@@ -353,6 +353,11 @@ export declare type CUserMsg_ParticleManager = Message<"CUserMsg_ParticleManager
    * @generated from field: optional CUserMsg_ParticleManager.SetControlPointClientSnapshot set_control_point_client_snapshot = 45;
    */
   setControlPointClientSnapshot?: CUserMsg_ParticleManager_SetControlPointClientSnapshot | undefined;
+
+  /**
+   * @generated from field: optional CUserMsg_ParticleManager.AddTransformedInstance add_transformed_instance = 46;
+   */
+  addTransformedInstance?: CUserMsg_ParticleManager_AddTransformedInstance | undefined;
 };
 
 /**
@@ -955,6 +960,22 @@ export declare type CUserMsg_ParticleManager_SetControlPointClientSnapshot = Mes
  * Use `create(CUserMsg_ParticleManager_SetControlPointClientSnapshotSchema)` to create a new message.
  */
 export declare const CUserMsg_ParticleManager_SetControlPointClientSnapshotSchema: GenMessage<CUserMsg_ParticleManager_SetControlPointClientSnapshot>;
+
+/**
+ * @generated from message CUserMsg_ParticleManager.AddTransformedInstance
+ */
+export declare type CUserMsg_ParticleManager_AddTransformedInstance = Message<"CUserMsg_ParticleManager.AddTransformedInstance"> & {
+  /**
+   * @generated from field: optional CMsgTransform transform = 1;
+   */
+  transform?: CMsgTransform | undefined;
+};
+
+/**
+ * Describes the message CUserMsg_ParticleManager.AddTransformedInstance.
+ * Use `create(CUserMsg_ParticleManager_AddTransformedInstanceSchema)` to create a new message.
+ */
+export declare const CUserMsg_ParticleManager_AddTransformedInstanceSchema: GenMessage<CUserMsg_ParticleManager_AddTransformedInstance>;
 
 /**
  * @generated from message CUserMsg_ParticleManager.SetSceneObjectGenericFlag
@@ -1764,6 +1785,11 @@ export enum PARTICLE_MESSAGE {
    * @generated from enum value: GAME_PARTICLE_MANAGER_EVENT_SET_CONTROL_POINT_CLIENT_SNAPSHOT = 42;
    */
   GAME_PARTICLE_MANAGER_EVENT_SET_CONTROL_POINT_CLIENT_SNAPSHOT = 42,
+
+  /**
+   * @generated from enum value: GAME_PARTICLE_MANAGER_EVENT_ADD_TRANSFORMED_INSTANCE = 43;
+   */
+  GAME_PARTICLE_MANAGER_EVENT_ADD_TRANSFORMED_INSTANCE = 43,
 }
 
 /**

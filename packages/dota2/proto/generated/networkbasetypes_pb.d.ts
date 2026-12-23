@@ -121,6 +121,32 @@ export declare type CMsgQuaternion = Message<"CMsgQuaternion"> & {
 export declare const CMsgQuaternionSchema: GenMessage<CMsgQuaternion>;
 
 /**
+ * @generated from message CMsgTransform
+ */
+export declare type CMsgTransform = Message<"CMsgTransform"> & {
+  /**
+   * @generated from field: optional CMsgVector position = 1;
+   */
+  position?: CMsgVector | undefined;
+
+  /**
+   * @generated from field: optional float scale = 2;
+   */
+  scale: number;
+
+  /**
+   * @generated from field: optional CMsgQuaternion orientation = 3;
+   */
+  orientation?: CMsgQuaternion | undefined;
+};
+
+/**
+ * Describes the message CMsgTransform.
+ * Use `create(CMsgTransformSchema)` to create a new message.
+ */
+export declare const CMsgTransformSchema: GenMessage<CMsgTransform>;
+
+/**
  * @generated from message CMsgPlayerInfo
  */
 export declare type CMsgPlayerInfo = Message<"CMsgPlayerInfo"> & {
